@@ -1,0 +1,64 @@
+/* ==================================================================
+   COMPONENTS — tabs
+   .tab-row holds a set of .tab-btn (with .active).
+   Works on <button> and on router links (<a class="tab-btn">).
+   Replaces .navigation-tab-container-div / .navigation-tab-button.
+   ================================================================== */
+
+.tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    padding: 10px 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    color: var(--text-interactive);
+    font-family: var(--font-family-primary);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+    /* Scoped away from the active tab: an unscoped hover recoloured the
+   active tab's white label to patina and lost its contrast. */
+    .tab-btn:hover:not(.active):not(:disabled) {
+        color: var(--interactive-hover);
+        border-color: var(--interactive-default);
+    }
+
+    .tab-btn.active {
+        background: var(--interactive-default);
+        border-color: var(--interactive-default);
+        color: var(--color-white);
+    }
+
+/* Row of tabs; wraps when there are more tabs than fit */
+.tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-400);
+}
+
+/* Tab layout: tab bar and the panel under it (from the job pages) */
+.tabs {
+    display: flex;
+    flex: 1;
+    gap: var(--scale-400);
+    width: var(--container-workspace);
+    margin: auto;
+}
+
+.tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+    margin: 0 auto var(--scale-1600);
+}

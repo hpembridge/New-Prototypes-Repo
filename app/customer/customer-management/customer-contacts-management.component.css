@@ -1,0 +1,97 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-management/components/customer-contacts-management/customer-contacts-management.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+
+
+/* Menumaker email preview: read-only message body */
+.email-preview {
+    resize: none;
+    font-family: var(--font-family-mono);
+    font-size: var(--fontsize-body-sm);
+}
+
+/* ── Contacts: list on the left, detail pane on the right ── */
+
+.contacts-section .search-list {
+    border-right: 1px solid var(--border-subtle);
+}
+
+.contact-detail {
+    flex: 2;
+    padding: 0;
+}
+
+.contact-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--scale-300) var(--scale-500);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.contact-detail-name {
+    font-size: var(--fontsize-body-md);
+    font-weight: var(--font-weight-bold);
+}
+
+.contact-detail-role {
+    margin-left: var(--scale-200);
+    color: var(--text-secondary);
+}
+
+.contact-actions {
+    display: flex;
+    gap: var(--scale-100);
+}
+
+.contact-field {
+    display: grid;
+    grid-template-columns: 180px 1fr auto;
+    align-items: center;
+    gap: var(--scale-400);
+    padding: var(--scale-300) var(--scale-500);
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+}
+
+/* Remove button shows on row hover */
+.remove-field-btn {
+    opacity: 0;
+    transition: opacity var(--duration-fast);
+}
+
+.contact-field:hover .remove-field-btn,
+.contact-field:focus-within .remove-field-btn {
+    opacity: 1;
+}
+
+.field-label {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    color: var(--text-secondary);
+}
+
+.field-value {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    color: var(--text-primary);
+}
+
+.notes-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin: var(--scale-400);
+    padding: var(--scale-200) var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background-color: var(--bg-surface);
+    color: var(--text-tertiary);
+}

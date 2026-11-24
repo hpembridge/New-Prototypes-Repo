@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     ToolsHomepage (route: tools/tools-homepage)
+     Translated from Platinum Core:
+       features/tools/components/tools-homepage/tools-homepage.component.html
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tools — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Page components -->
+  <link rel="stylesheet" href="tools-homepage.component.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="tools"></div>
+      </aside>
+
+      <main class="app-content">
+
+        <div class="app-content-body">
+          <!-- ══ ToolsHomepage ══ -->
+          <div class="flexbox-column tools-page page-surface">
+            <label class="type-heading-h3 semibold">Tools</label>
+
+            <div class="flexbox-row tools-columns">
+              <!-- Core splits the groups into odd / even columns -->
+              <div class="flexbox-column" data-list="toolsOdd">
+                <template>
+                  <div class="tools-links-container">
+                    <label class="type-body-md semibold primary-nav-link-tool-header" data-field="header"></label>
+                    <div class="tool-links" data-tool-links>
+                      <template>
+                        <div class="sub-nav-link-tool-label">
+                          <a class="type-body-sm tool-link" data-field="label"></a>
+                          <i class="fa-solid fa-star"></i>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <div class="flexbox-column" data-list="toolsEven">
+                <template>
+                  <div class="tools-links-container">
+                    <label class="type-body-md semibold primary-nav-link-tool-header" data-field="header"></label>
+                    <div class="tool-links" data-tool-links>
+                      <template>
+                        <div class="sub-nav-link-tool-label">
+                          <a class="type-body-sm tool-link" data-field="label"></a>
+                          <i class="fa-solid fa-star"></i>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+          <!-- ══ /ToolsHomepage ══ -->
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="tools-homepage.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Core's tools homepage, translated to static HTML.
+      ToolsHomepage → .tools-page, .tools-links-container / tools-homepage.component.css
+    Prototype only (tools-homepage.js): the tool list is copied from
+    Core's side-nav.json plus the new prototype tools; stars toggle in
+    memory. No page chrome: Core's tools route has no breadcrumbs.
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

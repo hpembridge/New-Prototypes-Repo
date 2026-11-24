@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     JobManagementPage — job detail (route: job/job-management/:jobId)
+     Translated from Platinum Core:
+       features/job/job-management/job-management-page.component.html
+         └ job-general-data-management.component.html  (header + asides)
+         └ job-detail-management.component.html         (Production tab)
+         └ shipping-distribution-management.component.html (Shipping tab)
+     Open with ?jobId=118392 (defaults to the first job).
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+  <link rel="stylesheet" href="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.css" />
+
+  <!-- Page components (verbatim Core copies) -->
+  <link rel="stylesheet" href="job-management-page.component.css" />
+  <link rel="stylesheet" href="job-general-data-management.component.css" />
+  <link rel="stylesheet" href="job-detail-management.component.css" />
+  <link rel="stylesheet" href="shipping-distribution-management.component.css" />
+  <link rel="stylesheet" href="job-management-page.css" />
+
+  <!-- Duplicate Job flyout (app/job/create-new-job) -->
+  <link rel="stylesheet" href="../create-new-job/detail-edit-modal.css" />
+  <link rel="stylesheet" href="../create-new-job/proof-contacts-modal.css" />
+  <link rel="stylesheet" href="../create-new-job/duplicate-job-modal.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav=""></div>
+      </aside>
+
+      <main class="app-content">
+
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="dashboard">
+                  <i class="breadcrumb-bar__icon fa-regular fa-users" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Dashboard</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <!-- Management group (hidden when the customer has none) -->
+              <li class="breadcrumb-bar__item" data-crumb="group">
+                <a class="breadcrumb-bar__link">
+                  <i class="breadcrumb-bar__icon fa-regular fa-user" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item" data-crumb="customer">
+                <a class="breadcrumb-bar__link">
+                  <i class="breadcrumb-bar__icon fa-regular fa-user" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item" data-crumb="job">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-folder" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+
+          <div class="global-entity-search-bar">
+            <!-- EntitySearch (shared/components/entity-search/entity-search.html) -->
+            <div class="pt-entity-search-host">
+              <div class="pt-entity-search">
+                <div class="searchbar-wrapper">
+                  <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                  <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+                  <div class="selected-hit" hidden>
+                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                    <div class="detail-group">
+                      <div class="id-number type-body-md-semibold"></div>
+                      <div class="description type-body-md"></div>
+                    </div>
+                  </div>
+                  <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                    <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="drop-list" hidden>
+                  <div class="results-wrapper">
+                    <template class="result-template">
+                      <div class="result">
+                        <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                        <div class="detail-group">
+                          <div class="id-number type-body-md-semibold"></div>
+                          <div class="description type-body-md"></div>
+                        </div>
+                      </div>
+                    </template>
+                    <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                    <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                  </div>
+                  <div class="results-footer type-body-sm">
+                    <span class="tip-group">
+                      <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                      <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                      <span class="value">navigate</span>
+                    </span>
+                    <span class="tip-group">
+                      <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                      <span class="value">open</span>
+                    </span>
+                    <span class="result-count"><span class="value" data-search-count>0</span> results</span>
+                    <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                      <option value="all">All Results</option>
+                      <option value="jobs">Jobs</option>
+                      <option value="customers">Customers</option>
+                      <option value="managementgroups">Management Groups</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body">
+          <!-- ══ JobManagementPage ══ -->
+          <div class="page-content">
+
+            <!-- ══ JobGeneralDataManagement: header ══ -->
+            <div class="header-wrap">
+              <div class="job-header-bar">
+                <!-- JobStatus. Click opens the activity log. -->
+                <div class="job-status" data-open-aside="activityLog">
+                  <p class="job-status__badge">
+                    <span class="status-dot" data-job-status-dot aria-hidden="true"></span>
+                    <span data-field="job.statusDescription"></span>
+                  </p>
+                  <p class="job-status__detail type-body-sm" data-approved>Approved for Production on <span data-field="job.productionApprovedDate"></span></p>
+                </div>
+                <div class="job-actions-right">
+                  <button class="btn-secondary" type="button" data-trello="send">Send to Trello</button>
+                  <button class="btn-secondary" type="button" data-trello="open">Go To Trello Card</button>
+                  <button class="btn-secondary" type="button" onclick="openDuplicateJob()">Duplicate Job</button>
+                  <button class="btn-primary" type="button" id="print-btn-simple">
+                    <i class="fa-regular fa-print"></i>
+                    Print Ticket
+                  </button>
+                </div>
+              </div>
+
+              <!-- JobHeader card -->
+              <section class="job-header-card" aria-labelledby="job-title">
+                <div class="job-header-top">
+                  <!-- Customer above the job title (new; not in Core) -->
+                  <div class="job-header-heading">
+                    <a class="job-header-customer type-body-sm text-link" data-customer-link>(<span data-field="customer.id"></span>) <span data-field="customer.name"></span></a>
+                    <h5 class="job-title-row" id="job-title">
+                      <span class="job-title-row__number" data-field="job.id"></span>
+                      <span class="job-title-row__name" data-field="job.jobDescription"></span>
+                    </h5>
+                  </div>
+                  <button class="icon-btn" type="button" title="Edit job information" aria-label="Edit job information" data-open-aside="editJob">
+                    <i class="fa-regular fa-pen"></i>
+                  </button>
+                </div>
+
+                <div class="meta-row">
+                  <dl class="meta-list">
+                    <div class="meta-item">
+                      <dt class="meta-item__label">Job type</dt>
+                      <dd class="meta-item__value" data-field="jobType.description"></dd>
+                    </div>
+                    <div class="meta-item">
+                      <dt class="meta-item__label">Production Type</dt>
+                      <dd class="meta-item__value" data-field="productionType.description"></dd>
+                    </div>
+                  </dl>
+                  <div class="acct-team push-right">
+                    <div class="avatar-group" data-avatar="sales">
+                      <div class="avatar avatar--sales" title="Sales rep" data-field="customer.salesPerson"></div>
+                      <div class="avatar-label type-body-sm">Sales</div>
+                    </div>
+                    <div class="avatar-group" data-avatar="billing">
+                      <div class="avatar avatar--billing" title="Billing contact" data-field="customer.billingAssociation"></div>
+                      <div class="avatar-label type-body-sm">Billing</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="job-header-footer">
+                  <div class="job-actions">
+                    <button class="btn-secondary" type="button" data-open-aside="notes">Notes</button>
+                    <button class="btn-secondary" type="button" data-open-aside="jobContacts">Job Contacts</button>
+                    <button class="btn-secondary" type="button" data-open-aside="activityLog">Activity Log</button>
+                    <button class="btn-secondary" type="button" data-open-aside="billingInfo">Billing Details</button>
+                  </div>
+                  <p class="job-header-modified type-body-sm">Last modified by <span data-field="job.lastModifiedBy"></span> on <span data-field="job.lastModifiedOn"></span></p>
+                </div>
+              </section>
+            </div>
+            <!-- ══ /JobGeneralDataManagement header ══ -->
+
+            <!-- Tabs (Core: tabsOptions = production | shipping) -->
+            <div class="flexbox-row job-tabs">
+              <button type="button" class="tab-btn active" data-tab="production" aria-pressed="true">production</button>
+              <button type="button" class="tab-btn" data-tab="shipping" aria-pressed="false">shipping</button>
+            </div>
+
+            <!-- ══ Production tab: JobDetailManagement ══ -->
+            <div class="tab-panel job-tab-panel" data-tab-panel="production">
+              <div class="prod-layout">
+                <div class="widget widget--collapsed">
+                  <button class="widget-toggle" type="button" aria-expanded="false" title="Expand panel" data-widget-toggle>
+                    <i class="fa-solid fa-chevron-right widget-toggle-icon"></i>
+                    <span class="widget-toggle-label">Production Details</span>
+                  </button>
+                  <div class="widget-rail">
+                    <button class="widget-rail-btn" type="button" title="Add job detail">
+                      <i class="fa-solid fa-square-plus"></i>
+                    </button>
+                    <button class="widget-rail-btn" type="button" title="Copy proofing contacts" data-copy-proofing>
+                      <i class="fa-solid fa-address-book widget-rail-btn-icon"></i>
+                      <i class="fa-solid fa-check widget-rail-btn-check"></i>
+                      <span class="widget-rail-badge" data-count="proofingContacts"></span>
+                    </button>
+                    <button class="widget-rail-btn" type="button" title="General notes" data-open-aside="notes">
+                      <i class="fa-solid fa-note-sticky"></i>
+                      <span class="widget-rail-badge" data-count="generalNotes"></span>
+                    </button>
+                  </div>
+                  <div class="widget-content">
+                    <button class="add-list-btn" type="button">+ ADD JOB DETAIL</button>
+
+                    <div class="widget-section">
+                      <div class="widget-section-header">
+                        <span class="widget-section-label">PROOFING CONTACTS</span>
+                        <button class="icon-btn" type="button" title="Manage job contacts" data-open-aside="jobContacts">
+                          <i class="fa-regular fa-pen"></i>
+                        </button>
+                      </div>
+                      <p class="widget-section-description">Click to copy</p>
+                      <div class="copy-wrap" title="Click to copy" data-copy-proofing>
+                        <span class="pc-email-string-text" data-field="proofingContactsEmailStr"></span>
+                      </div>
+                    </div>
+
+                    <div class="widget-section" data-menumaker>
+                      <div class="widget-section-header">
+                        <span class="widget-section-label">MenuMaker Details</span>
+                        <a href="#" class="icon-btn widget-external-link" target="_blank"><i class="fa-regular fa-arrow-up-right"></i></a>
+                      </div>
+                      <div class="spec-tiles">
+                        <div class="spec-tile">
+                          <span class="spec-tile-label">Order Number</span>
+                          <span class="spec-tile-value" data-field="job.menuMakerOrderNo"></span>
+                        </div>
+                        <div class="spec-tile">
+                          <span class="spec-tile-label">Menu Number</span>
+                          <span class="spec-tile-value" data-field="job.menuMakerMenuNo"></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="widget-section">
+                      <div class="widget-section-header">
+                        <span class="widget-section-label">GENERAL NOTES</span>
+                        <button class="icon-btn" type="button" title="Manage notes" data-open-aside="notes">
+                          <i class="fa-regular fa-pen"></i>
+                        </button>
+                      </div>
+                      <div class="widget-notes" data-list="generalNotes">
+                        <template>
+                          <div class="widget-note-item">
+                            <span class="widget-note-num" data-field="num"></span>
+                            <p class="widget-note-text" data-field="noteText"></p>
+                          </div>
+                        </template>
+                        <div class="widget-note-item" data-empty>
+                          <p class="widget-note-text">No general notes yet...</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Detail cards (Core: *ngFor="let detail of jobDetails") -->
+                <div class="detail-grid" data-list="details">
+                  <template>
+                    <div class="detail-card">
+                      <div class="detail-card-header">
+                        <div class="detail-card-title">
+                          <span class="detail-num" data-field="detailNum"></span>
+                          <span data-field="detailGeneralData.description"></span>
+                        </div>
+                        <div class="detail-card-actions">
+                          <button class="icon-btn" type="button" title="Detail activity"><i class="fa-regular fa-clock-rotate-left"></i></button>
+                          <button class="icon-btn" type="button" title="Edit detail" data-edit-detail><i class="fa-regular fa-pen"></i></button>
+                          <button class="icon-btn" type="button" title="Delete detail"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                      </div>
+                      <div class="detail-card-body">
+                        <div class="detail-card-notes" data-detail-notes>
+                          <template>
+                            <div class="widget-note-item">
+                              <span class="widget-note-num" data-field="num"></span>
+                              <p class="widget-note-text" data-field="noteText"></p>
+                            </div>
+                          </template>
+                        </div>
+                        <!-- One section per completed group: General, Paper, Print Finishing, Bindery Finishing -->
+                        <template data-section-template>
+                          <div class="detail-section">
+                            <div class="detail-fields">
+                              <div class="detail-section-header">
+                                <i class="fa-regular fa-circle-check detail-section-icon"></i>
+                                <span class="detail-section-title" data-field="title"></span>
+                              </div>
+                              <div class="spec-tiles" data-spec-tiles>
+                                <template>
+                                  <div class="spec-tile">
+                                    <span class="spec-tile-label" data-field="label"></span>
+                                    <span class="spec-tile-value" data-field="value"></span>
+                                  </div>
+                                </template>
+                              </div>
+                            </div>
+                          </div>
+                        </template>
+                        <div class="detail-section detail-section--empty" data-missing>
+                          <div class="detail-empty-prompt">
+                            <i class="fa-regular fa-circle-minus"></i>
+                            <span>No <span data-field="missingLabel"></span> specified.</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <!-- ══ /Production tab ══ -->
+
+            <!-- ══ Shipping tab ══ -->
+            <div class="tab-panel" data-tab-panel="shipping" hidden>
+              <div class="ship-layout">
+                <div class="widget ship-widget widget--collapsed">
+                  <button class="widget-toggle" type="button" aria-expanded="false" title="Expand panel" data-widget-toggle>
+                    <i class="fa-solid fa-chevron-right widget-toggle-icon"></i>
+                    <span class="widget-toggle-label">Shipping Details</span>
+                  </button>
+                  <div class="widget-rail">
+                    <button class="widget-rail-btn" type="button" title="Shipping notifications" data-open-aside="jobContacts">
+                      <i class="fa-solid fa-address-book"></i>
+                      <span class="widget-rail-badge" data-count="shipNotifyContacts"></span>
+                    </button>
+                    <button class="widget-rail-btn" type="button" title="Shipping notes" data-open-aside="notes">
+                      <i class="fa-solid fa-note-sticky"></i>
+                      <span class="widget-rail-badge" data-count="shippingNotes"></span>
+                    </button>
+                  </div>
+                  <div class="widget-content">
+                    <div class="widget-section">
+                      <div class="widget-section-header">
+                        <span class="widget-section-label">Shipping Notifications</span>
+                        <button class="icon-btn" type="button" title="Manage contacts" data-open-aside="jobContacts"><i class="fa-regular fa-pen"></i></button>
+                      </div>
+                      <div class="widget-contact-list" data-list="shipNotifyContacts">
+                        <template>
+                          <div class="widget-contact-item">
+                            <span class="widget-contact-name" data-field="name"></span>
+                            <span class="widget-contact-email" data-field="contactMethodVal"></span>
+                          </div>
+                        </template>
+                        <p class="widget-note-text" data-empty>No ship notify contacts yet</p>
+                      </div>
+                    </div>
+                    <div class="widget-section">
+                      <div class="widget-section-header">
+                        <span class="widget-section-label">Shipping Notes</span>
+                        <button class="icon-btn" type="button" title="Manage notes" data-open-aside="notes"><i class="fa-regular fa-pen"></i></button>
+                      </div>
+                      <div class="widget-notes" data-list="shippingNotes">
+                        <template>
+                          <div class="widget-note-item">
+                            <span class="widget-note-num" data-field="num"></span>
+                            <p class="widget-note-text" data-field="noteText"></p>
+                          </div>
+                        </template>
+                        <p class="widget-note-text" data-empty>No shipping notes yet</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ShippingDistributionManagement -->
+                <div class="ship-table-area">
+                  <div class="search-list ship-address-list">
+                    <div class="search-list-header">
+                      <input class="form-input" type="text" placeholder="Search Addresses…" data-ship-search />
+                      <button class="icon-btn" type="button" title="Add shipping address"><i class="fa-regular fa-plus"></i></button>
+                      <button class="icon-btn" type="button" title="Table settings"><i class="fa-regular fa-gear"></i></button>
+                    </div>
+                    <div class="ship-table-wrap">
+                      <table class="ship-table">
+                        <thead>
+                          <tr>
+                            <th class="ship-col-cb"><label class="cb-cell-label"><input type="checkbox" class="row-select" /></label></th>
+                            <th class="ship-col-addr">Address</th>
+                            <th class="ship-col-delivery">Delivery</th>
+                            <th class="ship-col-notes">Notes</th>
+                            <th class="ship-col-qty">Qty</th>
+                            <th class="ship-col-shipped-on">Shipped On</th>
+                            <th class="ship-col-tracking">Tracking</th>
+                            <th class="ship-col-actions"></th>
+                          </tr>
+                        </thead>
+                        <tbody data-list="shipTos">
+                          <template>
+                            <tr class="ship-address-row">
+                              <td><label class="cb-cell-label"><input type="checkbox" class="row-select ship-row-check" /></label></td>
+                              <td>
+                                <span class="ship-addr-attn">ATTN: <span data-field="attention"></span></span>
+                                <span class="ship-addr-name" data-field="address.description"></span>
+                                <span class="ship-addr-street" data-field="address.streetAddr"></span>
+                                <span class="ship-addr-street" data-field="cityLine"></span>
+                              </td>
+                              <td>
+                                <div class="ship-delivery-stack">
+                                  <span class="ship-delivery-method" data-field="carrier"></span>
+                                  <span class="ship-delivery-method" data-field="method"></span>
+                                </div>
+                              </td>
+                              <td data-field="additionalNotes"></td>
+                              <td class="ship-col-qty" data-field="quantity"></td>
+                              <td class="ship-col-shipped-on">
+                                <ul class="ship-shipment-list" data-packages-dates>
+                                  <template><li class="ship-shipment-item" data-field="shippedDate"></li></template>
+                                </ul>
+                              </td>
+                              <td class="ship-col-tracking">
+                                <ul class="ship-shipment-list" data-packages-tracking>
+                                  <template>
+                                    <li class="ship-shipment-item">
+                                      <span class="ship-status-dot" role="img"></span>
+                                      <span class="ship-tracking-link" data-field="trackingNumber"></span>
+                                    </li>
+                                  </template>
+                                </ul>
+                              </td>
+                              <td class="ship-row-actions">
+                                <div class="ship-row-actions-inner">
+                                  <button class="icon-btn" type="button"><i class="fa-regular fa-pen"></i></button>
+                                  <button class="icon-btn" type="button"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="ship-table-footer">
+                      <div class="ship-footer-left">
+                        <span class="list-footer-count"><span data-count="shipTos"></span> Addresses</span>
+                      </div>
+                      <div class="ship-footer-right">
+                        <div class="action-container">
+                          <button title="Export Address List" class="export btn-ghost" type="button"><i class="fa-solid fa-arrow-down-from-bracket"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- ══ /Shipping tab ══ -->
+
+          </div>
+          <!-- ══ /JobManagementPage ══ -->
+
+          <!-- ══ Asides (Core: <aside-flyout> in job-general-data-management) ══ -->
+
+          <!-- View Billing Details -->
+          <div class="aside-overlay" id="modal-billingInfo" onclick="handleOverlayClick(event, 'billingInfo')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content"><span class="modal-title">View Billing Details</span></div>
+                <button type="button" class="aside-close" onclick="closeModal('billingInfo')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <div class="form-stack">
+                  <div class="spec-tiles">
+                    <div class="spec-tile">
+                      <span class="spec-tile-label">PO Number</span>
+                      <span class="spec-tile-value" data-field="job.poNumber"></span>
+                    </div>
+                    <div class="spec-tile">
+                      <span class="spec-tile-label">PO Name</span>
+                      <span class="spec-tile-value" data-field="job.poName"></span>
+                    </div>
+                  </div>
+                  <div class="widget-section">
+                    <div class="widget-section-header"><span class="widget-section-label">Billing Notes</span></div>
+                    <div class="widget-notes" data-list="billingNotes">
+                      <template>
+                        <div class="widget-note-item">
+                          <span class="widget-note-num" data-field="num"></span>
+                          <p class="widget-note-text" data-field="noteText"></p>
+                        </div>
+                      </template>
+                      <span class="widget-note-text" data-empty>No Billing Notes Yet</span>
+                    </div>
+                  </div>
+                  <div class="widget-section">
+                    <div class="widget-section-header"><span class="widget-section-label">Invoice Recipients</span></div>
+                    <div class="widget-contact-list" data-list="billingContacts">
+                      <template>
+                        <div class="widget-contact-item">
+                          <span class="widget-contact-name" data-field="name"></span>
+                          <span class="widget-contact-email" data-field="contactMethodVal"></span>
+                        </div>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="widget-section">
+                    <div class="widget-section-header"><span class="widget-section-label">Invoices</span></div>
+                    <div class="invoice-list">
+                      <span class="invoice-date">No Invoices For This Job...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Job Information -->
+          <div class="aside-overlay" id="modal-editJob" onclick="handleOverlayClick(event, 'editJob')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content"><span class="modal-title">Edit Job Information</span></div>
+                <button type="button" class="aside-close" onclick="closeModal('editJob')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <div class="flexbox-column form-stack">
+                  <div class="check-grid check-grid-2">
+                    <label><input type="checkbox" data-input="forDistro" /> For Distribution</label>
+                  </div>
+                  <div class="form-row form-row-2">
+                    <div class="form-group">
+                      <label class="form-label" for="ej-po-number">PO Number</label>
+                      <input class="form-input" id="ej-po-number" type="text" data-input="poNumber" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="ej-po-name">PO Name</label>
+                      <input class="form-input" id="ej-po-name" type="text" data-input="poName" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ej-name">Job Name</label>
+                    <input class="form-input" id="ej-name" type="text" data-input="jobDescription" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ej-job-type">Job Type</label>
+                    <select class="form-select" id="ej-job-type" data-input="jobTypeId" data-options="job-types"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ej-prod-type">Production Type</label>
+                    <select class="form-select" id="ej-prod-type" data-input="productionTypeId" data-options="production-types"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ej-menu-code">Menu Code</label>
+                    <input class="form-input" id="ej-menu-code" type="text" data-input="menuCode" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="ej-trello">Trello Card ID</label>
+                    <input class="form-input" id="ej-trello" type="text" data-input="trelloCardId" disabled />
+                  </div>
+                </div>
+              </div>
+              <div class="aside-footer">
+                <button class="btn-secondary" type="button" onclick="closeModal('editJob')">Cancel</button>
+                <button class="btn-primary" type="button" onclick="saveModal('editJob')">SUBMIT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Job Detail (Core: job-detail-management's aside; tabs hold
+               <detail-general-data-management>, <detail-paper-management>,
+               <detail-print-finishing-management>, <detail-bindery-finishing-management>) -->
+          <div class="aside-overlay" id="modal-editDetail" onclick="handleOverlayClick(event, 'editDetail')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content"><span class="modal-title">Edit Job Detail</span></div>
+                <button type="button" class="aside-close" onclick="closeModal('editDetail')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <div>
+                  <div class="detail-edit-tabs detail-edit-tabs--flush">
+                    <button class="detail-edit-tab active" type="button" data-detail-tab="general">General</button>
+                    <button class="detail-edit-tab" type="button" data-detail-tab="paper">Paper</button>
+                    <button class="detail-edit-tab" type="button" data-detail-tab="print">Print Finishing</button>
+                    <button class="detail-edit-tab" type="button" data-detail-tab="bindery">Bindery Finishing</button>
+                  </div>
+                  <div class="detail-card-notes" data-list="editDetailNotes">
+                    <template>
+                      <div class="widget-note-item">
+                        <span class="widget-note-num" data-field="num"></span>
+                        <p class="widget-note-text" data-field="noteText"></p>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- DetailGeneralDataManagement -->
+                  <div class="form-stack" data-detail-panel="general">
+                    <div class="form-group">
+                      <label class="form-label" for="dd-desc">Description</label>
+                      <input class="form-input" id="dd-desc" type="text" data-input="detailGeneralData.description" />
+                    </div>
+                    <div class="form-row form-row-3 form-group">
+                      <div>
+                        <label class="form-label" for="dd-qty">Quantity</label>
+                        <input class="form-input" id="dd-qty" type="number" data-input="detailGeneralData.quantity" />
+                      </div>
+                      <div>
+                        <label class="form-label" for="dd-panels">Number of Panels</label>
+                        <input class="form-input" id="dd-panels" type="number" data-input="detailGeneralData.numberOfPanels" />
+                      </div>
+                      <div>
+                        <label class="form-label" for="dd-sides">Number of Sides</label>
+                        <input class="form-input" id="dd-sides" type="text" data-input="detailGeneralData.numberOfSides" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="dd-size">Size Desc</label>
+                      <input class="form-input" id="dd-size" type="text" data-input="detailGeneralData.sizeDesc" />
+                    </div>
+                    <div class="form-group form-row form-row-2">
+                      <div>
+                        <label class="form-label" for="dd-menu-size">Menu Size</label>
+                        <input class="form-input" id="dd-menu-size" type="text" data-input="detailGeneralData.menuSize" />
+                      </div>
+                      <div>
+                        <label class="form-label" for="dd-insert-size">Insert Size</label>
+                        <input class="form-input" id="dd-insert-size" type="text" data-input="detailGeneralData.insertSize" />
+                      </div>
+                    </div>
+                    <div class="form-group check-grid check-grid-2">
+                      <label><input type="checkbox" data-input="detailGeneralData.showPrepressBox" /> Show Pre-Press Box</label>
+                    </div>
+                  </div>
+
+                  <!-- DetailPaperManagement -->
+                  <div class="form-stack" data-detail-panel="paper" hidden>
+                    <div class="form-row form-row-2 form-group">
+                      <div>
+                        <label class="form-label" for="dp-size">Size</label>
+                        <input class="form-input" id="dp-size" type="text" data-input="detailPaper.size" />
+                      </div>
+                      <div>
+                        <label class="form-label" for="dp-type">Type</label>
+                        <input class="form-input" id="dp-type" type="text" data-input="detailPaper.type" />
+                      </div>
+                    </div>
+                    <div class="form-row form-row-2 form-group">
+                      <div>
+                        <label class="form-label" for="dp-weight">Weight</label>
+                        <input class="form-input" id="dp-weight" type="text" data-input="detailPaper.weight" />
+                      </div>
+                      <div>
+                        <label class="form-label" for="dp-other">Other</label>
+                        <input class="form-input" id="dp-other" type="text" data-input="detailPaper.other" />
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="dp-color">Color</label>
+                      <input class="form-input" id="dp-color" type="text" data-input="detailPaper.color" />
+                    </div>
+                  </div>
+
+                  <!-- DetailPrintFinishingManagement -->
+                  <div class="form-stack" data-detail-panel="print" hidden>
+                    <div class="toggle-row">
+                      <span class="toggle-label">Lamination</span>
+                      <label class="toggle-switch"><input type="checkbox" data-input="detailPrintFinishing.lamination" data-reveal="lamination" /><span class="slider"></span></label>
+                    </div>
+                    <div class="addon-fields" data-addon="lamination" hidden>
+                      <div class="form-row form-row-2">
+                        <div>
+                          <label class="form-label" for="pf-lam-thick">Lamination Thickness</label>
+                          <select class="form-select" id="pf-lam-thick"><option value="">--</option></select>
+                        </div>
+                        <div>
+                          <label class="form-label" for="pf-lam-type">Lamination Type</label>
+                          <select class="form-select" id="pf-lam-type"><option value="">--</option></select>
+                        </div>
+                      </div>
+                      <div>
+                        <label class="form-label" for="pf-lam-other">Other</label>
+                        <input class="form-input" id="pf-lam-other" type="text" data-input="detailPrintFinishing.laminationOtherDesc" />
+                      </div>
+                    </div>
+                    <div class="toggle-row">
+                      <span class="toggle-label">UV Coat</span>
+                      <label class="toggle-switch"><input type="checkbox" data-input="detailPrintFinishing.uvCoat" data-reveal="uvCoat" /><span class="slider"></span></label>
+                    </div>
+                    <div class="addon-fields" data-addon="uvCoat" hidden>
+                      <div class="form-group">
+                        <label class="form-label" for="pf-uv">UV</label>
+                        <select class="form-select" id="pf-uv"><option value="">--</option></select>
+                      </div>
+                    </div>
+                    <div class="form-section">
+                      <div class="form-section-header">Operations</div>
+                      <div class="check-grid">
+                        <label><input type="checkbox" data-input="detailPrintFinishing.perf" /> Perf</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.drill" /> Drill</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.scored" /> Scored</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.sew" /> Sew</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.stapled" /> Stapled</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.folded" /> Folded</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.collated" /> Collated</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.spiraled" /> Spiraled</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.dieCut" /> Die Cut</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.tabCut" /> Tab Cut</label>
+                        <label><input type="checkbox" data-input="detailPrintFinishing.roundedCorners" data-reveal="roundCorners" /> Round Corners</label>
+                      </div>
+                      <div class="addon-fields" data-addon="roundCorners" hidden>
+                        <label class="form-label" for="pf-corner">Corner Size</label>
+                        <input class="form-input" id="pf-corner" type="text" placeholder='e.g. 1/4"' data-input="detailPrintFinishing.roundCornerSize" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- DetailBinderyFinishingManagement -->
+                  <div class="form-stack" data-detail-panel="bindery" hidden>
+                    <div class="form-section">
+                      <div class="form-section-header">Decoration</div>
+                      <div class="check-grid">
+                        <label><input type="checkbox" class="decoration-chk" data-reveal="decoration" data-input="detailBinderyFinishing.emboss" /> Emboss</label>
+                        <label><input type="checkbox" class="decoration-chk" data-reveal="decoration" data-input="detailBinderyFinishing.logoJet" /> Logojet</label>
+                        <label><input type="checkbox" class="decoration-chk" data-reveal="decoration" data-input="detailBinderyFinishing.deboss" /> Deboss</label>
+                        <label><input type="checkbox" class="decoration-chk" data-reveal="decoration" data-input="detailBinderyFinishing.laserEngrave" /> Laser Engrave</label>
+                        <label><input type="checkbox" class="decoration-chk" data-reveal="decoration" data-input="detailBinderyFinishing.flatStamp" /> Flat Stamp</label>
+                      </div>
+                      <div class="addon-fields addon-fields--spaced" data-addon="decoration" hidden>
+                        <label class="form-label" for="bf-color">Color</label>
+                        <input class="form-input" id="bf-color" type="text" data-input="detailBinderyFinishing.decorationColor" />
+                      </div>
+                    </div>
+                    <div class="form-section">
+                      <div class="form-section-header">Binding Type</div>
+                      <div class="check-grid">
+                        <label><input type="checkbox" class="binding-chk" data-reveal="binding" data-input="detailBinderyFinishing.bands" /> Bands</label>
+                        <label><input type="checkbox" class="binding-chk" data-reveal="binding" data-input="detailBinderyFinishing.ringBinder" /> Ring Binder</label>
+                        <label><input type="checkbox" class="binding-chk" data-reveal="binding" data-input="detailBinderyFinishing.cords" /> Cords</label>
+                        <label><input type="checkbox" class="binding-chk" data-reveal="binding" data-input="detailBinderyFinishing.screwPosts" /> ScrewPosts</label>
+                        <label><input type="checkbox" class="binding-chk" data-reveal="binding" data-input="detailBinderyFinishing.slideInPocket" /> Slide-In Pocket</label>
+                        <label><input type="checkbox" class="binding-chk" data-reveal="clip binding" data-input="detailBinderyFinishing.clip" /> Clip</label>
+                      </div>
+                      <div class="addon-fields addon-fields--spaced" data-addon="clip" hidden>
+                        <label class="form-label" for="bf-clip">Clip Color</label>
+                        <select class="form-select" id="bf-clip"><option value="">---</option></select>
+                      </div>
+                      <div class="addon-fields addon-fields--spaced" data-addon="binding" hidden>
+                        <label class="form-label" for="bf-binding">Binding Description</label>
+                        <input class="form-input" id="bf-binding" type="text" data-input="detailBinderyFinishing.bindingDescription" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="aside-footer">
+                <button class="btn-secondary" type="button" onclick="closeModal('editDetail')">Cancel</button>
+                <button class="btn-primary push-right" type="button" onclick="saveModal('editDetail')">SUBMIT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manage Notes -->
+          <div class="aside-overlay" id="modal-notes" onclick="handleOverlayClick(event, 'notes')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content">
+                  <span class="modal-title" data-notes-mode="list">Manage Notes</span>
+                  <span class="modal-title" data-notes-mode="edit" hidden>Edit Job Note</span>
+                </div>
+                <button type="button" class="aside-close" onclick="closeModal('notes')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <div class="flexbox-column form-stack">
+                  <div class="notes-filter-bar" data-note-filters>
+                    <button class="notes-pill active" type="button" data-note-filter="0">All</button>
+                    <template>
+                      <button class="notes-pill" type="button" data-field="description"></button>
+                    </template>
+                  </div>
+                  <div class="notes-search-row">
+                    <input class="form-input" type="text" placeholder="Search notes…" data-notes-search />
+                    <button class="icon-btn notes-add-btn" type="button" title="Add note" data-notes-mode="list" data-add-note><i class="fa-solid fa-plus"></i></button>
+                    <button class="icon-btn notes-add-btn" type="button" title="Close editor" data-notes-mode="edit" data-close-note hidden><i class="fa-solid fa-xmark"></i></button>
+                  </div>
+                  <div class="notes-card-list" data-list="allNotes" data-notes-mode="list">
+                    <template>
+                      <div class="notes-card">
+                        <div class="notes-card-header">
+                          <span class="notes-type-pill" data-field="typeLabel"></span>
+                          <div class="notes-card-actions">
+                            <button class="icon-btn" type="button" title="Edit" data-edit-note><i class="fa-regular fa-pen"></i></button>
+                            <button class="icon-btn" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                          </div>
+                        </div>
+                        <p class="notes-card-text" data-field="noteText"></p>
+                        <div class="notes-card-meta">
+                          <span data-field="noteName"></span>
+                          <span data-field="lastModifiedOn"></span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- Note editor (Core: *ngIf="editingJobNote") -->
+                  <div class="notes-editor-pane" id="notesEditorPane" data-notes-mode="edit" hidden>
+                    <div class="form-group">
+                      <label class="form-label" for="note-type">Note Type</label>
+                      <select class="form-select" id="note-type" data-input="noteTypeId" data-note-type-options></select>
+                    </div>
+                    <div class="form-group" data-note-detail-field hidden>
+                      <label class="form-label" for="note-detail">Detail</label>
+                      <select class="form-select" id="note-detail" data-input="detailId" data-note-detail-options></select>
+                    </div>
+                    <textarea class="form-input notes-editor-textarea" placeholder="Note Placeholder…." aria-label="Note text" data-input="noteText"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="aside-footer" data-notes-mode="edit" hidden>
+                <button class="btn-secondary" type="button" onclick="closeModal('notes')">Cancel</button>
+                <button class="btn-primary push-right" type="button" onclick="saveModal('notes')">SUBMIT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="aside-overlay" id="modal-activityLog" onclick="handleOverlayClick(event, 'activityLog')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content"><span class="modal-title">Activity Log</span></div>
+                <button type="button" class="aside-close" onclick="closeModal('activityLog')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <p class="type-body-md">No activity for this job yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manage Job Contacts (Core: <job-contacts-manager>, simplified to a read-only list per type) -->
+          <div class="aside-overlay" id="modal-jobContacts" onclick="handleOverlayClick(event, 'jobContacts')">
+            <div class="aside-panel">
+              <div class="aside-header">
+                <div class="aside-header-content"><span class="modal-title">Manage Job Contacts</span></div>
+                <button type="button" class="aside-close" onclick="closeModal('jobContacts')" aria-label="Close"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="aside-body">
+                <div class="form-stack" data-list="contactGroups">
+                  <template>
+                    <div class="widget-section">
+                      <div class="widget-section-header"><span class="widget-section-label" data-field="description"></span></div>
+                      <div class="widget-contact-list" data-group-contacts>
+                        <template>
+                          <div class="widget-contact-item">
+                            <span class="widget-contact-name" data-field="name"></span>
+                            <span class="widget-contact-email" data-field="contactMethodVal"></span>
+                          </div>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div class="aside-footer">
+                <button class="btn-secondary" type="button" onclick="closeModal('jobContacts')">Cancel</button>
+                <button class="btn-primary" type="button" onclick="saveModal('jobContacts')">SUBMIT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duplicate Job flyout (app/job/create-new-job), pulled in by include.js -->
+          <div data-include="../create-new-job/duplicate-job-modal.html"></div>
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.js"></script>
+  <script src="job-management-page.js"></script>
+  <script src="../../../shared/prototype/include.js" data-then="../create-new-job/duplicate-job-modal.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Page is Core's job page, translated to static HTML. Component map:
+      JobManagementPage             → .page-content, tabs        / job-management-page.component.css
+      JobGeneralDataManagement      → .header-wrap + the asides  / job-general-data-management.component.css
+      JobDetailManagement           → [data-tab-panel=production] / job-detail-management.component.css
+      ShippingDistributionManagement→ .ship-table-area           / shipping-distribution-management.component.css
+      Widgets, spec tiles, forms    → global Core classes (shared/styles/components)
+    Prototype only (job-management-page.js): fills the page from
+    shared/prototype/data (jobs, job-details, job-notes, job-contacts,
+    job-ship-tos), switches tabs, opens asides.
+    Edit detail → #modal-editDetail: Core's Edit Job Detail aside with
+    its General / Paper / Print Finishing / Bindery Finishing tabs
+    (Interior Boards left out). Add-on fields show via data-reveal /
+    data-addon (Core: *ngIf). Lamination, UV and clip dropdowns are
+    empty: Core fills them from server lookups.
+    Note Edit / + → the notes aside's edit mode (Core: editingJobNote).
+    Delete and the remaining Add buttons are inert.
+    Customer link above the job title → .job-header-heading /
+    .job-header-customer in job-management-page.css (new; not in Core). Job Contacts aside is a read-only stand-in for
+    <job-contacts-manager>. Duplicate Job opens the redesigned
+    flyout from app/job/create-new-job (new work, not Core's aside).
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* ==================================================================
+   InventoryLibraryPage — prototype-only additions
+   ================================================================== */
+
+/* Catalog rows are links in the prototype (Core: (click) on a div). */
+a.catalog-row {
+    color: inherit;
+    text-decoration: none;
+}

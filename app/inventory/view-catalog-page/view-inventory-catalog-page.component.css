@@ -1,0 +1,84 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/inventory/components/view-catalog-page/view-inventory-catalog-page.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+:host {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+
+
+.table-item-container label{
+    cursor: pointer;
+}
+
+.catalog-view-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.catalog-view-page__toolbar {
+    flex-shrink: 0;
+    margin-bottom: 64px;
+    gap: 15px;
+}
+
+.catalog-view-page__panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.catalog-view-page__controls {
+    flex-shrink: 0;
+}
+
+.catalog-view-page__search-row {
+    margin-bottom: 32px;
+}
+
+.catalog-view-page__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 16px;
+    margin-top: 16px;
+}
+
+.table-item-container {
+    border-radius: 8px;
+    border: 1px solid var(--color-titanium-600);
+    padding: 12px 16px;
+    margin-top: 24px;
+    cursor: pointer;
+}
+
+    .table-item-container:hover {
+        background-color: var(--color-titanium-50);
+        border-color: var(--color-titanium-600);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+.catalog-view-page__scroll .table-item-container:first-child {
+    margin-top: 0;
+}
+
+/* Was inline style="" in the template */
+[data-column-name] {
+    padding-right: var(--scale-100);
+}

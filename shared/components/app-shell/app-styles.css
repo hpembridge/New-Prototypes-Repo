@@ -1,0 +1,47 @@
+/* ==================================================================
+   App-wide styles (body, number inputs, …)
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/styles.css  (the @angular/cdk overlay @import is removed: no CDK in the prototype)
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+/* CDK overlay base styles: app-dropdown and app-searchable-dropdown need these to position their pop-ups. */
+
+body {
+  font-family: var(--font-family-primary), Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/*Don't murder me on the global Iframe styles...I swear it's not applying when doing it locally*/
+.pbi-container iframe {
+    aspect-ratio: 16/9;
+    border: none !important;
+    border-radius: 10px;
+    width: calc(100% + 4px)!important;
+    /* Scale slightly past 100% to push bottom padding out of view */
+    height: calc(100% + 12px) !important;
+    margin-bottom: -12px !important;
+    margin-left: -4px !important;
+}
+
+/* inventory-configure-catalog: naming structure drag */
+body.naming-structure-is-dragging,
+body.naming-structure-is-dragging * {
+    cursor: grabbing !important;
+}
+
+/* Hide the spin buttons on number inputs (platinum app only; the
+   handheld app keeps them). The old 130px max-width cap that came with
+   this rule is gone: size number inputs where they're used. */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}

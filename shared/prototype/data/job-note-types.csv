@@ -1,0 +1,5 @@
+id,description,detailSpecific
+1,General,false
+2,Detail,true
+3,Shipping,false
+4,Billing,false

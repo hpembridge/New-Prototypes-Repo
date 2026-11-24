@@ -1,0 +1,23 @@
+/* ==================================================================
+   CustomerJobsPage — inline styles from Core, moved to classes,
+   plus prototype-only additions.
+   ================================================================== */
+
+/* Filter badge row: Core style="gap:8px; flex-wrap: wrap;" */
+.customer-jobs-filter-badges {
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Description cell: Core style="padding-right: 16px;" */
+.customer-jobs-desc {
+    padding-right: 16px;
+}
+
+/* Prototype only: cells and Manage Account are links here
+   (Core: (click) handlers on divs). */
+a.cell-inner,
+a.btn-secondary {
+    color: inherit;
+    text-decoration: none;
+}

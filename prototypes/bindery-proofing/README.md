@@ -1,0 +1,152 @@
+# Bindery Proofing
+
+HTML/CSS/JS tool for building 17 × 11 bindery proofs. Each **option** is one page: the artwork on top (dropped in as PSDs) and a full-width footer that describes the option (materials, inserts, decorations, features). Each page saves as its own PDF. The layout follows the creative team's examples ("Updated Digital Rendering").
+
+## Run it
+
+```bash
+python3 -m http.server
+# open http://localhost:8000
+```
+
+It has to be served over http, because the dropdown lists are fetched (a `file://` page can't do that).
+
+### Styles
+
+This isn't a Platinum tool, so it doesn't use the PL-shared design tokens or sidebar. Its styles live in `bindery-proofing.css` alone. The values come from Tailwind's scales and are defined as custom properties at the top of that file. Icons use the Font Awesome kit, and the font is Inter from Google Fonts.
+
+## Using it
+
+- **Job details (above the canvas):** Job Number, Management Group, Property Name and Job Name. They apply to every page and print in the running header. **Link folder** starts the row and **Save PDF** ends it.
+- **Top bar:** Light footer / Dark footer, Designer (remembered in this browser) and Settings.
+- **Pages (left):** one page per option. Click a page to show it. Use **+** to add a page, the hover buttons to duplicate or delete it, and the grip to drag pages into a new order. Options are renumbered to match.
+- **Canvas (middle):** the selected page, scaled to fit the window.
+  - **17 × 11 / 11 × 17** (canvas toolbar) sets that option's page to landscape or portrait. Each option has its own, so one PDF can mix both (11 × 17 suits tall, skinny menus with a short footer).
+  - Drop PSD files onto it, or use **Add images**. PNG and JPG work too.
+  - All images on a page are scaled by the same amount, so they keep their real proportions. Each one is labeled "Shown at X%".
+  - The % is a tidy number at or below the largest that fits above the footer (never above 100%): 25, 50 or 75% when that's within 10 points of the fit, otherwise rounded down to a multiple of 10. For example, if 58% fits it uses 50%; if 68% fits it uses 60%.
+  - Click an image's label (Cover, Interior…) to rename it: type, or pick from the suggestions (the `location_labels` tab). It defaults to the file name.
+  - Hover an image to drag it into a new order or remove it.
+- **Running header:** the job info prints in one line across the top of every page, plus "Option N" on the right when there's more than one option.
+- **Footer:** fills in live. One box per image (location) that has specs, with the image's label above it (EXTERIOR, INTERIOR…) and Material, Inserts, Decoration and Other columns inside, split by thin rules (empty columns and boxes are left out). Boxes sit side by side and wrap to a new row when there's no room. **Light footer / Dark footer** in the top bar switches between the two styles.
+- **Edit option** (or hover the footer and click **Edit**) opens that option's specs in a drawer on the right, so the page stays in view. Each image gets its own set of specs there. See [The option editor](#the-option-editor).
+- **Save PDF** (at the end of the job details): saves every option as one multi-page PDF, one page per option (17 × 11 or 11 × 17) in Pages-panel order, with no margins. It uses the print dialog like the MCS does: choose **Save as PDF**. The file name is filled in as `<job number> Proof`.
+
+### Image files
+
+| File | What happens |
+|---|---|
+| RGB PSD (8-bit) | Added. Only the flattened preview stored in the PSD is read, so it's quick even for big files. Its size comes from the PSD's resolution. |
+| 16/32-bit PSD | Added, with a note that it's shown at 8-bit. |
+| PSD saved without **Maximize Compatibility** | Not added. The file has no flattened preview, and a message says to re-save it with that option on or to export a PNG. |
+| CMYK PSD (8-bit) | Added. ag-psd converts the colors to RGB with a simple formula (no color profile), so they won't match print: pure cyan shows as a bright `#00FFFF`, for example. 16-bit CMYK, or CMYK with an extra alpha channel, isn't supported by ag-psd and shows its error. |
+| Lab, Duotone or Multichannel PSD | Not added. ag-psd can't read them; its message is shown. |
+| PNG / JPG | Added. Browsers can't read their resolution, so 300 ppi is assumed (no message). If it's different, put the resolution in the file name, e.g. `cover@150.png`. |
+
+Images are kept only until the page is reloaded. A [linked folder](#linking-the-proofs-folder) can bring them back.
+
+PSDs are read with **ag-psd** (MIT license, `vendor/ag-psd-31.0.3.js`). It's kept in the repo so the tool works offline and doesn't change unexpectedly. One line is patched: CMYK is added to `supportedColorModes` (search for "Bindery Proofing patch"). ag-psd already has the CMYK → RGB conversion but refuses CMYK files before reaching it. Re-apply the patch if the file is ever updated.
+
+### Logo
+
+`assets/logo-on-dark.png` and `assets/logo-on-light.png` were cropped from the example PDF as stand-ins. Swap in the real logo files (SVG preferred) with the same names, or update the two `<img>` tags in the footer.
+
+## The option editor
+
+One **location form** per image on the page, in the same order as the images, titled with the image's label (Cover, Interior…). Each has its own four tables and its own box in the footer. So with two images you fill in Material, Inserts, Decoration and Other twice, once for each.
+
+- With no images, there's one form titled **Specs** (its footer box has no label). The first image added takes it over, so specs typed before the art arrives are kept.
+- Renaming an image renames its form and footer box. Dragging images reorders the forms and boxes.
+- Removing an image removes its form and specs.
+
+Each table always has one empty row at the bottom: start typing in it and a new empty row appears below. Clear every field in a row and it disappears when you leave it. There are no Add or Remove buttons. Drag a row's grip to reorder.
+
+| Table | Columns | Prints as |
+|---|---|---|
+| **Material** | Name, Function | "Full Wrap: Majilite (#50)", "Front: Wood". Name suggests every material (Wood, Leather, Bookcloth…) and every Bookcloth and Rockboard entry, in one list grouped by heading: Bookcloth, then Rockboard, then the generic materials (each group shows up to 50 matches, so the generic ones are never pushed off). Whatever you pick decides the Function suggestions (that material's functions), and a Bookcloth/Rockboard entry prints its Customer Facing Name. You search by the entry's Name. A name on no list prints as typed and suggests every function. |
+| **Inserts** | Binding Type, Size, Count | "Menu Cord holds:" with a line per size under it: "(1) 8.5 x 11 insert", "(2) 8.5 x 11 inserts", "Multiple 8.5 x 11 inserts" (or just "8.5 x 11 inserts" with no count). Binding Type narrows the Size suggestions; sizes are checked and formatted when you leave the field. Count suggests **Multiple** when the binding type has an `x` in the `variable` column. |
+| **Decoration** | Name, Note | "Deboss". A Note that's a number prints as "Deboss x2" (1 is left off); any other note prints in parentheses: "Deboss (logo on front)". |
+| **Other** | Name, Note | Same as Decoration. |
+
+The Decoration and Other names are suggestions from the `features` tab; any name works.
+
+## Data source: the Google Sheet
+
+All suggestion lists come from the spreadsheet, so the team can edit them without touching code.
+
+1. Share the sheet: **Anyone with the link → Viewer**.
+2. Paste its ID into `sheet-config.js` → `SHEET_ID`.
+
+A toast at the bottom of the window shows where the lists came from. It fades out when the sheet loads; warnings stay until you close them. If the sheet is unreachable, the page falls back to the CSV snapshots in `data/`.
+
+| Tab | Columns | Notes |
+|---|---|---|
+| `materials` | `Material`, `Detail List`, one column per function | Put `x` where a material can be used for a function. Columns are read by name, so their order doesn't matter. `Detail List` names a tab whose entries are also Name suggestions for that material (Bookcloth → `Bookcloth`, Rockboard → `Rockboard`). |
+| `Bookcloth`, `Rockboard` (any Detail List tab) | `Name`, `Customer Facing Name`, … | `Name` is what you search by; `Customer Facing Name` is what prints, exactly as written (the Name if it's blank). |
+| `binding_types` | `Binding Type`, `standard`, `folded`, `variable` | `x` chooses which Size suggestions an insert row gets once its Binding Type is picked (`standard` = flat sizes, `folded` = folded sizes), and `variable` = suggest "Multiple" for its Count. |
+| `features` | `Feature`, `Type` | `Type` is `Decoration` or `Other`: the suggestions for those two tables. |
+| `location_labels` | `Label`, … | Optional. The image-label suggestions. Other columns aren't used. |
+| `sizes` | `w`, `h`, `flat w`, `folded` (+ the `inch marks?` checkbox) | Size suggestions. The `inch marks?` checkbox turns inch marks on or off everywhere. |
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | All markup, plus the `<template>`s for pages, images, the footer boxes, location forms, table rows and option cards |
+| `bindery-proofing.css` | All styles, in component order |
+| `proof-page.js` | Pages panel, canvas, image fitting, footer, Edit drawer, Save PDF |
+| `psd-import.js` | Reads PSD/PNG/JPG files and checks them |
+| `folder-link.js` | Links the proof's art folder for this session (Chrome/Edge only) |
+| `bindery-proofing.js` | The option editor: one location form per image (each with the four tables and their empty last row), the material Name list, footer content |
+| `combobox.js` | Type-ahead fields |
+| `size-format.js` | Parses, validates and formats sizes (W x H, folded/flat) |
+| `sortable.js` | Drag & drop reordering (pages, images, table rows) |
+| `saved-suggestions.js` | Remembers Management Group / Property Name in this browser + Settings |
+| `sheet-config.js`, `sheet-data.js` | Google Sheet ID and loader (stands in for a real API) |
+| `vendor/` | ag-psd (one line patched for CMYK) and its license |
+| `assets/` | Footer logos |
+| `data/` | CSV snapshots of the sheet |
+| `proof-footer.js` | **No longer used** (the old footer-only version). Safe to delete. |
+
+## Other behavior
+
+- **Footer lists** with more than one line get a "- " in front of each item. The Option chip in the header only shows when there's more than one option.
+- **Saved suggestions:** Management Group and Property Name remember what you type in this browser. Use the gear button to turn this off or remove entries.
+- **Drag & drop:** grips on pages, images and table rows. Items stay within their own list. Grips also work with the arrow keys.
+
+## Reloading a saved proof
+
+Like the MCS, **Save PDF** writes the proof's data into the PDF as tiny white text on the first page, between `%%BP%%` marks. That covers the job fields, footer style, and every option's orientation and location forms (each with its label, image file name and tables). PDFs saved before specs were split by image come back with one **Specs** form per option, which the first image takes over. PDFs saved with an earlier editor reload their job details and images, but not their specs; a message says so.
+
+Location forms come back before their images do. Until an image is back on the page, its form shows "Image not added: cover.psd" and a ✕ to remove it; its specs still print. When the image comes back (from the linked folder, or dropped in by hand), the form is matched to it by file name. **Drop that PDF anywhere on the tool** to reload it. The PDF is read with pdf.js, the same version the MCS loads from cdnjs. If you already have work open, it asks before replacing it.
+
+Images aren't stored in the PDF, because they'd make it huge. Their labels and file names are. If the job's folder is linked, the images are added back automatically (see below). Otherwise a message lists which images each option had (e.g. "Option 1: Cover, Interior") so you can drop them back in.
+
+**Designer** is remembered in this browser and filled in automatically, like the MCS. It uses the same storage key (`mcs_designer`), so the two tools share it when they're opened from the same address.
+
+## Linking the proof's folder
+
+**Chrome and Edge only.** Safari and Firefox can't link a folder, so the button doesn't show there.
+
+- **Link folder** (at the start of the job details) picks the folder with this proof's art. It isn't remembered: each proof links its own folder, and the link lasts until the page is closed or reloaded.
+- Only files directly in the folder are used. Subfolders are ignored.
+- With a folder linked:
+  - **Reloading a PDF** adds the images back by file name, in their original order and with their labels. You can link the folder before or after dropping the PDF.
+  - **↻ (Reload images)** re-reads every image on the proof from the folder, e.g. after a PSD is re-saved. Labels and order stay the same.
+  - **Add images** opens the file picker in that folder.
+- Browsers only give the folder's name, not its full path. The PDF stores the name, so the reload message can say which folder it was.
+
+### Flags on the Pages panel
+
+Each image's **last-modified date** is saved in the PDF. When the images come back from the linked folder (or ↻ re-reads them), the dates are compared:
+
+| Flag | Means | Message above the canvas |
+|---|---|---|
+| Amber **\*** badge | **Art changed** since the proof was saved, so the specs may need edits. | "Artwork updated since last proof." with **Review Option N specifications** (one per option): opens that option in the Edit drawer. |
+| Red **?** badge | **None of the option's files** are in the folder, so it may have been omitted. (If only some are missing, nothing is flagged.) | "Files for option N weren't found in the artwork folder." with **Remove missing option(s)**: deletes those options. |
+
+The badges sit in the top-left corner of the page's thumbnail. Hover one to see which files.
+
+Clicking a message's button, or its ✕, closes the message and clears that badge. **Save PDF** also clears all badges, since the new PDF is the new starting point. Dropping a missing file in by hand keeps its original label.
+
+PDFs saved before dates were added can't be compared, so they never show the Art changed flag.

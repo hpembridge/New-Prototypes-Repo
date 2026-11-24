@@ -1,0 +1,674 @@
+/* ── Cover Visualizer ──
+   Standalone experiment — draws the flat cover construction (board,
+   sailcloth reveal, liner, spine, wrapped panels/corners/tabs) described in
+   the Figma "Full Wrap Material Size" frame as a CAD-style SVG line drawing,
+   driven by the same
+   mock-data.js / bindery-calculator.js state the rest of PL-BC-00 uses. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.cv-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ── Top bar ── */
+
+.cv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-tertiary);
+  flex-shrink: 0;
+}
+
+.cv-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cv-back-link {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-interactive);
+  text-decoration: none;
+}
+
+.cv-back-link:hover {
+  text-decoration: underline;
+}
+
+.cv-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-title-tag {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-strong);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-default);
+  border-radius: var(--border-radius-full);
+  padding: 2px 8px;
+}
+
+.cv-job-label {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* ── Body layout ── */
+
+.cv-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.cv-sidebar {
+  width: 350px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--bg-surface);
+}
+
+.cv-sidebar-left {
+  border-right: 1px solid var(--border-tertiary);
+}
+
+.cv-sidebar-right {
+  border-left: 1px solid var(--border-tertiary);
+}
+
+.cv-panel {
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.cv-panel-header {
+  font-size: var(--fontsize-body-sm);
+  font-weight: 600;
+  padding: 8px 12px;
+  background: var(--bg-muted);
+  border-bottom: 1px solid var(--border-tertiary);
+}
+
+/* ── Layers list ── */
+
+.cv-layers-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-tertiary);
+  font-size: var(--fontsize-body-sm);
+  cursor: pointer;
+}
+
+.cv-layer-row:last-child {
+  border-bottom: none;
+}
+
+.cv-layer-row:hover {
+  background: var(--interactive-bg-subtle);
+}
+
+.cv-layer-row input[type="checkbox"] {
+  accent-color: var(--interactive-default);
+  cursor: pointer;
+}
+
+.cv-layer-name {
+  flex: 1;
+}
+
+.cv-layer-name--strong {
+  font-weight: 600;
+}
+
+
+.cv-layer-note {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* ── Held By (Corners / Tabs) toggle ── */
+
+.cv-heldby-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-tertiary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Same "single-select button group" pattern as the rest of the Bindery
+   Calculator (components/shared-inputs.css) — reused here verbatim so
+   count/mode pickers look consistent with the real tool. */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-group-option {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--border-radius-sm);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.btn-group-option:hover {
+  border-color: var(--interactive-default);
+}
+
+.btn-group-option.active {
+  background: var(--interactive-default);
+  border-color: var(--interactive-default);
+  color: var(--color-white);
+}
+
+/* ── Variables readout ── */
+
+.cv-vars-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-var-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-tertiary);
+  font-size: var(--fontsize-body-sm);
+}
+
+.cv-var-row:last-child {
+  border-bottom: none;
+}
+
+.cv-var-row--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.cv-var-name {
+  color: var(--text-tertiary);
+}
+
+.cv-var-value {
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cv-var-value .cv-var-px {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.cv-var-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cv-number-input {
+  width: 60px;
+  font-family: var(--font-family-mono);
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.cv-number-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.cv-var-unit {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+/* ── Board Material panel ── */
+
+.cv-board-material {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+}
+
+/* Materials / Insert Sizes: one stacked row per panel — label, input, chain
+   — rather than a fixed two-column Front/Back layout, so it generalizes to
+   however many panels the job has (Front/Back, or Interior Left/Center/Right). */
+.cv-board-material-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-board-material-row .cv-number-input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.cv-board-material-row .cv-var-unit {
+  flex-shrink: 0;
+}
+
+.cv-board-material-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-tertiary);
+  width: 84px;
+  flex-shrink: 0;
+}
+
+.cv-select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 5px 6px;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.cv-select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.cv-chain-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-tertiary);
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-bottom: 1px;
+}
+
+.cv-chain-btn:hover {
+  background: var(--interactive-bg-subtle);
+}
+
+.cv-chain-btn.linked {
+  color: var(--interactive-default);
+  border-color: var(--interactive-default);
+  background: var(--interactive-bg-subtle);
+}
+
+.cv-board-material-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-board-material-reveal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cv-board-material-reveal .cv-number-input {
+  width: 52px;
+}
+
+.cv-panel-subheading {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.cv-board-material-note {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+/* ── Offsets table (Insert Sizes) ── */
+
+.cv-offset-row--inactive {
+  opacity: 0.45;
+}
+
+/* ── Binding Types context bar (bottom-center of the stage) ── */
+
+.cv-context-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  width: max-content; /* shrink-to-fit would otherwise cap it at half the stage (left: 50%) */
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+  font-size: var(--fontsize-body-sm);
+}
+
+.cv-context-bar__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+.cv-context-bar__option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cv-context-bar__option input[type="checkbox"] {
+  accent-color: var(--interactive-default);
+  cursor: pointer;
+}
+
+/* ── Stage viewport ── */
+
+.cv-stage-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-page);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-zoom-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-full);
+  padding: 4px 6px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+}
+
+.cv-zoom-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border-tertiary);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cv-zoom-btn:hover {
+  background: var(--interactive-bg-subtle);
+}
+
+.cv-zoom-reset {
+  width: auto;
+  border-radius: var(--border-radius-full);
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.cv-zoom-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  width: 38px;
+  text-align: center;
+}
+
+.cv-stage-scroll {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  /* "safe" keeps a drawing wider than the viewport scrollable from its left edge */
+  justify-content: safe center;
+  padding: 48px 48px 96px; /* extra bottom room so the context bar never covers the drawing */
+}
+
+#cv-stage-scale {
+  flex-shrink: 0;
+}
+
+#cv-stage {
+  position: relative;
+
+}
+
+/* ── Cover Drawing (SVG) ──
+   CAD-style line drawing. One line type per layer, no material fills:
+     cut line (heavy solid)   → Material Bleed / overall material outline
+     object line (solid)      → Board Outline, Interior Boards, Wrapped / Lexide Panels
+     phantom line             → Liner / Center
+     vertical rules + outline → Spine (full Center Gap width)
+     light hatch              → exposed Cover Material Reveal
+     dense hatch + outline    → Corners / Tabs
+   Opaque parts (boards, liner, panels) use the sheet color as their fill so
+   they hide whatever sits beneath them, like hidden-line removal. */
+
+.cv-drawing {
+  display: block;
+  font-family: var(--font-family-mono);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.08);
+}
+
+.cv-sheet {
+  fill: var(--bg-surface);
+  stroke: var(--border-tertiary);
+  stroke-width: 1;
+}
+
+.cv-layer-hidden {
+  display: none;
+}
+
+/* Line types */
+
+.cv-line {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-width: 1;
+}
+
+.cv-line--cut {
+  stroke-width: 2;
+}
+
+.cv-line--board {
+  fill: var(--bg-surface);
+  stroke-width: 1.25;
+}
+
+.cv-line--phantom {
+  fill: var(--bg-surface);
+  stroke: var(--text-secondary);
+  stroke-width: 0.75;
+  stroke-dasharray: 14 3 3 3 3 3;
+}
+
+.cv-fill--spine {
+  fill: url(#cv-hatch-spine);
+  stroke: var(--text-primary);
+  stroke-width: 0.75;
+}
+
+.cv-line--part {
+  fill: var(--bg-surface);
+}
+
+/* Hatch fills */
+
+.cv-hatch-line {
+  stroke: var(--text-tertiary);
+  stroke-width: 0.75;
+}
+
+.cv-hatch-line--spine {
+  stroke-width: 0.5;
+}
+
+.cv-hatch-line--dense {
+  stroke: var(--text-secondary);
+}
+
+.cv-fill--hatch-light {
+  fill: url(#cv-hatch-light);
+  stroke: none;
+}
+
+.cv-fill--hatch-dense {
+  fill: url(#cv-hatch-dense);
+  stroke: var(--text-primary);
+  stroke-width: 1;
+}
+
+/* Drag-and-drop (rearranging Interior Boards / Wrapped / Lexide Panels) */
+
+.cv-part {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cv-drawing--dragging,
+.cv-drawing--dragging .cv-part {
+  cursor: grabbing;
+}
+
+.cv-part--dragging {
+  opacity: 0.7;
+}
+
+.cv-line--board.cv-drop-target {
+  stroke: var(--interactive-default);
+  stroke-width: 2.5;
+}
+
+/* Part labels (inside Interior Boards / Wrapped / Lexide Panels) */
+
+.cv-part-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  fill: var(--text-tertiary);
+}
+
+/* Dimensions */
+
+.cv-dim-ext,
+.cv-dim-line {
+  stroke: var(--text-secondary);
+  stroke-width: 0.75;
+}
+
+.cv-dim-arrow {
+  fill: var(--text-secondary);
+}
+
+.cv-dim-text {
+  font-size: 12px;
+  fill: var(--text-primary);
+}
+
+/* Title block */
+
+.cv-title-block__frame {
+  fill: var(--bg-surface);
+  stroke: var(--text-primary);
+  stroke-width: 1.25;
+}
+
+.cv-title-block__rule {
+  stroke: var(--text-primary);
+  stroke-width: 0.5;
+}
+
+.cv-title-block__heading {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  fill: var(--text-primary);
+}
+
+.cv-title-block__label {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  fill: var(--text-tertiary);
+}
+
+.cv-title-block__value {
+  font-size: 11px;
+  fill: var(--text-primary);
+}

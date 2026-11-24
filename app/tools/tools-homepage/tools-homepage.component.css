@@ -1,0 +1,65 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/tools/components/tools-homepage/tools-homepage.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+/* ==================================================================
+   ToolsHomepage
+   ================================================================== */
+
+.tools-page {
+    padding: var(--scale-1600) 0 0 256px; /* flagged: 256px left offset has no token */
+}
+
+.tools-columns {
+    margin-top: var(--scale-1600);
+}
+
+.tools-links-container {
+    min-width: 250px;
+    margin: var(--scale-600) var(--scale-1600) 0 0;
+    padding: var(--scale-100) 0;
+}
+
+/* Section header (Job Management, Shipping, ...) */
+.primary-nav-link-tool-header {
+    margin-bottom: var(--scale-400);
+}
+
+.tool-links {
+    margin-top: var(--scale-400);
+}
+
+.sub-nav-link-tool-label {
+    display: flex;
+}
+
+.tool-link {
+    color: var(--text-interactive);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Favorite star: unselected must stay visible against the page
+   (--text-tertiary is ~4:1 on --bg-page) */
+.sub-nav-link-tool-label i {
+    margin-left: auto;
+    font-size: var(--fontsize-body-md);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: color var(--duration-fast);
+    opacity: .3;
+}
+
+.sub-nav-link-tool-label i:hover {
+    color: var(--text-secondary);
+    opacity: .5;
+}
+
+.sub-nav-link-tool-label i.favorited-link-icon {
+    color: var(--accent-default);
+    opacity: 1;
+}

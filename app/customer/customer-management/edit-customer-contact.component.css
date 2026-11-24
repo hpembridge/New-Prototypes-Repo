@@ -1,0 +1,12 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-management/components/customer-data-editors/edit-customer-contact/edit-customer-contact.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+/* Phone type dropdown takes about a third of the row; the number fills the rest */
+.contact-phone-type {
+    flex: 0 0 35%;
+}

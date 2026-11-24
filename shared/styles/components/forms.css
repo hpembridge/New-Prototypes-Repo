@@ -1,0 +1,446 @@
+/* ==================================================================
+   COMPONENTS — forms
+   Field markup:
+     <div class="form-group">
+       <label class="form-label" for="x">Label</label>
+       <input class="form-input" id="x">
+       <p class="form-help">Optional help text</p>
+       <p class="form-error">Error message</p>
+     </div>
+   Stack of fields: wrap groups in .form-stack (24px between them,
+   --form-field-gap). Rows: .form-row + .form-row-2 / .form-row-3.
+   Invalid field: add .is-invalid to the input or select.
+   Wrapper fields (dropdowns, steppers, input + button): put
+   .form-input on the wrapper; :focus-within gives the focus border.
+   Checkbox groups: .check-grid (3 columns) or .check-grid-2.
+   On/off settings: .toggle-row with <boolean-toggle-switch>.
+   Labeled groups: .form-section > .form-section-header + fields
+   (.form-section-body when the fields need their own stack).
+
+   Legacy aliases kept until the HTML is updated:
+     .dj-field-error = .form-error, .dj-invalid = .is-invalid,
+     .dj-textarea = textarea styling.
+   ================================================================== */
+
+/* --- Stack: vertical list of fields ----------------------------- */
+
+.form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--form-field-gap);
+    min-width: 0;
+}
+
+/* --- Field ------------------------------------------------------ */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: var(--scale-100);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+/* Toggle switch with its label beside it, no border (compare .toggle-row) */
+.inline-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+/* Red asterisk after a required field's label. .dj-required is the old name. */
+.required-mark,
+.dj-required {
+    color: var(--status-error-border);
+}
+
+/* Label with a flag beside it (e.g. "Required") */
+.form-label-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--scale-200);
+}
+
+.form-label-row .form-label {
+    margin-bottom: var(--scale-100);
+}
+
+.form-required {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-100);
+    font-size: var(--fontsize-label);
+    font-style: italic;
+    color: var(--status-warning-text);
+}
+
+.form-input,
+.form-select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--scale-200) var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    outline: none;
+    background: var(--bg-surface);
+    font-family: inherit;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    transition: border-color var(--duration-fast);
+}
+
+.form-input:focus,
+.form-input:focus-within,
+.form-select:focus {
+    border-color: var(--border-focus);
+}
+
+.form-input::placeholder {
+    color: var(--text-tertiary);
+}
+
+textarea.form-input,
+.dj-textarea {
+    resize: vertical;
+    font-family: inherit;
+}
+
+/* Chevron is an inline SVG. Data URIs can't read tokens, so its
+   stroke is a fixed gray (#9ca3af, close to --color-titanium-700). */
+.form-select {
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--scale-300) center;
+    padding-right: var(--scale-800);
+}
+
+.form-help {
+    margin-top: var(--scale-100);
+    font-size: var(--fontsize-body-sm);
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+/* --- Validation ------------------------------------------------- */
+
+.form-error,
+.dj-field-error {
+    margin: var(--scale-100) 0 0;
+    font-size: var(--fontsize-body-sm);
+    color: var(--status-error-text);
+}
+
+/* Validation message not showing yet. Keeps its space so fields
+   don't jump when the message appears. Toggled from TypeScript. */
+.hidden-section {
+    visibility: hidden;
+}
+
+.form-input.is-invalid,
+.form-select.is-invalid,
+.form-input.dj-invalid,
+.form-select.dj-invalid {
+    border-color: var(--status-error-border);
+}
+
+/* --- Rows ------------------------------------------------------- */
+
+.form-row {
+    display: grid;
+    gap: var(--scale-400);
+}
+
+.form-row-2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.form-row-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* --- Selectable options -----------------------------------------
+   One look for every bordered row you click to pick something:
+     .check-option        a checkbox row (in a .check-list or alone)
+     .check-grid label    a checkbox in a grid of short options
+     .toggle-row          a label + switch row (see Toggle row below)
+   Selected = success colors. Only the layouts differ; don't restyle
+   the states anywhere else. */
+
+.check-option,
+.check-grid label,
+.toggle-row {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+    transition: var(--duration-fast);
+}
+.toggle-row{
+    border-color: var(--border-subtle);
+    padding: var(--scale-200) var(--scale-300);
+}
+.check-option,
+.check-grid label{
+    padding: var(--scale-100) 0px;
+}
+
+.check-option:hover,
+.check-grid label:hover,
+.toggle-row:hover {
+    background: var(--status-success-bg);
+    border-color: var(--border-default);
+    border: 1px solid var(--status-success-border);
+
+}
+.check-option:hover,
+.check-grid label:hover{
+    padding: var(--scale-100) var(--scale-100);
+    transition: all var(--duration-fast);
+}
+
+.check-option.is-checked:hover,
+.check-option:has(input:checked):hover,
+.check-grid label:has(input:checked):hover,
+.toggle-row.on:hover {
+    filter: brightness(0.96);
+}
+
+.check-option input[type="checkbox"],
+.check-grid input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--status-success-border);
+    cursor: pointer;
+}
+
+/* Optional title + sub line inside a .check-option */
+.check-option-title {
+    font-weight: var(--font-weight-semibold);
+}
+
+.check-option-sub {
+    margin-top: 2px;
+    font-size: var(--fontsize-label);
+    color: var(--text-tertiary);
+}
+
+.check-option:has(input:checked) .check-option-sub,
+.check-option.is-checked .check-option-sub {
+    color: inherit;
+    opacity: 0.8;
+}
+
+.toggle-row.on{
+    border-color: var(--status-success-border);
+    background: var(--status-success-bg);
+}
+
+/* Layout: one row per option */
+.check-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+/* Layout: short options in 3 (or 2) columns */
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--scale-200);
+}
+
+.check-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.check-grid label {
+    white-space: nowrap;
+}
+
+/* --- Row select -------------------------------------------------
+   The checkbox that selects a table row or list item, and the
+   select-all in its header. Goes on the <input>; the cell or zone
+   around it keeps its own layout. Not an option row: no border, no
+   selected background. */
+.row-select {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* --- Sections: a labeled group of fields ----------------------- */
+
+/* Header label sits directly above its fields; sections after the
+   first get a divider. Actions (toggles, icon buttons) can sit at
+   the right end of the header. */
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.form-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-200);
+    padding-top: var(--scale-400);
+    margin-top: var(--scale-200);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-label);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.form-section:first-child > .form-section-header {
+    padding-top: 0;
+    border-top: none;
+}
+
+.form-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+}
+
+/* --- Add-on fields: extra inputs revealed by a checkbox or toggle - */
+
+.addon-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-300);
+}
+
+.addon-fields.collapsed {
+    display: none;
+}
+
+.addon-fields + .section-label-sm {
+    margin-top: var(--scale-200);
+}
+
+/* --- Toggle row: a bordered row with a label and a switch ------- */
+
+/* Markup:
+     <div class="toggle-row" [class.on]="value" (click)="value = !value">
+       <span class="toggle-label">Tax Exempt</span>
+       <boolean-toggle-switch [(ngModel)]="value"></boolean-toggle-switch>
+     </div>
+   Look and states come from "Selectable options" above. The whole row
+   is the mouse target; the switch ignores pointer events inside a row
+   so a click can't toggle twice. Keyboard users still tab to the
+   switch and press Space. */
+.toggle-row {
+    justify-content: space-between;
+}
+
+.toggle-row boolean-toggle-switch {
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+/* --- Disabled --------------------------------------------------- */
+
+input:disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* --- Step progress: multi-step modals and asides ----------------
+   Tabs across the top, a rail that fills as you move through, and
+   one panel per step. Used by Duplicate Job, Create Job, Create
+   Customer.
+     <div class="steps">
+       <div class="steps-row">
+         <button class="step" [class.active]="…">Details <i class="step-flag …"></i></button>
+       </div>
+       <div class="steps-rail"><div class="steps-rail-fill" [style.width.%]="progress"></div></div>
+     </div>
+     <div class="step-panel" [class.active]="…">…</div>
+   ------------------------------------------------------------- */
+
+.steps {
+    flex-shrink: 0;
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border-default);
+}
+
+.steps-row {
+    display: flex;
+    padding: var(--scale-200) var(--scale-800) 0;
+}
+
+.step {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--scale-100);
+    padding: var(--scale-300) var(--scale-200);
+    border: none;
+    background: transparent;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--duration-fast);
+}
+
+.step:hover,
+.step.active {
+    color: var(--text-primary);
+}
+
+/* Step has missing required info */
+.step-flag {
+    font-size: var(--fontsize-label);
+    color: var(--status-error-border);
+}
+
+.steps-rail {
+    height: 3px;
+    background: var(--border-subtle);
+}
+
+.steps-rail-fill {
+    height: 100%;
+    width: 25%;
+    background: var(--interactive-default);
+    transition: width 0.25s ease;
+}
+
+.step-panel {
+    display: none;
+    flex-direction: column;
+    gap: var(--scale-600);
+}
+
+.step-panel.active {
+    display: flex;
+}

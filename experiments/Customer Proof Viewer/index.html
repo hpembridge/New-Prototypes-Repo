@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Review Your Proof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../shared/styles/index.css" />
+<link rel="stylesheet" href="proof-viewer.css" />
+<script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<main class="portal-shell">
+  <header>
+    <p class="job-meta type-body-sm">Job #48213 &middot; The Marriott Cleveland Downtown</p>
+    <div class="header-row">
+      <div>
+        <h1>Review your proof</h1>
+        <p class="intro type-body-lg">Turn it in the light, open the cover, and inspect the materials and finishing details from every angle.</p>
+      </div>
+      <span class="status-pill pill" id="jobStatusPill">Awaiting review</span>
+    </div>
+    <p class="job-meta type-body-sm"><a href="setup.html">Staff: open proof setup &rarr;</a></p>
+    <div class="option-tabs" id="optionTabs" role="tablist" aria-label="Proof options"></div>
+  </header>
+
+  <section class="proof-grid">
+    <div class="book-stage" id="bookStage" aria-label="Interactive 3D proof">
+      <div class="stage-glow" aria-hidden="true"></div>
+      <aside class="spec-card" id="specCard" aria-live="polite"></aside>
+      <div class="book-button" id="bookButton" role="button" tabindex="0" aria-label="Open the book">
+        <div class="book-rotator" id="bookRotator"></div>
+      </div>
+      <p class="stage-hint" id="stageHint">0% open &middot; Drag to rotate &middot; Hover to inspect</p>
+    </div>
+
+    <aside class="spec-sheet" aria-label="Proof specifications">
+      <h2 class="type-heading-h6">Specifications</h2>
+      <div id="specRows"></div>
+      <div class="approve-row">
+        <button type="button" class="btn-secondary" id="requestChangesBtn">Request changes</button>
+        <button type="button" class="btn-primary" id="approveBtn">Approve this option</button>
+      </div>
+    </aside>
+  </section>
+
+  <div class="control-actions">
+    <button type="button" class="btn-ghost" id="resetViewBtn"><i class="fa-solid fa-rotate-left"></i> Reset view</button>
+    <label class="openness-control">
+      Open / close
+      <input type="range" id="opennessRange" min="0" max="100" value="0" />
+    </label>
+  </div>
+</main>
+<script src="proof-data.js"></script>
+<script src="book.js"></script>
+<script src="proof-viewer.js"></script>
+</body>
+</html>

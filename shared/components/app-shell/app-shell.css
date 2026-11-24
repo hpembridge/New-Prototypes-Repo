@@ -1,0 +1,99 @@
+/* ==================================================================
+   App shell — page layout (sidenav | page chrome + content)
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/app.component.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+/* Add any global styles for the app here */
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.app-header {
+  flex-shrink: 0;
+  height: auto;
+  min-height: 64px;
+  width: 100%;
+  position: relative;
+  z-index: 1000;
+}
+
+.app-body {
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 auto;
+  overflow: hidden;
+  height: calc(100vh - 64px);
+}
+
+.app-container--chromeless .app-body--chromeless {
+  height: 100vh;
+  flex: 1 1 auto;
+}
+
+
+
+.app-content {
+  flex: 1 1 auto;
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.app-content--chromeless {
+  width: 100vw;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-page-chrome {
+  flex-shrink: 0;
+  padding: var(--page-padding) var(--page-padding) var(--scale-600);
+  background: var(--color-white);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-content-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    padding: var(--page-padding) var(--page-padding) 0;
+}
+
+.app-content-body--chromeless {
+    padding: 0;
+    overflow: auto;
+}
+
+
+/* Toast stack, top right of the window. Its position lives here,
+   not in the toastr components. */
+.global-toastr {
+  position: fixed;
+  top: var(--page-padding);
+  right: var(--page-padding);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  pointer-events: none;
+}
+
+.global-toastr > * {
+  pointer-events: auto;
+}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="../../shared/styles/index.css">
+    <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+    <style>
+        body{
+            background-color: var(--bg-page);
+        }
+        .container{
+            width: var(--container-workspace);
+            margin: auto;
+        }
+        .card{
+            border: solid 1px var(--border-default);
+            border-radius: var(--scale-200);
+            background-color: var(--bg-surface);
+            overflow: hidden;
+        }
+        .card-header{
+            background-color: var(--bg-muted);
+            border-bottom: solid 1px var(--border-subtle);
+        }
+        .card-section{
+            padding: var(--scale-600);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header card-section">
+                <h6>Type Scale</h6>
+            </div>
+            <div class="card-section">
+                <h1>Header 1</h1>
+                <h2>Header 2</h2>
+                <h3>Header 3</h3>
+                <h4>Header 4</h4>
+                <h4>Header 5</h4>
+                <h5>Header 6</h5>
+
+                <p class="type-body-lg">
+                    Large body text / 
+                    <span class="uppercase">Uppercase</span> / 
+                    <span class="semibold">Semibold</span> / 
+                    <span class="semibold uppercase">Both</span>
+                </p>
+                <p class="type-body-md">
+                    Medium body text / 
+                    <span class="uppercase">Uppercase</span> / 
+                    <span class="semibold">Semibold</span> / 
+                    <span class="semibold uppercase">Both</span>
+                </p>
+                <p class="type-body-sm">
+                    Small body text / 
+                    <span class="uppercase">Uppercase</span> / 
+                    <span class="semibold">Semibold</span> / 
+                    <span class="semibold uppercase">Both</span>
+                </p>
+                <p class="type-body-label">
+                    Label text / 
+                    <span class="uppercase">Uppercase</span> / 
+                    <span class="semibold">Semibold</span> / 
+                    <span class="semibold uppercase">Both</span>
+                </p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header card-section">
+                <h6>Buttons</h6>
+            </div>
+            <div class="card-section">
+                <button class="submit-btn">Submit Button</button>
+                <button class="btn-primary">Primary Button</button>
+                <button class="btn-secondary" >Secondary Button</button>
+            </div>
+            <div class="card-section">
+                <button class="submit-btn" disabled>Primary Button Disabled</button>
+                <button class="btn-primary" disabled>Primary Button Disabled</button>
+                <button class="btn-secondary" disabled>Secondary Button Disabled</button>
+            </div>
+            <div class="card-section">
+                <h6>Icon Buttons</h6>
+                <button class="btn-ghost"><i class="fa-solid fa-pen"></i></button>
+                <button class="icon-btn"><i class="fa-solid fa-pen"></i></button>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+
+</script>
+</html>

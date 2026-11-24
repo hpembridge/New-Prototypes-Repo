@@ -1,0 +1,134 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/job/job-management/job-management-page.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Margin reset limited to elements with browser default margins.
+   A universal margin: 0 here overrode shared classes that use
+   margins (e.g. .widget-toggle), because component CSS outranks
+   the global styles. Headings and p are reset in base.css. */
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset,
+input,
+select,
+textarea {
+    margin: 0;
+}
+
+body {
+    color: var(--text-primary);
+    display: flex;
+}
+
+/* ── MAIN LAYOUT ── */
+
+/* Divider row for dropdown/menu lists (split-button menus, contact pickers, etc.) */
+
+.menu-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin: 4px 0;
+}
+
+/* ── TABS ── */
+
+.tab-btn {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--text-interactive);
+    background-color: white;
+    border: solid 1px var(--border-subtle);
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+    .tab-btn:hover {
+        color: var(--interactive-hover);
+    }
+
+    .tab-btn.active {
+        color: var(--color-white);
+        background: var(--interactive-default);
+        border: solid 1px var(--interactive-default);
+    }
+
+#tab-panel-production {
+    width: var(--container-workspace);
+}
+
+#tab-panel-shipping {
+    width: var(--container-workspace);
+}
+
+/* ── PAGE CONTENT ── */
+
+.page-content {
+    margin: 0px auto 0px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+/* ── FORM ELEMENTS — matches customer-management ── */
+/* checkbox grid — 3-column layout */
+
+/* primary button */
+
+/* toast */
+
+/* Textarea resize */
+
+/*WIDGET*/
+
+/* Contact items inside shipping widget */
+/* ── SPEC TILES — read-only label/value pairs ── */
+.ship-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: var(--container-data);
+}
+
+.ship-widget {
+    flex: 1;
+}
+
+.ship-table-area {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Page column: header, tabs, tab panel */
+.page-content {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-800);
+}

@@ -1,0 +1,52 @@
+<!-- ============================================================
+     SideNav — shared sidebar for every Platinum prototype page
+     Angular source: Platinum Core
+       apps/platinum/src/app/shared/components/side-nav/side-nav.component.html
+     Markup mirrors that template. Differences, all prototype-only:
+       • Nav items are <a href> links (Core uses (click) handlers on
+         <div>s). hrefs are written from the repo root; side-nav.js
+         rebases them for the page that mounts this file.
+       • data-nav names each item so side-nav.js can mark the active
+         one (Core compares currentRoute to navLink.route).
+       • "Activity" item above Dashboard is NEW (not in Core yet).
+       • The tool links under Tools stand in for Core's favorited links.
+       • The divider modifier .sb-hr--nav replaces Core's inline
+         style="margin:6px 4px".
+     ============================================================ -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-profile">
+        <div class="sb-profile-text">
+            <div class="sb-name">Healey Pembridge</div>
+            <div class="sb-role">team member</div>
+        </div>
+        <button class="sb-collapse" type="button" data-side-nav-toggle title="Collapse sidebar">
+            <i class="fa-regular fa-chevron-left"></i>
+        </button>
+    </div>
+
+    <div class="sb-hr"></div>
+
+    <nav class="sidebar-nav">
+        <!-- NEW: Activity (combined inbox + notifications) -->
+        <a class="nav-item" data-nav="activity" href="app/activity/activity-page/index.html"><i class="fa-regular fa-bell"></i><span>Activity</span></a>
+
+        <!-- Primary links (Core: side-nav.json entries that have a route) -->
+        <a class="nav-item" data-nav="dashboard" href="app/dashboard/dashboard-homepage/dashboard-homepage.html"><i class="fa-regular fa-house"></i><span>Dashboard</span></a>
+        <a class="nav-item" data-nav="insights" href="prototypes/reports-page-refactor/index.html"><i class="fa-regular fa-chart-mixed"></i><span>Insights</span></a>
+        <a class="nav-item" data-nav="inventory" href="app/inventory/inventory-library-page/inventory-library-page.html"><i class="fa-regular fa-pallet-boxes"></i><span>Inventory</span></a>
+
+        <div class="sb-hr sb-hr--nav"></div>
+
+        <!-- Tools (Core: navigateToToolsRoute → tools/tools-homepage) -->
+        <a class="nav-item" data-nav="tools" href="app/tools/tools-homepage/tools-homepage.html"><i class="fa-solid fa-screwdriver-wrench"></i><span>Tools</span></a>
+        <!-- Tool links (Core: the user's favorited tool links) -->
+        <a class="nav-sub" data-nav="bindery-calculator" href="app/tools/bindery-calculator/bindery-calculator.html">Bindery Calculator</a>
+        <a class="nav-sub" data-nav="rollout-manager" href="app/tools/rollout-manager/index.html">Rollout Manager</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <!-- No prototype pages behind Help or Logout yet -->
+        <a class="nav-item" data-nav="help" href="#"><i class="fa-solid fa-circle-question"></i><span>Help</span></a>
+        <a class="nav-item" data-nav="logout" href="#"><i class="fa-regular fa-left-from-bracket"></i><span>Logout</span></a>
+    </div>
+</div>

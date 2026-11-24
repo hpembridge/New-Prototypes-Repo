@@ -1,0 +1,29 @@
+<!-- ============================================================
+     BreadcrumbBar — reference markup for <app-breadcrumb-bar>
+     Angular source: Platinum Core
+       apps/platinum/src/app/shared/breadcrumb/breadcrumb-bar.component.html
+     Styles: shared/components/breadcrumb-bar/breadcrumb-bar.css
+
+     Core builds the items from route data / breadcrumb services.
+     Here each page writes its items as static markup; the page's JS
+     fills labels and hrefs that depend on the record.
+     Every item but the last is a link + separator; the last is
+     .breadcrumb-bar__current.
+     ============================================================ -->
+<nav class="breadcrumb-bar" aria-label="Breadcrumb">
+    <ol class="breadcrumb-bar__list">
+        <li class="breadcrumb-bar__item">
+            <a class="breadcrumb-bar__link" href="#">
+                <i class="breadcrumb-bar__icon fa-regular fa-users" aria-hidden="true"></i>
+                <span class="breadcrumb-bar__label">Dashboard</span>
+            </a>
+            <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </li>
+        <li class="breadcrumb-bar__item">
+            <span class="breadcrumb-bar__current" aria-current="page">
+                <i class="breadcrumb-bar__icon fa-regular fa-user" aria-hidden="true"></i>
+                <span class="breadcrumb-bar__label">Current page</span>
+            </span>
+        </li>
+    </ol>
+</nav>

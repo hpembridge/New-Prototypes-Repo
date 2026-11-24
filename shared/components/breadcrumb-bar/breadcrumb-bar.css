@@ -1,0 +1,87 @@
+/* ==================================================================
+   Breadcrumb bar
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/shared/breadcrumb/breadcrumb-bar.component.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+.breadcrumb-bar {
+    flex-shrink: 0;
+    padding: 0;
+    background: var(--color-white);
+}
+
+.breadcrumb-bar__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    margin: 0;
+    padding: 0 0 var(--scale-300);
+    list-style: none;
+    max-width: var(--container-workspace);
+    margin: auto;
+}
+
+.breadcrumb-bar__item {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.breadcrumb-bar__link,
+.breadcrumb-bar__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-family: var(--font-family-primary), Arial, sans-serif;
+    font-weight: var(--font-weight-light);
+    font-size: var(--fontsize-body-sm);
+    line-height: 20px;
+}
+
+.breadcrumb-bar__link {
+    color: var(--text-interactive);
+    text-decoration: none;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    border: solid 1px transparent;
+    text-decoration: underline;
+    filter: brightness(.96);
+}
+
+.breadcrumb-bar__link:hover {
+    color: var(--interactive-hover);
+    filter: brightness(1);
+}
+
+.breadcrumb-bar__link:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.breadcrumb-bar__current {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.breadcrumb-bar__icon {
+    text-decoration: none;
+}
+
+.breadcrumb-bar__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: min(280px, 40vw);
+}
+
+.breadcrumb-bar__separator {
+    margin: 0 10px;
+    font-size: var(--fontsize-label);
+    color: var(--text-tertiary);
+    opacity: 0.85;
+}

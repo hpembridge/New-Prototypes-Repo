@@ -1,0 +1,17 @@
+id,custId,description,streetAddr,aptSuiteUnit,city,zipCode,stateId,countryId,contactName,companyName,phoneNo,mainAddressFlg,billingAddressFlg,storeName,useDescriptionOnLabelsFlg,displayOnlineFlg,activeFlag
+7001,10234,Main,1200 Lakeside Ave,,Cleveland,44110,OH,US,,The Bellwether Hotel,,true,true,,false,true,true
+7002,10234,Receiving Dock,1204 Lakeside Ave,Dock B,Cleveland,44110,OH,US,,The Bellwether Hotel,,false,false,,true,false,true
+7003,10871,Main,45 Harbor Way,,Cleveland,44111,OH,US,,Harbor & Vine,,true,true,,false,true,true
+7004,10871,Receiving Dock,49 Harbor Way,Dock B,Cleveland,44111,OH,US,,Harbor & Vine,,false,false,,true,false,true
+7005,10990,Main,880 Shoreline Dr,,Cleveland,44112,OH,US,,Riverside Conference Ctr,,true,true,,false,true,true
+7006,10990,Receiving Dock,884 Shoreline Dr,Dock B,Cleveland,44112,OH,US,,Riverside Conference Ctr,,false,false,,true,false,true
+7007,11320,Main,310 Prospect Ave,,Cleveland,44113,OH,US,,The Gilded Fox,,true,true,,false,true,true
+7008,11320,Receiving Dock,314 Prospect Ave,Dock B,Cleveland,44113,OH,US,,The Gilded Fox,,false,false,,true,false,true
+7009,11502,Main,77 Riverside Pkwy,,Cleveland,44114,OH,US,,Lakeview Grill,,true,true,,false,true,true
+7010,11502,Receiving Dock,81 Riverside Pkwy,Dock B,Cleveland,44114,OH,US,,Lakeview Grill,,false,false,,true,false,true
+7011,11810,Main,19 Fox Run Rd,,Cleveland,44115,OH,US,,Sandpiper Resort,,true,true,,false,true,true
+7012,11810,Receiving Dock,23 Fox Run Rd,Dock B,Cleveland,44115,OH,US,,Sandpiper Resort,,false,false,,true,false,true
+7013,12044,Main,500 Summit Blvd,,Cleveland,44116,OH,US,,Copper Kettle Diner,,true,true,,false,true,true
+7014,12044,Receiving Dock,504 Summit Blvd,Dock B,Cleveland,44116,OH,US,,Copper Kettle Diner,,false,false,,true,false,true
+7015,12210,Main,2 Sandpiper Ln,,Cleveland,44117,OH,US,,Summit Coffee Co.,,true,true,,false,true,true
+7016,12210,Receiving Dock,6 Sandpiper Ln,Dock B,Cleveland,44117,OH,US,,Summit Coffee Co.,,false,false,,true,false,true

@@ -1,0 +1,152 @@
+/* Staff-facing setup tool: configures the geometry, colors and spec content
+   that the customer-facing proof viewer (index.html) reads. Book rendering
+   styles live in proof-viewer.css; this file only covers the control panel. */
+
+.setup-note {
+  color: var(--text-tertiary);
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(20rem, 1fr) minmax(22rem, 0.95fr);
+  gap: var(--scale-800);
+  margin-top: var(--scale-800);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .setup-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.control-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-lg);
+  padding: var(--scale-600);
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-600);
+}
+
+.control-section + .control-section {
+  padding-top: var(--scale-600);
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.control-section h3 {
+  margin-bottom: var(--scale-400);
+  color: var(--text-primary);
+}
+
+.field-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-100);
+  margin-bottom: var(--scale-400);
+}
+
+.field-row:last-child {
+  margin-bottom: 0;
+}
+
+.field-row label {
+  color: var(--text-tertiary);
+}
+
+.field-row input[type="text"] {
+  padding: var(--scale-300);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+}
+
+.field-row input[type="text"]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--scale-300);
+}
+
+.swatch-row + .swatch-row {
+  margin-top: var(--scale-400);
+}
+
+.swatch-group {
+  margin-bottom: var(--scale-400);
+}
+
+.swatch-group:last-child {
+  margin-bottom: 0;
+}
+
+.swatch-group > p {
+  margin-bottom: var(--scale-200);
+  color: var(--text-tertiary);
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--border-radius-full);
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.is-active {
+  border-color: var(--interactive-default);
+  box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--interactive-default);
+}
+
+.range-row {
+  display: grid;
+  gap: var(--scale-400);
+}
+
+.range-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.range-cols-5 {
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+}
+
+.range-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-200);
+}
+
+.range-control .range-label-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-tertiary);
+}
+
+.range-control output {
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.save-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--scale-300);
+  margin-top: var(--scale-600);
+  padding-top: var(--scale-400);
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.save-status {
+  color: var(--status-success-border);
+}

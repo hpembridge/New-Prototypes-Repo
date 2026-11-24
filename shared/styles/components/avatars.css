@@ -1,0 +1,49 @@
+/* ==================================================================
+   COMPONENTS — avatars
+   Initials badge for a person (sales rep, billing contact, user).
+     .avatar                      rounded square, widens to fit 2–3 letters
+     .avatar--sales / --billing   role colors
+     .acct-team / .avatar-group   a row of avatars with captions
+   ================================================================== */
+
+.acct-team {
+    display: flex;
+    gap: var(--scale-300);
+}
+
+.avatar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--scale-100);
+}
+
+/* Initials badge: a rounded square that widens to fit 2–3 letters */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--scale-600);
+    height: var(--scale-600);
+    padding: 0 var(--scale-200);
+    border-radius: var(--border-radius-sm);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+    white-space: nowrap;
+    /* Inset so the edge sits on the fill and doesn't change the size */
+    box-shadow: inset 0 0 0 1px var(--border-translucent);
+}
+
+.avatar-label {
+    color: var(--text-tertiary);
+}
+
+/* Role colors (were inline hex backgrounds) */
+.avatar--sales {
+    background: var(--datacolor-blueberry-01);
+}
+
+.avatar--billing {
+    background: var(--datacolor-mint-00);
+}

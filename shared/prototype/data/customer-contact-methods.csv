@@ -1,0 +1,44 @@
+contactId,contactMethodCd,contactValue
+5001,EM,ops@summitcoffee.com
+5001,WK,(216) 555-3037
+5001,MO,(440) 555-1053
+5002,EM,marketing@copperkettle.com
+5002,WK,(216) 555-3074
+5003,EM,fnb@sandpiperresort.com
+5003,WK,(216) 555-3111
+5003,MO,(440) 555-1159
+5004,EM,m.trevino@bellwetherhotel.com
+5004,WK,(216) 555-3148
+5005,EM,bar@gildedfox.com
+5005,WK,(216) 555-3185
+5005,MO,(440) 555-1265
+5006,EM,catering@riversidecc.com
+5006,WK,(216) 555-3222
+5007,EM,sam@harborandvine.com
+5007,WK,(216) 555-3259
+5007,MO,(440) 555-1371
+5008,EM,gm@harborandvine.com
+5008,WK,(216) 555-3296
+5009,EM,owner@lakeviewgrill.com
+5009,WK,(216) 555-3333
+5009,MO,(440) 555-1477
+5010,EM,facilities@riversidecc.com
+5010,WK,(216) 555-3370
+5011,EM,brand@summitcoffee.com
+5011,WK,(216) 555-3407
+5011,MO,(440) 555-1583
+5012,EM,owner@gildedfox.com
+5012,WK,(216) 555-3444
+5013,EM,gm@sandpiperresort.com
+5013,WK,(216) 555-3481
+5013,MO,(440) 555-1689
+5014,EM,d.kovach@bellwetherhotel.com
+5014,WK,(216) 555-3518
+5015,EM,chef@copperkettle.com
+5015,WK,(216) 555-3555
+5015,MO,(440) 555-1795
+5016,EM,frontdesk@bellwetherhotel.com
+5016,WK,(216) 555-3592
+5017,EM,events@bellwetherhotel.com
+5017,WK,(216) 555-3629
+5017,MO,(440) 555-1901

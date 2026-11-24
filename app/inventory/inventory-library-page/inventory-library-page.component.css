@@ -1,0 +1,175 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/inventory/components/inventory-library-page/inventory-library-page.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+
+
+
+.catalog-card-container {
+    display: flex;
+    padding: 12px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 0 0;
+    align-self: stretch;
+    grid-row: 1 / span 1;
+    grid-column: 1 / span 1;
+    border-radius: 16px;
+    max-width: 358px;
+    height: 108px;
+}
+
+.new-catalog-card {
+    border: 1px solid var(--interactive-hover);
+    background: var(--interactive-bg-subtle);
+    color: var(--interactive-default);
+    font-family: var(--font-family-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--fontsize-body-md, 16px);
+    font-style: normal;
+    line-height: var(--line-height-body-md, 24px); /* 150% */
+    text-transform: uppercase;
+}
+
+    .new-catalog-card span {
+        padding-top: 2px;
+        padding-left: 10px;
+    }
+
+.existing-catalog-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 0 0;
+    align-self: stretch;
+    grid-row: 1 / span 1;
+    grid-column: 2 / span 1;
+    color: var(--color-carbon-100);
+    border-radius: 16px;
+    border: 1px solid var(--color-titanium-600);
+    background: var(--color-white);
+    font-family: var(--font-family-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--fontsize-body-lg, 20px);
+    line-height: var(--line-height-body-lg, 32px);
+}
+
+    .existing-catalog-card i {
+        color: var(--color-titanium-700);
+    }
+
+        .existing-catalog-card i:hover {
+            cursor: pointer;
+        }
+
+.existing-catalog-card-tag {
+    display: flex;
+    padding: 0 8px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    background: var(--color-titanium-100);
+    color: var(--color-carbon-100);
+    font-family: var(--font-family-primary);
+    font-size: var(--fontsize-body-sm, 12px);
+    font-style: normal;
+    font-weight: 600;
+    line-height: var(--line-height-body-sm, 20px);
+    text-transform: uppercase;
+    height: min-content;
+}
+
+
+
+.add-library-search-button {
+    display: flex;
+    padding: 8px 30px;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--scale-200, 8px);
+    border: 2px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--interactive-default);
+    font-family: var(--font-family-primary);
+    font-size: var(--fontsize-body-md, 16px);
+    font-style: normal;
+    font-weight: 600;
+    line-height: var(--line-height-body-md, 24px);
+    cursor: pointer;
+}
+
+.active-library-tab {
+    display: flex;
+    padding: 8px 16px 8px 24px;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--scale-200, 8px);
+    font-family: var(--font-family-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--fontsize-body-md, 16px);
+    line-height: var(--line-height-body-md, 24px); /* 150% */
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    max-width: min-content;
+    white-space: nowrap;
+}
+
+
+
+    .active-library-tab span {
+        margin-left: 16px;
+        display: flex;
+        width: 12px;
+        height: 11px;
+        flex-direction: column;
+        justify-content: center;
+        font-family: var(--font-family-primary);
+        text-align: center;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 900;
+        line-height: normal;
+        opacity: 0.75;
+        cursor: pointer;
+        
+    }
+
+.active-library-tab-selected {
+    background: var(--color-patina-600);
+    color: var(--color-white);
+}
+
+    .active-library-tab-selected span {
+        color: var(--color-60-white, rgba(255, 255, 255, 0.60));
+    }
+
+.active-library-tab-unselected {
+    background: var(--color-patina-600, white);
+    color: var(--color-patina-600);
+    border-radius: var(--scale-200, 8px);
+    border: 2px solid var(--color-titanium-300);
+}
+
+    .active-library-tab-unselected span {
+        color: var(--text-primary);
+    }
+
+/* Was inline style="" in the template */
+/* New-library row at the bottom of the list */
+.lib-option-row--new {
+    margin-top: var(--scale-300);
+}
+
+.lib-option-row--new .lib-option-edit {
+    display: flex;
+}
+
+.lib-option-row--new .lib-option-edit .input {
+    flex: 1;
+    margin-right: var(--scale-200);
+}

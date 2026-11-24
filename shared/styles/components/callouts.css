@@ -1,0 +1,19 @@
+/* ==================================================================
+   COMPONENTS — callouts
+   A bordered, tinted box that sets a message apart.
+     .callout--warning   copper (was .status-warning-container)
+   ================================================================== */
+
+.callout {
+    padding: var(--scale-200);
+    border-radius: var(--border-radius-md);
+    border: 1px solid transparent;
+}
+
+.callout--warning,
+.status-warning-container {
+    padding: var(--scale-200);
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--status-warning-border);
+    background-color: var(--status-warning-bg);
+}

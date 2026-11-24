@@ -1,0 +1,351 @@
+/* ==================================================================
+   COMPONENTS — widgets
+   Side-panel cards on the job pages: a .widget holds .widget-section
+   blocks (label, notes, links, contacts, spec tiles). A widget can
+   collapse to an icon rail (.widget--collapsed + .widget-rail).
+
+   Flagged:
+   - Padding was 18px (off-scale); now --scale-400 (16px).
+   ================================================================== */
+
+/* --- Card ------------------------------------------------------- */
+
+.widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+    padding: var(--scale-400);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+}
+
+.widget-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+/* --- Collapse toggle (header button) ----------------------------- */
+
+.widget-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-300);
+    flex-shrink: 0;
+    margin: calc(-1 * var(--scale-400)) calc(-1 * var(--scale-400)) 0;
+    padding: var(--scale-300) var(--scale-400);
+    border: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+    background: var(--bg-muted);
+    color: var(--text-tertiary);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+.widget-toggle:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+}
+
+.widget-toggle:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+}
+
+.widget-toggle-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--scale-700);
+    height: var(--scale-700);
+    transition: rotate var(--duration-fast);
+}
+
+/* Open widget: chevron flips to point back toward the collapsed rail.
+   Keyed off the widget's own state class, so it works even while the
+   button's aria-expanded is hardcoded. */
+.widget:not(.widget--collapsed) .widget-toggle-icon,
+.widget-toggle[aria-expanded="true"] .widget-toggle-icon {
+    rotate: 180deg;
+}
+
+.widget-toggle-label {
+    flex: 1;
+    font-size: var(--fontsize-body-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+/* --- Collapsed: icon rail --------------------------------------- */
+
+.widget--collapsed {
+    flex: none;
+    align-items: center;
+    gap: var(--scale-400);
+    padding: var(--scale-400) var(--scale-300);
+}
+
+.widget--collapsed .widget-toggle {
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+}
+
+.widget--collapsed .widget-toggle:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-subtle);
+}
+
+.widget--collapsed .widget-toggle-label {
+    display: none;
+}
+
+.widget-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--scale-400);
+}
+
+.widget:not(.widget--collapsed) .widget-rail,
+.widget--collapsed .widget-content {
+    display: none;
+}
+
+.widget-rail-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--scale-800);
+    height: var(--scale-800);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius-sm);
+    background: transparent;
+    font-size: var(--fontsize-body-lg);
+    color: var(--text-tertiary);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
+}
+
+.widget-rail-btn:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-subtle);
+    color: var(--text-primary);
+}
+
+.widget-rail-btn:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.widget-rail-btn--text {
+    font-size: var(--fontsize-body-lg);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+}
+
+.widget-rail-btn-check,
+.widget-rail-btn--copied .widget-rail-btn-icon {
+    display: none;
+}
+
+.widget-rail-btn--copied .widget-rail-btn-check {
+    display: inline-block;
+}
+
+.widget-rail-btn--copied,
+.widget-rail-btn--copied:hover {
+    background: var(--status-success-bg);
+    border-color: var(--status-success-border);
+    color: var(--status-success-border);
+}
+
+.widget-rail-badge {
+    position: absolute;
+    top: calc(-1 * var(--scale-100));
+    right: calc(-1 * var(--scale-100));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--scale-400);
+    height: var(--scale-400);
+    padding: 0 var(--scale-50);
+    border: 1px solid currentColor;
+    border-radius: var(--border-radius-full);
+    background: var(--bg-surface);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}
+
+/* --- Sections --------------------------------------------------- */
+
+.widget-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-200);
+}
+
+.widget-section-header {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+.widget-section-label {
+    flex: 1;
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.widget-section-description {
+    margin-top: calc(-1 * var(--scale-100));
+    font-size: var(--fontsize-label);
+    letter-spacing: 0.05em;
+    color: var(--text-tertiary);
+}
+
+/* --- Notes ------------------------------------------------------ */
+
+.widget-notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+}
+
+.widget-note-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--scale-100);
+}
+
+.widget-note-num {
+    flex-shrink: 0;
+    width: var(--scale-600);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-body-sm);
+    text-align: left;
+    color: var(--text-primary);
+}
+
+.widget-note-text {
+    flex: 1;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-body-sm);
+    color: var(--text-primary);
+}
+
+/* --- Links ------------------------------------------------------ */
+
+.widget-link {
+    align-self: flex-start;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--text-interactive);
+    text-decoration: none;
+}
+
+.widget-link:hover {
+    text-decoration: underline;
+}
+
+/* --- Contacts --------------------------------------------------- */
+
+.widget-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-400);
+}
+
+.widget-contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-25);
+}
+
+.widget-contact-name {
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.widget-contact-email {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+    word-break: break-all;
+}
+
+/* --- Spec tiles ------------------------------------------------- */
+
+.spec-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+.spec-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+    flex: 1;
+    min-width: 40%;
+    padding: var(--scale-200) var(--scale-300);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-muted);
+}
+
+.spec-tile-label {
+    font-size: var(--fontsize-label);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--text-tertiary);
+}
+
+.spec-tile-value {
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    text-align: left;
+    color: var(--text-primary);
+}
+
+/* Yes/no tile: when the value is a check icon, the tile becomes one
+   row — label left, check right — and the label reads as a sentence. */
+.spec-tile:has(.fa-check) {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+.spec-tile:has(.fa-check) .spec-tile-label {
+    margin-right: auto;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    text-transform: lowercase;
+}
+
+.spec-tile:has(.fa-check) .spec-tile-label::first-letter {
+    text-transform: capitalize;
+}
+
+.spec-tile .fa-check {
+    font-size: var(--fontsize-label);
+    color: var(--status-neutral-border);
+}

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bindery Calculator</title>
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="bindery-calculator.css" />
+  <link rel="stylesheet" href="components/shared-inputs.css" />
+  <link rel="stylesheet" href="components/left-rail/left-rail.css" />
+  <link rel="stylesheet" href="components/inputs-panel/overs-section.css" />
+  <link rel="stylesheet" href="components/inputs-panel/board-section.css" />
+  <link rel="stylesheet" href="components/inputs-panel/interior-section.css" />
+  <link rel="stylesheet" href="components/inputs-panel/binding-type-section.css" />
+  <link rel="stylesheet" href="components/settings/settings-panel.css" />
+  <link rel="stylesheet" href="components/preview-panel/material-tab.css" />
+  <link rel="stylesheet" href="components/preview-panel/material-table.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body data-theme="titanium">
+  <!-- ══ AppShell (shared/components/app-shell) ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="bindery-calculator"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="tools">
+                  <i class="breadcrumb-bar__icon fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Tools</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-calculator" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Bindery Calculator</span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <div class="global-entity-search-bar">
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body app-content-body--chromeless">
+
+  <!-- ── App shell: shared sidebar (inserts itself as first child) + main column ── -->
+  <div class="main">
+
+    <!-- ── Job header row — job number/name (styled like PL-JM-1.25's
+         job-title-row), with Edit Job Details moved up here alongside it ── -->
+    <div class="bc-job-header-row">
+      <h6 class="job-title-row">
+        <span id="bc-job-number">—</span>
+        <span id="bc-job-name">—</span>
+      </h6>
+      <div class="bc-job-header-actions">
+        <button type="button" class="btn-secondary" id="edit-job-details-btn">Edit Job Details</button>
+        <button type="button" class="icon-btn" id="settings-btn" aria-label="Settings">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </div>
+
+    <div data-include="components/settings/settings-panel.html"></div>
+
+    <div class="bc-shell">
+
+      <!-- ── Rail + inputs group — 80vh ── -->
+      <div class="bc-main-group" id="bc-main-group">
+
+        <!-- ── LEFT RAIL (components/left-rail) ── -->
+        <div data-include="components/left-rail/left-rail.html"></div>
+
+        <!-- ── CENTER PANEL — inputs ── -->
+        <div class="bc-inputs" id="bc-inputs">
+          <div data-include="components/inputs-panel/overs-section.html"></div>
+          <div data-include="components/inputs-panel/binding-type-section.html"></div>
+          <div data-include="components/inputs-panel/board-section.html"></div>
+          <div data-include="components/inputs-panel/interior-section.html"></div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT PANEL — live preview + report controls ──
+           Material is the only preview now (Construction tab removed) — no
+           tab bar needed, just the one panel. ── -->
+      <div class="bc-preview">
+        <div class="bc-preview-body">
+          <div class="bc-preview-panel active" id="bc-tab-material">
+            <div data-include="components/preview-panel/material-tab.html"></div>
+            <div data-include="components/preview-panel/material-table.html"></div>
+          </div>
+        </div>
+        <div class="bc-preview-footer">
+          <button class="btn-secondary" onclick="BC.cancel()">Cancel</button>
+          <button class="btn-primary" onclick="BC.exportReport()">Export</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="loader.js"></script>
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+</body>
+
+</html>

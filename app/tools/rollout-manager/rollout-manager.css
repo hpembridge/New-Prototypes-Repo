@@ -1,0 +1,1278 @@
+/* ============================================================
+   Rollout Manager — page styles
+   ------------------------------------------------------------
+   Built on the shared design system: shared/styles/index.css
+   supplies every color, space, type and radius value, plus the
+   shared .btn-*, .tab-btn, .pill and .type-* recipes this file
+   extends. No primitives are referenced below the LOCAL TOKENS
+   block.
+
+   Component order matches the markup in rollout-manager.html:
+     Local tokens → App shell → Topbar → Context strip → Grid
+     → Scope chips → Versions row → Selection → Editor
+     → Inspector → Menus → Toast
+   ============================================================ */
+
+/* ── Local tokens ──────────────────────────────────────────────
+   Gaps in design-tokens.css, plus grid geometry that is off the
+   4px scale. Each maps to a primitive or a semantic token here and
+   is used semantically everywhere else, so promoting one upstream
+   is a one-line change. Candidates for the Figma collection:
+     --shadow-menu       (built like the existing --overlay-* tokens)
+     --duration-fast     (no motion tokens in the system yet)
+     --rm-danger-text    (no destructive-text token exists; --color-red-300
+                          fails contrast at this size and --color-red-900 is
+                          reserved for rejected-input help text, so copper-600
+                          stands in until the system defines one)
+   ------------------------------------------------------------- */
+:root {
+  --shadow-menu: 0 8px 24px rgb(from var(--color-black) r g b / .16);
+  --duration-fast: .15s;
+
+  /* Destructive menu text — see note above. */
+  --rm-danger-text: var(--color-copper-600);
+  --rm-danger-bg: var(--status-error-bg);
+
+  /* Grid geometry. Cells have no set height: a row is its content
+     plus the 8px cell padding. An icon button (28px) in a cell pulls
+     in by this much top and bottom so it fits the text line and does
+     not make its row taller than the rest. */
+  --rm-cell-icon-pull: calc((var(--line-height-body-sm) - var(--scale-700)) / 2);
+  /* The master ticket tables put only the job number in the row head. */
+  --rm-rowhead-width: 150px;
+  --rm-rowhead-width-dist: 188px;
+
+  /* Grid chrome surfaces. */
+  --rm-head-bg: var(--bg-subtle);
+  --rm-head-bg-hover: color-mix(in srgb, var(--interactive-default) 12%, var(--bg-subtle));
+  --rm-head-bg-selected: color-mix(in srgb, var(--interactive-default) 18%, var(--bg-surface));
+  --rm-rowhead-bg: var(--bg-muted);
+  /* A row while its header is hovered — lighter than the header's own
+     hover, and distinct from the selection tint. */
+  --rm-row-hover-bg: color-mix(in srgb, var(--interactive-default) 6%, var(--bg-surface));
+  --rm-blank-bg: var(--bg-muted);
+
+
+  /* Selection tints. */
+  --rm-sel-bg: var(--interactive-bg-subtle);
+  --rm-sel-edge: var(--interactive-default);
+
+  /* Toast action link, on the inverse surface. */
+  --rm-toast-action: var(--color-patina-200);
+
+  /* The shared flyout (components/flyout/flyout.css) reads these two.
+     Same values as rollout-dashboard.css. */
+  --shadow-panel: -4px 0 24px rgb(from var(--color-black) r g b / .15);
+  --duration-panel: .2s;
+
+  /* Versions flyout: the location-count column, so every name input
+     in the list is the same width whatever its count says. */
+  --rm-version-meta-width: 112px;
+
+  /* Placeholder text everywhere on the page (and an empty date's
+     mm/dd/yyyy). No placeholder token exists in design-tokens.css, and
+     --text-tertiary reads too heavy; candidate for --text-placeholder. */
+  --rm-placeholder-text: var(--color-titanium-700);
+
+  /* Rejected-input help text — the one place --color-red-900 goes. */
+  --rm-error-text: var(--color-red-900);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html { height: 100%; }
+
+/* ── Placeholder text ──────────────────────────────────────────
+   One colour for every placeholder on the page, and for an empty date
+   field's mm/dd/yyyy (marked .is-empty by the page's script).
+   ------------------------------------------------------------- */
+::placeholder { color: var(--rm-placeholder-text); opacity: 1; }
+input[type="date"].is-empty:not(:focus) { color: var(--rm-placeholder-text); }
+
+/* ── App shell ─────────────────────────────────────────────────
+   The shared sidebar component inserts its <aside> as body's first
+   child, so body itself is the app shell flex row.
+   ------------------------------------------------------------- */
+body {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Content band ──────────────────────────────────────────────
+   Full width: the grid is the page, and capping it at a container
+   width only pushed the columns into a horizontal scroll while
+   leaving canvas either side. The wrapper stays so a width can be
+   put back in one place if a narrower measure is wanted.
+   ------------------------------------------------------------- */
+.page-width { width: 100%; }
+.breadcrumbs { max-width: none; }
+
+/* ══ Topbar ═══════════════════════════════════════════════════
+   Rollout name and the two rollout outputs.
+   ───────────────────────────────────────────────────────────── */
+.rollout-topbar {
+  padding: var(--scale-200) var(--scale-800);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-tertiary);
+  flex: none;
+}
+.rollout-topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-400);
+}
+
+/* Back to the dashboard, then a hairline before the rollout name. */
+.rollout-back { padding-inline: 0; text-decoration: none; }
+.rollout-topbar__divider {
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--scale-100);
+  background: var(--border-tertiary);
+}
+
+.rollout-title {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--fontsize-body-md);
+  white-space: nowrap;
+}
+/* Pushes the rollout outputs to the right edge of the bar. */
+.topbar-spacer { flex: 1; }
+
+.rollout-title .rollout-title__sub {
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-light);
+}
+
+/* ══ View tabs ════════════════════════════════════════════════
+   The button is .tab-btn from design-tokens.css, unchanged. Only the
+   row is local — same arrangement as .tab-row on the inventory item
+   page: Master tickets, Shipping, Distribution.
+   ───────────────────────────────────────────────────────────── */
+.rollout-tabs {
+  flex: none;
+  padding: var(--scale-400) var(--scale-800) var(--scale-400);
+}
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-300);
+}
+.tab-row .tab-btn { min-width: fit-content; }
+
+/* ══ Overview ═════════════════════════════════════════════════
+   The Overview tab: cards on the page background. The page itself
+   does not scroll — the timeline and details hold still and only
+   the product cards scroll, inside their own card. On a short or
+   narrow window it falls back to the whole tab scrolling. The
+   `.overview table` resets undo this file's global grid table rules.
+   ───────────────────────────────────────────────────────────── */
+.overview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 var(--scale-800) var(--scale-800);
+}
+.overview[hidden] { display: none; }
+.overview__inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-400);
+}
+.overview__inner > .overview-card { flex: none; }
+
+.overview-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: var(--scale-400) var(--scale-500) var(--scale-500);
+}
+.overview-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--scale-300);
+  margin-bottom: var(--scale-400);
+}
+.overview-card__title {
+  margin: 0;
+  font-size: var(--fontsize-body-lg);
+  line-height: var(--line-height-body-lg);
+  font-weight: var(--font-weight-semibold);
+}
+.overview-card__sub { color: var(--text-tertiary); }
+
+/* ── Overview header ───────────────────────────────────────────
+   Rollout name on the left, customer on the right, above the
+   timeline. Both are .detail-field (value at rest, a field on
+   hover / focus), just larger.
+   ------------------------------------------------------------- */
+.ov-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-600);
+}
+.ov-header .detail-field { margin: 0; }
+/* Qualified by .ov-header to win over the base .detail-field size. */
+.ov-header .ov-header__name {
+  flex: 1 1 auto;
+  height: var(--scale-1000);
+  font-size: var(--fontsize-heading-h5);
+  line-height: var(--line-height-heading-h5);
+  font-weight: var(--font-weight-semibold);
+}
+.ov-header .ov-header__customer {
+  flex: 0 1 40%;
+  height: var(--scale-1000);
+  text-align: right;
+  font-size: var(--fontsize-body-lg);
+  color: var(--text-secondary);
+}
+
+/* ── Details ───────────────────────────────────────────────── */
+/* Details beside products: a fixed-width column on the left, the
+   product table taking the rest. Stacks on narrow screens. */
+.overview__split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--container-sidebar-sm) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--scale-400);
+}
+/* Details keeps its height; if the window is shorter, it scrolls. */
+.overview__split > .overview-details { align-self: start; max-height: 100%; overflow-y: auto; }
+
+/* Narrow or short windows: one column and the whole tab scrolls. */
+@media (max-width: 1100px), (max-height: 720px) {
+  .overview { overflow-y: auto; }
+  .overview__inner, .overview__split { flex: none; }
+  .overview__split { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .overview-products .product-cards { overflow: visible; }
+}
+@media (min-width: 1101px) and (max-height: 720px) {
+  .overview__split { grid-template-columns: var(--container-sidebar-sm) minmax(0, 1fr); }
+}
+
+/* One item per line, label over value. */
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--scale-300);
+  margin: 0;
+}
+.detail-list__item { display: flex; flex-direction: column; gap: var(--scale-50); min-width: 0; }
+.detail-list__label { color: var(--text-tertiary); font-size: var(--fontsize-label); }
+.detail-list__value {
+  margin: 0;
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-medium);
+}
+
+/* ── Editable detail fields ────────────────────────────────────
+   The inventory cell-field treatment on the details: reads as the
+   value at rest, outlined on hover, a real field on focus.
+   ------------------------------------------------------------- */
+.detail-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--scale-800);
+  margin: 0 calc(-1 * var(--scale-200));
+  padding: 0 var(--scale-200);
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fontsize-body-md);
+  font-weight: var(--font-weight-medium);
+  appearance: none;
+  transition: border-color 90ms linear, background-color 90ms linear;
+}
+.detail-field--select { cursor: pointer; }
+.detail-field:hover:not(:focus) { border-color: var(--border-subtle); background: var(--bg-surface); }
+.detail-field:focus {
+  background: var(--bg-surface);
+  border-color: var(--border-focus);
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+/* CSR / Sales: avatar, then the name (or the CSR picker). */
+.detail-person { display: flex; align-items: center; gap: var(--scale-200); }
+.detail-person .detail-field { margin-left: 0; }
+/* Sales text lines up with the CSR picker's text (the field's inner padding). */
+.detail-person > [data-ov="sales"] { padding-left: var(--scale-200); }
+
+/* ── Rollup ────────────────────────────────────────────────────
+   Totals for the whole rollout: a label over a large number, in
+   tinted tiles, under the people.
+   ------------------------------------------------------------- */
+.rollup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--scale-200);
+  margin: var(--scale-400) 0 0;
+  padding-top: var(--scale-400);
+  border-top: 1px solid var(--border-tertiary);
+}
+.rollup__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-50);
+  min-width: 0;
+  padding: var(--scale-300);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-subtle);
+}
+.rollup__label { color: var(--text-tertiary); font-size: var(--fontsize-label); }
+.rollup__value {
+  margin: 0;
+  font-size: var(--fontsize-heading-h6);
+  line-height: var(--line-height-heading-h6);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Sales is read, not typed — it follows the customer. */
+.detail-list__value--derived { display: flex; align-items: center; min-height: var(--scale-800); }
+.detail-list__value .is-missing { color: var(--text-tertiary); font-weight: var(--font-weight-light); }
+
+/* ── Timeline sheet ────────────────────────────────────────────
+   Milestones across, Target / Actual / Status down. The date cells
+   are .cell-field inputs, same as the inventory unit rows.
+   ------------------------------------------------------------- */
+.ov-timeline__scroller {
+  overflow-x: auto;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-sm);
+}
+/* Every milestone column is the same width, whatever is in it:
+   fixed layout shares the width left after the row heads equally,
+   and content wraps down instead of pushing a column wider. Below
+   the minimum the sheet scrolls sideways inside its scroller. */
+.overview .ov-timeline {
+  width: 100%;
+  min-width: calc(88px + 10 * 112px);
+  table-layout: fixed;
+}
+.ov-timeline__col-head { width: 88px; }
+.overview .ov-timeline th,
+.overview .ov-timeline td {
+  border-right: 1px solid var(--border-tertiary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.overview .ov-timeline th:last-child,
+.overview .ov-timeline td:last-child { border-right: 0; }
+.overview .ov-timeline tbody tr:last-child > * { border-bottom: 0; }
+.overview .ov-timeline .group-start { border-left: 1px solid var(--border-default); }
+.overview .ov-timeline thead th { background: var(--bg-subtle); color: var(--text-primary); }
+.overview .ov-timeline .ov-timeline__group { font-weight: var(--font-weight-semibold); }
+.ov-timeline__owner { color: var(--text-tertiary); font-weight: var(--font-weight-light); margin-left: var(--scale-100); }
+.overview .ov-timeline .ov-timeline__milestone { font-weight: var(--font-weight-medium); white-space: normal; }
+.overview .ov-timeline .ov-timeline__corner,
+.overview .ov-timeline .ov-timeline__rowhead {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+/* An input cell is the field: the input fills it edge to edge and
+   carries the 8px padding itself, like a grid cell's editor. */
+.overview .ov-timeline td.ov-timeline__cell:has(.cell-field) { padding: 0; }
+/* Key dates (On Property, Goes Live): a target only, no status. */
+.overview .ov-timeline .ov-timeline__milestone--key { color: var(--text-secondary); }
+.overview .ov-timeline td.ov-timeline__cell--na { background: var(--bg-subtle); }
+.overview .ov-timeline .ov-timeline__keydate { color: var(--text-tertiary); }
+.overview .ov-timeline .ov-timeline__status { color: var(--text-secondary); }
+.ov-timeline__status .status-dot { vertical-align: middle; margin-right: var(--scale-50); }
+/* Late and due are filled like the dashboard cells. Text stays
+   primary: the only red text token is reserved for rejected input. */
+.overview .ov-timeline .ov-timeline__status.is-late { background: var(--status-error-bg); color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+.overview .ov-timeline .ov-timeline__status.is-due  { background: var(--status-warning-bg); color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+
+.cell-field {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--scale-200);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  transition: background-color 90ms linear;
+}
+.cell-field.is-empty:not(:focus) { color: var(--rm-placeholder-text); }
+/* A note wraps inside its cell and the field grows with it
+   (field-sizing: content — where it is not supported the field keeps
+   one line and scrolls). The row grows to the longest note. */
+.cell-field--note {
+  field-sizing: content;
+  max-height: 8lh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+.overview .ov-timeline td.ov-timeline__cell--note,
+.overview .ov-timeline .ov-timeline__row--note > th { vertical-align: top; }
+/* The calendar icon would take ~20px from a narrow column and clip the
+   date, so it is stretched invisibly over the whole field instead:
+   clicking anywhere in the cell opens the picker, typing still works.
+   (Chromium/WebKit; other engines keep their own control.) */
+.cell-field[type="date"] { position: relative; }
+.cell-field::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Hover tints only the field under the pointer, not its whole row. */
+.cell-field:hover:not(:focus) { background: var(--bg-subtle); }
+/* Focus is the grid editor's inset edge. */
+.cell-field:focus {
+  background: var(--bg-surface);
+  outline: 2px solid var(--interactive-default);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell-field, .detail-field { transition: none; }
+}
+
+/* ── Products ─────────────────────────────────────────────────── */
+.overview table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+  border-collapse: collapse;
+  background: none;
+}
+.overview table thead { position: static; }
+.overview table th,
+.overview table td {
+  position: static;
+  overflow: visible;
+  padding: var(--scale-200);
+  border: 0;
+  border-bottom: 1px solid var(--border-tertiary);
+  font-size: var(--fontsize-body-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+.overview table thead th {
+  position: static;
+  box-shadow: none;
+  background: none;
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-semibold);
+}
+/* The grid's first-column rule (thead th:first-child, tbody th) has
+   the same specificity as the reset above and comes later. */
+.overview table th:first-child,
+.overview table td:first-child { border-left: 0; box-shadow: none; }
+
+/* ── Product cards ─────────────────────────────────────────────
+   A wrapping grid of cards, one per product: name and job, total
+   and counts, then one line per version. The card list is the one
+   thing on the Overview that scrolls.
+   ------------------------------------------------------------- */
+/* As tall as its cards, no taller. Only when the cards outgrow the
+   space left on screen does the card cap there and scroll inside. */
+.overview-products {
+  align-self: start;
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+.overview-products .overview-card__head { flex: none; }
+.product-cards {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  align-content: start;
+  align-items: start;
+  gap: var(--scale-300);
+  padding-bottom: var(--scale-500);
+}
+
+/* The card is a <details>; its summary is the card at rest. */
+.product-card {
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+}
+.product-card[open] { border-color: var(--border-subtle); }
+
+.product-card__summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--scale-300);
+  padding: var(--scale-300);
+  list-style: none;
+  cursor: pointer;
+}
+.product-card__summary::-webkit-details-marker { display: none; }
+.product-card__summary:hover { background: var(--bg-muted); }
+.product-card__summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.product-card--single .product-card__summary { cursor: default; }
+.product-card--single .product-card__summary:hover { background: none; }
+
+.product-card__identity { display: flex; flex-direction: column; gap: var(--scale-50); min-width: 0; }
+.product-card__name {
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+}
+.product-card__job { color: var(--text-tertiary); }
+
+.product-card__figures {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--scale-300);
+}
+.product-card__meta { color: var(--text-tertiary); }
+.product-card__qty { font-weight: var(--font-weight-semibold); }
+.product-card__chevron {
+  width: var(--scale-300);
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-label);
+  transition: transform .15s ease;
+}
+.product-card[open] .product-card__chevron { transform: rotate(180deg); }
+/* Nothing to open, but the space is kept so figures line up. */
+.product-card--single .product-card__chevron { visibility: hidden; }
+
+.product-card__versions {
+  list-style: none;
+  margin: 0;
+  padding: var(--scale-200) var(--scale-300) var(--scale-300);
+  border-top: 1px solid var(--border-tertiary);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  column-gap: var(--scale-400);
+  row-gap: var(--scale-100);
+}
+/* Each line's four parts sit in the list's columns, so versions line
+   up down the card. */
+.version-line { display: contents; }
+/* Version names wrap rather than truncate. */
+.version-line__name { min-width: 0; overflow-wrap: anywhere; }
+.version-line__job,
+.version-line__locs { color: var(--text-tertiary); text-align: right; }
+.version-line__qty { text-align: right; font-weight: var(--font-weight-medium); }
+/* Addresses on a multi-version ticket with no version yet. */
+.version-line--missing > * { color: var(--text-primary); font-style: italic; background: var(--status-warning-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card__chevron { transition: none; }
+}
+
+/* ══ Grid ═════════════════════════════════════════════════════
+   A view is a list of tables, each in its own .grid-section. Built by
+   renderTables(); every cell carries data-t / data-r / data-c so
+   selection and editing can find it.
+   ───────────────────────────────────────────────────────────── */
+
+/* The stack of tables. One table (the distribution list) fills the
+   height and scrolls inside itself, so its header stays put over 94
+   rows. Several short tables (master tickets and its details) scroll
+   as a page instead. */
+.viewhost {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.viewhost--stack { overflow-y: auto; }
+.viewhost--stack .grid-section { flex: none; }
+.viewhost--single .grid-section { flex: 1; min-height: 0; }
+
+.grid-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* A table's heading. The first table in a stack sits under the tab
+   row, which already carries the space above it. */
+.grid-section__head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--scale-300);
+  padding: var(--scale-500) var(--scale-800) var(--scale-200);
+}
+.viewhost--stack .grid-section:first-child .grid-section__head { padding-top: 0; }
+.viewhost--single .grid-section__head { display: none; }
+
+.grid-section__title {
+  margin: 0;
+  font-size: var(--fontsize-body-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.grid-section__sub {
+  font-size: var(--fontsize-label);
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-light);
+}
+/* No padding at the top: a sticky header sticks to the scrollport,
+   which includes the padding, so any top padding leaves a strip where
+   rows scroll past above the header. The spacing above the grid lives
+   on the heading instead. */
+.gridwrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--scale-800) var(--scale-800);
+  position: relative;
+}
+
+/* The table starts at the left edge and runs as wide as its columns. */
+.grid-host { display: flex; justify-content: flex-start; }
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--bg-surface);
+  table-layout: fixed;
+  /* Columns keep the width they declare. Without this, a table wider
+     than its scroller is squeezed to fit instead of scrolling, and
+     fixed layout shrinks every column proportionally — which is what
+     was crushing the quantity headers and the shipping fields. */
+  min-width: max-content;
+}
+
+th, td {
+  border-right: 1px solid var(--border-tertiary);
+  border-bottom: 1px solid var(--border-tertiary);
+  padding: var(--scale-200);
+  text-align: left;
+  font-weight: var(--font-weight-light);
+  vertical-align: middle;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Two-row head ──────────────────────────────────────────────
+   A spanning group header over the columns that share a group, with
+   each column's own label stacked beneath it. The whole thead sticks,
+   so the second row needs no offset — rows have no fixed height to
+   offset by.
+   ------------------------------------------------------------- */
+thead { position: sticky; top: 0; z-index: 3; }
+
+/* The group header is a normal header cell (thead th), just spanning
+   its ticket's columns. */
+thead th.hd-group { text-align: left; }
+/* A numeric column's label sits over its numbers. */
+thead th.hd-num .cellpad { justify-content: flex-end; }
+thead th.hd-num .hd-label { flex: none; }
+
+thead th {
+  background: var(--rm-head-bg);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-tertiary);
+  white-space: nowrap;
+}
+thead th:first-child { position: sticky; left: 0; z-index: 5; border-left: 1px solid var(--border-tertiary); }
+
+/* A hairline under the whole header, so the boundary stays crisp while
+   rows pass beneath it. */
+thead tr:last-child th { box-shadow: 0 1px 0 var(--border-default); }
+
+tbody th {
+  background: var(--rm-rowhead-bg);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  font-size: var(--fontsize-body-sm);
+  border-left: 1px solid var(--border-tertiary);
+}
+
+/* The cell carries the padding; .cellpad and .val only lay out. */
+.cellpad {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+th .cellpad {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-100);
+}
+
+/* ── Header interactions ───────────────────────────────────────
+   Row headers do not select either: hovering one highlights its whole
+   row (the header and every cell) so the row reads as one thing, and
+   its delete button shows. Column headers do not select: a movable one is the drag handle for reordering its
+   column, a pinned one (Calculated Quantity, and every quantity
+   column on the distribution list) is inert.
+   ------------------------------------------------------------- */
+.hd { user-select: none; }
+tbody th.hd { cursor: default; }
+tbody th.hd:hover { background: var(--rm-head-bg-hover); }
+/* Selected cells keep their selection tint. */
+tbody tr:has(> th.hd:hover) > td.cell:not(.sel) { background: var(--rm-row-hover-bg); }
+
+thead th.hd-move { cursor: grab; }
+thead th.hd-move:hover { background: var(--rm-head-bg-hover); }
+thead th.hd-move:active { cursor: grabbing; }
+thead th.hd-pinned { cursor: default; }
+
+/* The dragged header fades; the drop target shows the edge the column
+   will land against. */
+thead th.is-dragging { opacity: .4; }
+thead th.drop-before::before,
+thead th.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--rm-sel-edge);
+  z-index: 4;
+}
+thead th.drop-before::before { left: 0; }
+thead th.drop-after::after { right: 0; }
+
+/* Six-dot grip. Its width is always reserved, so revealing it on hover
+   does not shift the column label. */
+.grip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-tertiary);
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+thead th.hd-move:hover .grip { opacity: 1; }
+
+thead th.hd-sel, tbody th.hd-sel { background: var(--rm-head-bg-selected); }
+
+/* The name half of a header cell: takes the room the rename button and
+   the sub-label do not, and truncates rather than wrapping. */
+.hd-label { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+
+.sub {
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-light);
+  font-size: var(--fontsize-label);
+}
+
+/* Row header buttons — the shared .icon-btn at the trailing edge of a
+   row header: edit (address rows on Shipping) and delete (master
+   ticket and address rows). Revealed on row-header hover or keyboard
+   focus. Markup is rowEditTemplate / rowDeleteTemplate. */
+.hd-action {
+  flex: none;
+  margin-block: var(--rm-cell-icon-pull);
+  opacity: 0;
+}
+/* .cellpad clips, the label ellipsizes on its own (.hd-label), so the
+   header lets the pulled-in button overflow. */
+tbody th.hd .cellpad { overflow: visible; }
+tbody th.hd:hover .hd-action,
+.hd-action:focus-visible { opacity: 1; }
+.hd-action:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+
+/* A shipping exception's row header: indented under its address. */
+tbody th.hd-exception { background: var(--bg-surface); }
+tbody th.hd-exception .cellpad { padding-left: var(--scale-400); }
+tbody th.hd-exception .hd-label { color: var(--text-secondary); }
+
+/* Scope is stated in words in each header's sub-label, in the
+   inspector and in the field menu, so there is no chip component
+   here any more. What a cell's value is doing — inherited, set,
+   locked — is carried by the cell states below instead.
+   ------------------------------------------------------------- */
+
+/* ── Data cells ───────────────────────────────────────────────
+   Everything on the distribution list is typeable. Two read-only
+   states remain, both on the master ticket: the calculated quantity,
+   and a spec whose detail this ticket does not have.
+   ------------------------------------------------------------- */
+td.cell { cursor: cell; background: var(--bg-surface); }
+td.cell .val {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+td.num .val { justify-content: flex-end; }
+td.empty .val::before { content: "—"; color: var(--border-subtle); }
+td.blank { background: var(--rm-blank-bg); cursor: default; }
+
+/* Quantity and Version cells on the distribution use the standard cell
+   styling; an empty quantity (the em-dash) reads as "this address is
+   not getting this ticket". */
+
+/* A quantity with no version on a multi-version ticket — half an entry. */
+td.flag { background: var(--status-warning-bg); }
+td.flag.empty .val::before {
+  content: "Needs version";
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* The last column of each master ticket's group on the distribution,
+   so one ticket's pair is told apart from the next. */
+td.group-end,
+th.group-end { border-right-color: var(--border-default); }
+
+/* A spec whose detail does not exist on this master ticket. */
+td.missing { background: var(--bg-muted); cursor: default; }
+td.missing .val { color: var(--text-tertiary); font-style: italic; }
+
+/* A computed cell: read-only, rolled up from the distribution list. */
+/* Quantity Shipping: a roll-up of the distribution list, so it is
+   neither editable nor selectable. Job Description on a detail table is
+   the same kind of thing — it identifies the row, it is not edited
+   here — so it reads the same way. */
+td.derived,
+td.context { background: var(--bg-muted); cursor: default; user-select: none; }
+td.context .val { color: var(--text-secondary); }
+
+/* Receives, on Shipping: read-only, what the address gets. Wraps
+   rather than truncating — the whole list is the point. */
+td.receives { background: var(--bg-muted); cursor: default; user-select: none; }
+td.receives .val { color: var(--text-secondary); white-space: normal; }
+
+/* A shipping-exception field still following its address. */
+td.inherited .val { color: var(--text-tertiary); }
+
+/* A field that does not apply to this row — Old Job Num on a New Job,
+   the field the JM modal collapses. Selectable, so it can be crossed
+   over and pasted past, but not editable. */
+td.na { background: var(--bg-muted); }
+td.na .val { color: var(--text-tertiary); font-style: italic; }
+td.derived .val { font-weight: var(--font-weight-semibold); color: var(--text-primary); }
+/* Quantity Shipping: bold total, then the per-version split. */
+.qty-split { gap: var(--scale-100); }
+.qty-split__total { flex: none; }
+.qty-split__parts {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-light);
+}
+
+/* ── Selection ─────────────────────────────────────────────────
+   Tint on every cell in the range, a 2px edge on the four outer
+   sides (the e-* classes), and a fill handle on the bottom-right.
+   ------------------------------------------------------------- */
+td.sel { background: var(--rm-sel-bg); }
+
+td.anchor { background: var(--bg-surface); }
+td.anchor.flag { background: var(--status-warning-bg); }
+
+td.e-t { box-shadow: inset 0 2px 0 -0.5px var(--rm-sel-edge); }
+td.e-b { box-shadow: inset 0 -2px 0 -0.5px var(--rm-sel-edge); }
+td.e-l { box-shadow: inset 2px 0 0 -0.5px var(--rm-sel-edge); }
+td.e-r { box-shadow: inset -2px 0 0 -0.5px var(--rm-sel-edge); }
+td.e-t.e-l { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset 2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-t.e-r { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-b.e-l { box-shadow: inset 0 -2px 0 -.5px var(--rm-sel-edge), inset 2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-b.e-r { box-shadow: inset 0 -2px 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-t.e-b.e-l.e-r { box-shadow: inset 0 0 0 2px var(--rm-sel-edge); }
+td.e-t.e-l.e-r { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset 2px 0 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-b.e-l.e-r { box-shadow: inset 0 -2px 0 -.5px var(--rm-sel-edge), inset 2px 0 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-t.e-b.e-l { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset 0 -2px 0 -.5px var(--rm-sel-edge), inset 2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-t.e-b.e-r { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset 0 -2px 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.e-t.e-b { box-shadow: inset 0 2px 0 -.5px var(--rm-sel-edge), inset 0 -2px 0 -.5px var(--rm-sel-edge); }
+td.e-l.e-r { box-shadow: inset 2px 0 0 -.5px var(--rm-sel-edge), inset -2px 0 0 -.5px var(--rm-sel-edge); }
+td.fillpreview { box-shadow: inset 0 0 0 1px var(--interactive-pressed); }
+
+.handle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  right: -4px;
+  bottom: -4px;
+  background: var(--rm-sel-edge);
+  border: 1px solid var(--bg-surface);
+  border-radius: var(--scale-25);
+  cursor: crosshair;
+  z-index: 6;
+}
+
+/* ── Cell editor ───────────────────────────────────────────────
+   One input, mounted into the cell being edited (and reused for
+   inline header renames).
+   ------------------------------------------------------------- */
+.editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--interactive-default);
+  /* Text stays where it sat in the cell: 8px less the 2px border. */
+  padding: 0 calc(var(--scale-200) - 2px);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  z-index: 7;
+  outline: none;
+}
+td.num .editor { text-align: right; }
+
+/* Typed text that is not one of the field's values. The cell refuses it
+   on commit; this is the warning while it is still being typed. */
+.editor--invalid { border-color: var(--rm-danger-text); }
+
+/* ── Type-ahead list ───────────────────────────────────────────
+   Under the cell being edited, on <body> because a cell clips its own
+   overflow. Same surface as the context menus.
+   ------------------------------------------------------------- */
+.ac {
+  position: fixed;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  padding: var(--scale-100);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-menu);
+  max-height: 220px;
+  overflow: auto;
+}
+.ac.open { display: flex; }
+.ac button {
+  appearance: none;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+  padding: var(--scale-200) var(--scale-300);
+  border-radius: var(--border-radius-sm);
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.ac button:hover,
+.ac button.is-active { background: var(--interactive-bg-subtle); }
+
+/* ── Checkbox cell ─────────────────────────────────────────────
+   For Distribution. The control IS the cell, so there is no editor:
+   click it, or press Space or Enter on the selected cell.
+   ------------------------------------------------------------- */
+td.bool .val { display: flex; align-items: center; justify-content: center; height: 100%; }
+/* An unchecked box is not an empty cell — no em-dash placeholder. */
+td.bool.empty .val::before { content: none; }
+.cell-check {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--interactive-default);
+  cursor: pointer;
+}
+
+/* ── Versions cell (.tier-*) ─────────────────────────────────────────────────
+   The Versions column on the master tickets table: the version count
+   and an edit button. Markup is tierCellTemplate.
+   ------------------------------------------------------------- */
+.tier-cell { gap: var(--scale-100); }
+.tier-cell__count { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tier-edit:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+
+/* The edit button is the shared .icon-btn, pushed to the end of the
+   cell. It never shrinks, and pulls in so the row stays one line tall. */
+.tier-edit { flex: none; margin-left: auto; margin-block: var(--rm-cell-icon-pull); }
+/* .val clips (for ellipsis), which would cut the pulled-in button's
+   top and bottom border; the count clips on its own instead. */
+td.cell .val.tier-cell { overflow: visible; }
+/* The Versions cell is not selectable: its controls are its buttons. */
+td.tiers { cursor: default; }
+
+/* ── Add row / add column affordances ─────────────────────────── */
+td.add, th.add {
+  background: var(--interactive-bg-subtle);
+  color: var(--text-interactive);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+td.add:hover, th.add:hover { background: color-mix(in srgb, var(--interactive-default) 14%, var(--bg-surface)); }
+th.add { position: sticky; top: 0; }
+tbody th.add { left: 0; }
+
+/* ══ Context menus ════════════════════════════════════════════
+   Right-click on a cell or header, and the two add-menus. Built by
+   menu() and positioned against the viewport.
+   ───────────────────────────────────────────────────────────── */
+.menu {
+  position: fixed;
+  z-index: 50;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-menu);
+  padding: var(--scale-100);
+  min-width: 210px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  padding: var(--scale-100) var(--scale-200);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.menu button:hover { background: var(--interactive-bg-subtle); }
+.menu button.danger { color: var(--rm-danger-text); }
+.menu button.danger:hover { background: var(--rm-danger-bg); }
+.menu .mlabel {
+  padding: var(--scale-100) var(--scale-200) var(--scale-50);
+  color: var(--text-secondary);
+  font-size: var(--fontsize-label);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-weight: var(--font-weight-semibold);
+}
+.menu hr { border: 0; border-top: 1px solid var(--border-tertiary); margin: var(--scale-100) 0; }
+.menu .mnote--inline { padding: var(--scale-50) 0 0; }
+.menu .mnote {
+  padding: var(--scale-50) var(--scale-200) var(--scale-200);
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-label);
+  line-height: var(--line-height-body-sm);
+}
+
+/* ══ Versions flyout ══════════════════════════════════════════
+   The shared flyout (components/flyout/flyout.css) at the standard
+   aside width. Markup is #versionsFlyout and versionRowTemplate in
+   rollout-manager.html.
+   ───────────────────────────────────────────────────────────── */
+/* Page-level additions to the shared flyout, used by both flyouts:
+   .flyout-heading / -context / -hint / -actions / -help / -empty. */
+.flyout-heading { display: flex; flex-direction: column; gap: var(--scale-50); }
+.flyout-context,
+.flyout-hint { color: var(--text-tertiary); }
+.flyout-actions { display: flex; gap: var(--scale-300); }
+
+.versions-flyout__section { display: flex; flex-direction: column; gap: var(--scale-200); }
+.versions-flyout__mode {
+  padding-bottom: var(--scale-400);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.versions-flyout__switch { color: var(--text-primary); font-weight: var(--font-weight-medium); }
+.flyout-help,
+.flyout-empty {
+  margin: 0;
+  color: var(--text-tertiary);
+}
+
+.versions-flyout__section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  min-height: var(--scale-800);
+}
+.versions-flyout__section-title {
+  margin: 0;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+/* Add version sits at the trailing edge of its heading. */
+.versions-flyout__section-head .btn-secondary { margin-left: auto; }
+
+/* Form controls — same names and values as the dashboard / inventory
+   .input, so the dev team's input component drops in. */
+.input {
+  box-sizing: border-box;
+  height: var(--scale-800);
+  min-width: 0;
+  padding: 0 var(--scale-200);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+}
+.input:focus { outline: 2px solid var(--border-focus); outline-offset: -1px; }
+.input[aria-invalid] { border-color: var(--status-error-border); }
+
+.field-error {
+  margin: 0;
+  font-size: var(--fontsize-label);
+  color: var(--rm-error-text);
+}
+
+/* ── Version list ── name | count | remove, error below. */
+.version-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-sm);
+}
+.version-list:empty { display: none; }
+.version-row {
+  display: grid;
+  align-items: center;
+  column-gap: var(--scale-300);
+  padding: var(--scale-200) var(--scale-300);
+  border-bottom: 1px solid var(--border-tertiary);
+}
+.version-row:last-child { border-bottom: 0; }
+
+.version-row { grid-template-columns: minmax(0, 1fr) var(--rm-version-meta-width) auto; }
+.version-row__meta { color: var(--text-tertiary); white-space: nowrap; text-align: right; }
+.version-row__error { grid-column: 1 / -1; padding-top: var(--scale-100); }
+
+/* ══ Shipping exceptions flyout ════════════════════════════════
+   The shared flyout. Rows are JM's checkbox row (create-customer
+   modal: .checkbox-row / .checkbox-desc / .checkbox-title /
+   .checkbox-sub), same colours; its 14px gap and padding are 12px
+   here to stay on the spacing scale.
+   ───────────────────────────────────────────────────────────── */
+.checkbox-list { display: flex; flex-direction: column; gap: var(--scale-200); }
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--scale-300);
+  padding: var(--scale-300);
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+.checkbox-row:hover { background: var(--bg-muted); border-color: var(--border-default); }
+.checkbox-row:has(input:checked) {
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+}
+.checkbox-row:has(input:checked) .checkbox-title { color: var(--status-success-border); }
+.checkbox-row:has(input:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: var(--scale-50) 0 0;
+  cursor: pointer;
+  accent-color: var(--status-success-border);
+  flex-shrink: 0;
+}
+.checkbox-desc { display: flex; flex-direction: column; }
+.checkbox-title {
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.checkbox-sub {
+  font-size: var(--fontsize-label);
+  color: var(--text-tertiary);
+  margin-top: var(--scale-50);
+}
+
+/* ══ Toast ════════════════════════════════════════════════════
+   Bottom-center, with an inline Undo. Deliberately not the shared
+   top-right toast component: every message here is paired with an
+   undo for the action just taken, so it sits near the grid rather
+   than in the corner.
+   ───────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--scale-1600);
+  transform: translateX(-50%);
+  background: var(--bg-inverse);
+  color: var(--text-on-dark);
+  padding: var(--scale-200) var(--scale-300);
+  border-radius: var(--border-radius-md);
+  z-index: 60;
+  font-size: var(--fontsize-body-sm);
+  box-shadow: var(--shadow-menu);
+  display: flex;
+  gap: var(--scale-300);
+  align-items: center;
+}
+.toast button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--rm-toast-action);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: rise .16s ease-out; }
+  @keyframes rise {
+    from { opacity: 0; transform: translate(-50%, 6px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+/* ── Utilities ─────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+

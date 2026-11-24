@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     AppShell — page template. Copy this file to start a new page.
+     Angular source: Platinum Core
+       apps/platinum/src/app/app.component.html
+     Styles: shared/components/app-shell/app-shell.css (+ app-styles.css)
+
+     Paths assume the page lives at app/<feature>/<component>/page.html.
+     Replace everything marked PAGE.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAGE TITLE — Platinum</title>
+
+  <!-- Fonts + icons (Core: apps/platinum/src/index.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <!-- Design system (Core: libs/shared/styles) -->
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+
+  <!-- App frame components -->
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- PAGE: this page's component stylesheets -->
+
+  <!-- Prototype only -->
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <!-- SideNav (shared/components/side-nav). PAGE: set the active item. -->
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav=""></div>
+      </aside>
+
+      <main class="app-content">
+
+        <!-- Page chrome: breadcrumbs + global search. Core shows it on
+             pages that have breadcrumbs (all but the dashboard). -->
+        <div class="app-page-chrome">
+          <!-- BreadcrumbBar (shared/components/breadcrumb-bar) — PAGE: items -->
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="dashboard">
+                  <i class="breadcrumb-bar__icon fa-regular fa-users" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Dashboard</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-file" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">PAGE</span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+
+          <!-- GlobalEntitySearchBar: paste shared/components/entity-search/entity-search.html
+               inside this wrapper -->
+          <div class="global-entity-search-bar">
+          </div>
+        </div>
+
+        <div class="app-content-body">
+          <!-- PAGE: content -->
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <!-- Prototype only: mock data + helpers, then shared component behavior -->
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <!-- PAGE: this page's script -->
+</body>
+</html>

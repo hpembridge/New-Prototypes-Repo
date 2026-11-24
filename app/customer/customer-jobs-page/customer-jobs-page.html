@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     CustomerJobsPage (route: customer/customer-jobs-page/:custId)
+     Translated from Platinum Core:
+       features/customer/customer-jobs-page/customer-jobs-page.component.html
+     Open with ?custId=10234 (a management group: ?custId=2001).
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Jobs — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Page components -->
+  <link rel="stylesheet" href="customer-jobs-page.component.css" />
+  <link rel="stylesheet" href="customer-jobs-page.css" />
+  <link rel="stylesheet" href="shipment-tracker.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav=""></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="dashboard">
+                  <i class="breadcrumb-bar__icon fa-regular fa-users" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Dashboard</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item" data-crumb="group">
+                <a class="breadcrumb-bar__link">
+                  <i class="breadcrumb-bar__icon fa-regular fa-user" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item" data-crumb="customer">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-user" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+
+          <div class="global-entity-search-bar">
+            <!-- EntitySearch (shared/components/entity-search/entity-search.html) -->
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body">
+          <!-- ══ CustomerJobsPage ══ -->
+          <div class="page-container">
+            <h5 data-field="customer.name"></h5>
+
+            <!-- Toolbar -->
+            <div class="jobs-toolbar">
+              <div class="toolbar-actions">
+                <button class="btn-secondary" type="button" data-print-selected disabled>
+                  <i class="fa-regular fa-print"></i>
+                  Print Job Tickets
+                </button>
+                <button class="btn-secondary" type="button" data-create-tracker disabled>
+                  <i class="fa-regular fa-truck-fast"></i>
+                  Create Shipment Tracker
+                </button>
+              </div>
+              <a class="btn-secondary" data-manage-account>
+                <i class="fa-regular fa-building"></i>
+                Manage Account
+              </a>
+            </div>
+
+            <div class="jobs-card">
+              <div class="search-list-header">
+                <div class="job-search-row">
+                  <div class="job-search-field">
+                    <i class="fa-solid fa-magnifying-glass job-search-icon" aria-hidden="true"></i>
+                    <input class="form-input" type="text" placeholder="Search by job #, description, type, notes, or date" aria-label="Search jobs" autocomplete="off" spellcheck="false" data-job-search />
+                    <button type="button" class="job-search-clear" aria-label="Clear search" data-job-search-clear hidden>
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <span class="job-result-count" aria-live="polite" data-field="resultCount"></span>
+                </div>
+                <div data-no-filters>
+                  <span class="empty">No active filters applied</span>
+                </div>
+                <!-- Active filter badges (production types, then job types) -->
+                <div class="flexbox-row customer-jobs-filter-badges" data-list="filterBadges" hidden>
+                  <template>
+                    <div>
+                      <span class="filter-badge">
+                        <span data-field="description"></span>
+                        <button type="button" aria-label="Remove filter"><i class="fa-solid fa-xmark"></i></button>
+                      </span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <table class="jobs-table">
+                <colgroup>
+                  <col class="col-cb">
+                  <col class="col-job">
+                  <col class="col-desc">
+                  <col class="col-prod">
+                  <col class="col-type">
+                  <col class="col-date">
+                  <col class="col-print">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="th-cb">
+                      <div class="cb-zone">
+                        <input type="checkbox" class="row-select" id="select-all" title="Select all" />
+                      </div>
+                    </th>
+                  <th class="col-job" data-sort-th="id" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-sort="id" aria-label="Sort by Job #">
+                      Job #
+                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                  <th class="col-desc" data-sort-th="jobDescription" aria-sort="none">
+                    <button type="button" class="th-sort-btn" data-sort="jobDescription" aria-label="Sort by Description">
+                      Description
+                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                  <!-- Production Type — filterable -->
+                  <th class="th-filter" id="th-prod">
+                    <button type="button" class="th-filter-btn" id="btn-filter-prod" data-filter-btn="productionTypeId" aria-haspopup="true" aria-expanded="false" aria-label="Filter by production type">
+                      Production Type
+                      <i class="fa-solid fa-filter filter-icon" aria-hidden="true"></i>
+                    </button>
+                    <div class="filter-dropdown" id="filter-prod" data-filter-menu="productionTypeId">
+                      <template>
+                        <label class="filter-option">
+                          <input type="checkbox" />
+                          <span data-field="description"></span>
+                        </label>
+                      </template>
+                      <hr class="filter-divider">
+                      <button type="button" class="filter-clear" data-filter-clear="productionTypeId">Clear filter</button>
+                    </div>
+                  </th>
+                  <!-- Job Type — filterable -->
+                  <th class="th-filter" id="th-type">
+                    <button type="button" class="th-filter-btn" id="btn-filter-type" data-filter-btn="jobTypeId" aria-haspopup="true" aria-expanded="false" aria-label="Filter by job type">
+                      Job Type
+                      <i class="fa-solid fa-filter filter-icon" aria-hidden="true"></i>
+                    </button>
+                    <div class="filter-dropdown" id="filter-type" data-filter-menu="jobTypeId">
+                      <template>
+                        <label class="filter-option">
+                          <input type="checkbox" />
+                          <span data-field="description"></span>
+                        </label>
+                      </template>
+                      <hr class="filter-divider">
+                      <button type="button" class="filter-clear" data-filter-clear="jobTypeId">Clear filter</button>
+                    </div>
+                  </th>
+                  <th class="col-date" data-sort-th="createdOn" aria-sort="none">
+                    <button type="button" class="th-sort-btn th-sort-btn-end" data-sort="createdOn" aria-label="Sort by Created">
+                      Created
+                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
+                    </button>
+                  </th>
+                    <th class="th-print"></th>
+                  </tr>
+                </thead>
+                <tbody id="jobs-tbody" data-list="jobs">
+                  <template>
+                    <tr>
+                      <td class="td-cb">
+                        <div class="cb-zone">
+                          <input type="checkbox" class="row-select" />
+                        </div>
+                      </td>
+                      <td class="td-job"><a class="cell-inner" data-job-link data-field="id"></a></td>
+                      <td class="td-desc"><a class="cell-inner customer-jobs-desc" data-job-link data-field="jobDescription"></a></td>
+                      <td class="td-prod"><a class="cell-inner" data-job-link data-field="productionType"></a></td>
+                      <td class="td-type"><a class="cell-inner" data-job-link data-field="jobType"></a></td>
+                      <td class="td-date"><a class="cell-inner" data-job-link data-field="createdOn"></a></td>
+                      <td class="td-print">
+                        <div class="print-zone" title="Print job ticket">
+                          <button class="icon-btn" type="button" tabindex="-1"><i class="fa-regular fa-print"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <div class="jobs-empty" id="jobs-empty" hidden></div>
+            </div>
+          </div>
+          <!-- ══ /CustomerJobsPage ══ -->
+
+          <!-- ══ ShipmentTrackerFlyout (new work: bulk-add version) ══════════
+               Opens from "Create Shipment Tracker" with the selected rows; more
+               jobs can be pasted by number. Shell: Core <aside-flyout> (.aside-*).
+               HTML: this block + #trackerJobTemplate
+               CSS:  shipment-tracker.css (+ shared .aside-*, .form-*, .btn-*, .pill)
+               JS:   shipment-tracker.js
+               ═══════════════════════════════════════════════════════════════ -->
+          <div class="aside-overlay" id="modal-shipmentTracker" onclick="handleOverlayClick(event, 'shipmentTracker')">
+            <div class="aside-panel st-panel" role="dialog" aria-modal="true" aria-labelledby="st-title">
+
+              <div class="aside-header">
+                <div class="aside-header-content">
+                  <span class="modal-title" id="st-title">Shipment Tracker</span>
+                </div>
+                <button type="button" class="aside-close" onclick="closeModal('shipmentTracker')" aria-label="Close panel">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+
+              <div class="aside-body st-body">
+
+                <!-- TrackerNameField -->
+                <div class="form-group">
+                  <label class="form-label" for="st-name">Tracker Name</label>
+                  <input class="form-input" id="st-name" type="text" placeholder="e.g. Spring Menu Rollout" autocomplete="off" />
+                </div>
+
+                <!-- ══ HostNotice: shows during Review when other customers' jobs were found.
+                     Both variants share one grid cell so swapping them never shifts the UI. ══ -->
+                <div class="st-host-notice" id="st-multi" hidden>
+                  <!-- MultiCustomerNotice -->
+                  <div class="st-notice" id="st-notice-multi" role="alert">
+                    <h4 class="st-notice__title"><i class="fa-regular fa-triangle-exclamation"></i> Multiple Customers Detected</h4>
+                    <!-- HostPicker -->
+                    <div class="host-picker">
+                      <label class="form-label" for="st-host-review">Host tracker under</label>
+                      <select class="form-select" id="st-host-review" aria-describedby="st-host-review-help"></select>
+                      <p class="st-helper" id="st-host-review-help">Choosing another customer moves this tracker to their account.</p>
+                    </div>
+                  </div>
+                  <!-- SingleCustomerNotice -->
+                  <div class="st-notice st-notice--success is-inactive" id="st-notice-single" role="status">
+                    <h4 class="st-notice__title"><i class="fa-regular fa-circle-check"></i> All jobs belong to current customer</h4>
+                    <p class="st-helper">This tracker stays with <span data-st="currentName"></span>.</p>
+                  </div>
+                </div>
+                <!-- ══ /HostNotice ══ -->
+
+                <!-- ══ BulkJobEntry ══ -->
+                <div class="bulk-entry" id="st-entry">
+                  <label class="form-label" for="st-paste">Add jobs by number</label>
+                  <textarea class="form-input bulk-entry__textarea" id="st-paste" aria-describedby="st-paste-help"
+                    placeholder="e.g. 118392, 118381, 118388"></textarea>
+                  <div class="bulk-entry__meta">
+                    <p class="st-helper" id="st-paste-help">Enter one or more. Separate with commas, spaces, or line breaks.</p>
+                    <span class="bulk-entry__count" id="st-paste-count">0 job numbers</span>
+                  </div>
+                  <!-- Shown only while the field has text -->
+                  <div class="bulk-entry__actions" id="st-paste-actions" hidden>
+                    <button class="btn-secondary" type="button" id="st-paste-clear">Clear</button>
+                    <button class="btn-primary" type="button" id="st-paste-add" disabled>Add All</button>
+                  </div>
+                </div>
+                <!-- ══ /BulkJobEntry ══ -->
+
+                <!-- ══ BulkJobReview (replaces BulkJobEntry when the pasted list needs a decision) ══ -->
+                <div class="bulk-review" id="st-review" hidden>
+                  <div class="bulk-review__header">
+                    <h3 class="bulk-review__title">Review</h3>
+                    <button class="link-btn" type="button" id="st-review-edit">Edit list</button>
+                  </div>
+
+                  <ul class="review-summary">
+                    <li class="review-summary__item review-summary__item--ready" id="st-sum-ready">
+                      <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                      <span class="review-summary__text">
+                        <span class="review-summary__label"><span data-count>0</span> ready to add</span>
+                        <span class="review-summary__detail">From <span data-st="currentShortName"></span></span>
+                      </span>
+                      <label class="add-toggle">
+                        <input type="checkbox" id="st-toggle-ready" checked />
+                        <span>Add</span>
+                      </label>
+                    </li>
+                    <li class="review-summary__item review-summary__item--other" id="st-sum-other">
+                      <i class="fa-regular fa-triangle-exclamation" aria-hidden="true"></i>
+                      <span class="review-summary__text">
+                        <span class="review-summary__label"><span data-count>0</span> from other customers</span>
+                        <span class="review-summary__detail" data-detail></span>
+                      </span>
+                      <label class="add-toggle">
+                        <input type="checkbox" id="st-toggle-other" checked />
+                        <span>Add</span>
+                      </label>
+                    </li>
+                    <li class="review-summary__item review-summary__item--error" id="st-sum-missing">
+                      <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
+                      <span class="review-summary__text">
+                        <span class="review-summary__label"><span data-count>0</span> not found</span>
+                        <span class="review-summary__detail" data-detail></span>
+                      </span>
+                    </li>
+                    <li class="review-summary__item review-summary__item--skipped" id="st-sum-dupe">
+                      <i class="fa-regular fa-circle-minus" aria-hidden="true"></i>
+                      <span class="review-summary__text">
+                        <span class="review-summary__label"><span data-count>0</span> already on this tracker</span>
+                        <span class="review-summary__detail" data-detail></span>
+                      </span>
+                    </li>
+                  </ul>
+
+                  <div class="bulk-review__actions">
+                    <button class="btn-primary" type="button" id="st-review-add">Add 0</button>
+                  </div>
+                </div>
+                <!-- ══ /BulkJobReview ══ -->
+
+                <!-- ══ TrackerHostBar: shows once the tracker holds jobs from more than one customer ══ -->
+                <div class="host-bar" id="st-host-bar" hidden>
+                  <div class="host-bar__text">
+                    <span class="host-bar__label">Hosted under</span>
+                    <span class="host-bar__name" id="st-host-name"></span>
+                    <span class="host-bar__meta" id="st-host-meta"></span>
+                  </div>
+                  <button class="btn-secondary" type="button" id="st-host-change">Change host</button>
+                  <!-- HostPicker (inline, shown by "Change host") -->
+                  <div class="host-picker" id="st-host-edit" hidden>
+                    <label class="form-label" for="st-host-bar-select">Host tracker under</label>
+                    <select class="form-select" id="st-host-bar-select" aria-describedby="st-host-bar-help"></select>
+                    <p class="st-helper" id="st-host-bar-help">Choosing another customer moves this tracker to their account.</p>
+                  </div>
+                </div>
+                <!-- ══ /TrackerHostBar ══ -->
+
+                <!-- ══ TrackerJobList ══ -->
+                <div class="st-jobs">
+                  <div class="job-search" role="search">
+                    <i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i>
+                    <input class="form-input" type="search" id="st-job-search" placeholder="Search jobs on this tracker"
+                      aria-label="Search jobs on this tracker" autocomplete="off" />
+                  </div>
+                  <!-- Rows cloned from #trackerJobTemplate. Angular: @for over tracker jobs -->
+                  <ul class="tracker-jobs" id="st-job-list" aria-label="Jobs on this tracker"></ul>
+                  <p class="tracker-jobs__empty" id="st-job-empty">No jobs on this tracker yet. Select rows in the table or paste job numbers above.</p>
+                  <p class="tracker-jobs__empty" id="st-job-nomatch" hidden>No jobs match “<span data-query></span>”.</p>
+                </div>
+                <!-- ══ /TrackerJobList ══ -->
+              </div>
+
+              <div class="aside-footer st-footer">
+                <button class="btn-secondary" type="button" onclick="closeModal('shipmentTracker')">Cancel</button>
+                <button class="btn-primary" type="button" id="st-submit" disabled>Submit</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tracker job row: one per job. The customer pill only shows for
+               jobs that aren't from the hosting customer. -->
+          <template id="trackerJobTemplate">
+            <li class="tracker-job">
+              <div class="tracker-job__main">
+                <span class="tracker-job__number" data-job-number></span>
+                <span class="tracker-job__name" data-job-name></span>
+                <span class="pill pill-warn" data-job-customer hidden></span>
+              </div>
+              <button class="icon-btn" type="button" data-job-remove aria-label="Remove job">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </li>
+          </template>
+          <!-- ══ /ShipmentTrackerFlyout ══ -->
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="customer-jobs-page.js"></script>
+  <script src="shipment-tracker.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Core's customer jobs page, translated to static HTML.
+      CustomerJobsPage → .page-container, .jobs-toolbar, .jobs-card, .jobs-table
+                         / customer-jobs-page.component.css (verbatim)
+      Core inline styles → customer-jobs-page.css
+    Prototype only (customer-jobs-page.js): fills from shared/prototype/data
+    (jobs, job-notes, lookups), search, sort, filters, row selection.
+      ShipmentTrackerFlyout → #modal-shipmentTracker / shipment-tracker.css + shipment-tracker.js
+                              (new work: bulk-add version, not Core's tracker aside)
+    Not carried over yet: Core's "Edit Shipment Trackers" list, real printing.
+    Flag: for a management group this lists its properties' jobs; confirm
+    that matches Core.
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

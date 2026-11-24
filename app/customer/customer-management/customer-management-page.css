@@ -1,0 +1,42 @@
+/* ==================================================================
+   CustomerManagementPage — inline styles from Core, moved to classes.
+   Same values as the style="" attributes in the Core templates.
+   ================================================================== */
+
+/* customer-general-data-management: .account.card
+   style="min-width: 750px; height: fit-content" */
+.customer-account-card {
+    min-width: 750px;
+    height: fit-content;
+}
+
+/* customer-management-page: .shipping
+   style="display: flex; flex: 1; gap: 16px" */
+.customer-shipping-row {
+    display: flex;
+    flex: 1;
+    gap: 16px;
+}
+
+/* <customer-shipping-accounts-management> / <customer-address-management>
+   style="display:flex; flex: 1;" (host + inner wrapper) */
+.customer-shipping-col {
+    display: flex;
+    flex: 1;
+}
+
+/* inner .card style="flex: 1" */
+.customer-shipping-card {
+    flex: 1;
+}
+
+/* contacts: "No Contact Methods Defined" wrapper style="padding: 16px;" */
+.contact-field-empty {
+    padding: 16px;
+}
+
+/* Manage Properties items are links in the prototype */
+a.aside-item {
+    color: inherit;
+    text-decoration: none;
+}

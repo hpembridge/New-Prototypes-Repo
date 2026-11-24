@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Proof Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../shared/styles/index.css" />
+<link rel="stylesheet" href="proof-viewer.css" />
+<link rel="stylesheet" href="setup.css" />
+<script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<main class="portal-shell">
+  <header>
+    <p class="job-meta type-body-sm"><i class="fa-solid fa-lock"></i> Staff only &middot; Job #48213 &middot; The Marriott Cleveland Downtown</p>
+    <div class="header-row">
+      <div>
+        <h1>Proof setup</h1>
+        <p class="intro type-body-lg setup-note">Dial in each option's shape, finish and spec text before it goes to the customer portal.</p>
+      </div>
+      <a class="btn-secondary" href="index.html"><i class="fa-solid fa-eye"></i> Customer view</a>
+    </div>
+    <div class="option-tabs" id="optionTabs" role="tablist" aria-label="Proof options"></div>
+  </header>
+
+  <section class="setup-grid">
+    <div class="book-stage" id="bookStage" aria-label="Interactive 3D proof">
+      <div class="stage-glow" aria-hidden="true"></div>
+      <aside class="spec-card" id="specCard" aria-live="polite"></aside>
+      <div class="book-button" id="bookButton" role="button" tabindex="0" aria-label="Open the book">
+        <div class="book-rotator" id="bookRotator"></div>
+      </div>
+      <p class="stage-hint" id="stageHint">0% open &middot; Drag to rotate &middot; Hover to inspect</p>
+    </div>
+
+    <aside class="control-panel" aria-label="Proof setup controls">
+      <div class="control-section">
+        <h3 class="type-heading-h6">Spec content</h3>
+        <div id="contentFields"></div>
+      </div>
+
+      <div class="control-section">
+        <h3 class="type-heading-h6">Appearance</h3>
+        <div class="swatch-group">
+          <p class="type-body-label uppercase">Cover material</p>
+          <div class="swatch-row" id="coverSwatches"></div>
+        </div>
+        <div class="swatch-group">
+          <p class="type-body-label uppercase">Foil / stamp color</p>
+          <div class="swatch-row" id="foilSwatches"></div>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <h3 class="type-heading-h6">Geometry</h3>
+        <div class="range-row range-cols-5" id="geometryControls"></div>
+      </div>
+
+      <div class="control-section">
+        <h3 class="type-heading-h6">Default orientation</h3>
+        <div class="range-row range-cols-2" id="orientationControls"></div>
+        <div class="control-actions" style="margin-top: var(--scale-400);">
+          <button type="button" class="btn-ghost" id="centerViewBtn"><i class="fa-solid fa-rotate-left"></i> Center view</button>
+        </div>
+      </div>
+
+      <div class="save-row">
+        <span class="save-status type-body-sm" id="saveStatus"></span>
+        <button type="button" class="btn-primary" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i> Save option</button>
+      </div>
+    </aside>
+  </section>
+</main>
+<script src="proof-data.js"></script>
+<script src="book.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

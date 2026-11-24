@@ -1,0 +1,16 @@
+/* ==================================================================
+   DashboardHomepage — page-level rules
+   ================================================================== */
+
+/* Core: dashboard-homepage.html sets style="margin-left: 16px;" on
+   .dashboard-create-actions. Same value, as a class rule. */
+.search-wrapper .dashboard-create-actions {
+    margin-left: 16px;
+}
+
+/* New work: space between Core's search row and the Location Board
+   below it (the board's old header row used the same 24px). */
+.board-page > .search-wrapper {
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}

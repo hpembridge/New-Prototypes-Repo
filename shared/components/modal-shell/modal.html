@@ -1,0 +1,26 @@
+<!-- ============================================================
+     Modal — reference markup for <platinum-modal> (centered dialog)
+     Angular source: Platinum Core
+       libs/shared/modal/modal.component.html
+     Styles are global: shared/styles/components/modal.css
+     (already loaded by shared/styles/index.css).
+     id="modal-<name>" lets modal-shell.js open it with
+     openModal('<name>').
+     ============================================================ -->
+<div class="modal-overlay" id="modal-example" onclick="handleOverlayClick(event, 'example')">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <span class="modal-title">Modal title</span>
+            <button class="icon-btn" aria-label="Close" title="Close" onclick="closeModal('example')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <!-- Angular slot: default content -->
+            <p class="modal-message">Message text.</p>
+        </div>
+        <div class="modal-footer">
+            <!-- Angular slot: [modal-footer] -->
+            <button type="button" class="btn-secondary" onclick="closeModal('example')">Cancel</button>
+            <button type="button" class="btn-primary" onclick="saveModal('example')">Confirm</button>
+        </div>
+    </div>
+</div>

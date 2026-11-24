@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inbox — Messaging</title>
+    <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="../../../shared/styles/index.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+    <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+    <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=optional" rel="stylesheet" />
+    <link rel="stylesheet" href="components/avatar/avatar.css" />
+    <link rel="stylesheet" href="messaging.css" />
+      <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+  <body data-theme="titanium">
+  <!-- ══ AppShell (shared/components/app-shell) ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="activity"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- No page chrome (breadcrumbs + search) on Activity -->
+        <div class="app-content-body app-content-body--chromeless">
+
+
+
+    <!-- ═══════════════ Inbox Page ═══════════════ -->
+    <main class="main inbox-page">
+
+      <h1 class="visually-hidden">Inbox</h1>
+
+      <div class="inbox-layout">
+
+        <!-- ═══════════════ Inbox Column (left) ═══════════════ -->
+        <div class="inbox-column">
+
+          <!-- ─────────────── Recent Activity ─────────────── -->
+          <!-- Actions: jobs added to your boards, releases. Jobs leaving a board are not shown. No message dots here. -->
+          <section class="activity-panel" aria-labelledby="activity-title">
+            <header class="panel-header">
+              <h2 class="panel-header__title" id="activity-title">Recent Activity</h2>
+            </header>
+
+            <!-- Activity Group (repeat per time bucket) -->
+            <div class="activity-group">
+              <p class="activity-group__time">18 minutes ago • 11/13/26 at 3:42 PM</p>
+              <ul class="activity-group__items">
+                <!-- Activity Item -->
+                <li class="activity-item">
+                  <a class="record-link record-link--tag" href="#">232332 Blitzen's Menu</a>
+                  <span class="activity-item__verb">added to</span>
+                  <a class="record-link record-link--tag" href="#">Healey's Jobs</a>
+                </li>
+                <li class="activity-item">
+                  <a class="record-link record-link--tag" href="#">5 jobs</a>
+                  <span class="activity-item__verb">added to</span>
+                  <a class="record-link record-link--tag" href="#">Art Allocation Board</a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="activity-group">
+              <p class="activity-group__time">This morning</p>
+              <ul class="activity-group__items">
+                <li class="activity-item">
+                  <span class="activity-item__verb">New version of Platinum released</span>
+                  <a class="record-link record-link--tag" href="#">View changelog</a>
+                </li>
+              </ul>
+            </div>
+
+            <a class="panel-link" href="#">See all activity</a>
+          </section>
+          <!-- ─────────────── /Recent Activity ─────────────── -->
+
+
+          <!-- ─────────────── Messages ─────────────── -->
+          <!-- Communication. Dots: red = you were mentioned in that chat; grey = new messages, not about you. -->
+          <section class="messages-panel" aria-labelledby="messages-title">
+
+            <!-- Messages Header -->
+            <header class="panel-header">
+              <h2 class="panel-header__title" id="messages-title">Messages</h2>
+              <div class="panel-header__actions">
+                <button class="icon-btn" type="button" aria-label="New message" data-open-pane="pane-new-message">
+                  <i class="fa-regular fa-message-plus" aria-hidden="true"></i>
+                </button>
+
+                <!-- Messages Menu: mark all read + which boards appear in Messages -->
+                <details class="menu">
+                  <summary class="icon-btn menu__trigger" aria-label="Messages options">
+                    <i class="fa-regular fa-ellipsis-vertical" aria-hidden="true"></i>
+                  </summary>
+                  <div class="menu__panel">
+                    <button class="menu__item" type="button" data-mark-all-read>
+                      <i class="fa-regular fa-check-double" aria-hidden="true"></i> Mark all read
+                    </button>
+                    <hr class="menu__divider" />
+                    <p class="menu__label">Boards in Messages</p>
+                    <p class="menu__help">Jobs on these boards are watched automatically.</p>
+                    <label class="menu__check">
+                      <input type="checkbox" checked data-board-toggle="board-healey" /> Healey's Jobs
+                    </label>
+                    <label class="menu__check">
+                      <input type="checkbox" data-board-toggle="board-art" /> Art Allocation Board
+                    </label>
+                  </div>
+                </details>
+              </div>
+            </header>
+
+            <!-- Search + Filters -->
+            <div class="messages-tools">
+              <div class="msg-search">
+                <i class="fa-regular fa-magnifying-glass msg-search__icon" aria-hidden="true"></i>
+                <input class="msg-search__input" type="search" aria-label="Search messages, people, jobs, and customers" placeholder="Search" data-msg-search />
+              </div>
+              <div class="filter-pills" role="group" aria-label="Filter messages">
+                <button class="filter-pill" type="button" data-msg-filter="unread" aria-pressed="false">Unread</button>
+                <button class="filter-pill" type="button" data-msg-filter="mentions" aria-pressed="false">Mentions</button>
+              </div>
+            </div>
+
+            <!-- ── Search Results (replaces the sections while searching; includes hidden items) ── -->
+            <div class="msg-search-results" hidden data-search-results>
+              <p class="msg-section__label">Chats</p>
+              <ul class="msg-list">
+                <li><button class="msg-row" type="button" data-pane="pane-dm-tim" data-search-text="tim hubman">
+                  <span class="avatar avatar--sm" data-color="blueberry" data-shade="02">TH</span>
+                  <span class="msg-row__name">Tim Hubman</span>
+                </button></li>
+                <li><button class="msg-row" type="button" data-pane="pane-placeholder" data-search-text="marcus tate">
+                  <span class="avatar avatar--sm" data-color="mint" data-shade="02">MT</span>
+                  <span class="msg-row__name">Marcus Tate</span>
+                </button></li>
+              </ul>
+              <p class="msg-section__label">Jobs</p>
+              <ul class="msg-list">
+                <li><button class="msg-row" type="button" data-pane="pane-job-232323" data-search-text="232323 dinner menu harborview">
+                  <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                  <span class="msg-row__name">232323 Dinner Menu</span>
+                  <span class="msg-row__meta">Healey's Jobs</span>
+                </button></li>
+                <li><button class="msg-row" type="button" data-pane="pane-placeholder" data-search-text="231777 dinner menu lakeshore">
+                  <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                  <span class="msg-row__name">231777 Dinner Menu</span>
+                  <span class="msg-row__meta">Not watched</span>
+                </button></li>
+              </ul>
+              <p class="msg-section__label">Customers</p>
+              <ul class="msg-list">
+                <li><button class="msg-row" type="button" data-pane="pane-rollup" data-search-text="harborview hotels">
+                  <i class="fa-regular fa-user msg-row__icon" aria-hidden="true"></i>
+                  <span class="msg-row__name">Harborview Hotels</span>
+                </button></li>
+              </ul>
+              <p class="msg-section__label">Messages</p>
+              <ul class="msg-list">
+                <li><button class="msg-row msg-row--message" type="button" data-pane="pane-job-232323" data-search-text="customer moved the install to friday tim hubman">
+                  <span class="msg-row__name">Tim Hubman in 232323</span>
+                  <span class="msg-row__snippet">Customer moved the install to Friday…</span>
+                </button></li>
+              </ul>
+              <p class="msg-search-results__empty">No matches.</p>
+            </div>
+
+            <!-- ── Message Sections ── -->
+            <div class="msg-sections" data-msg-sections>
+
+              <!-- Section: Chats (5 most recent, then See all) -->
+              <details class="msg-section" open>
+                <summary class="msg-section__summary">Chats</summary>
+                <ul class="msg-list" data-chat-list>
+                  <!-- Chat Row (repeat) -->
+                  <li><button class="msg-row" type="button" data-pane="pane-dm-tim">
+                    <span class="avatar avatar--sm" data-color="blueberry" data-shade="02">TH<span class="presence presence--online" aria-label="Online"></span></span>
+                    <span class="msg-row__name">Tim Hubman</span>
+                    <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
+                  </button></li>
+                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm" data-color="cherry" data-shade="02">TK<span class="presence presence--online" aria-label="Online"></span></span>
+                    <span class="msg-row__name">Tracy Krofcheck</span>
+                    <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
+                  </button></li>
+                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm" data-color="lemon" data-shade="02">CD<span class="presence" aria-label="Away"></span></span>
+                    <span class="msg-row__name">Colin Dunn</span>
+                  </button></li>
+                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm avatar--group" data-color="grape" data-shade="01"><i class="fa-regular fa-user-group" aria-hidden="true"></i></span>
+                    <span class="msg-row__name">Employee Engagement</span>
+                    <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                  </button></li>
+                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm" data-color="orange" data-shade="02">DR<span class="presence" aria-label="Away"></span></span>
+                    <span class="msg-row__name">Dana Reyes</span>
+                  </button></li>
+                  <!-- Older chats: hidden until See all -->
+                  <li class="msg-list__more"><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm" data-color="mint" data-shade="02">MT</span>
+                    <span class="msg-row__name">Marcus Tate</span>
+                  </button></li>
+                  <li class="msg-list__more"><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <span class="avatar avatar--sm" data-color="cherry" data-shade="04">MS</span>
+                    <span class="msg-row__name">Mike Sorensen</span>
+                  </button></li>
+                </ul>
+                <button class="panel-link" type="button" data-see-all-chats aria-expanded="false">See all chats</button>
+              </details>
+
+              <!-- Section: Mentioned elsewhere (mentions outside your boards) -->
+              <details class="msg-section" open>
+                <summary class="msg-section__summary">Mentioned elsewhere</summary>
+                <ul class="msg-list">
+                  <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                    <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                    <span class="msg-row__name">231802 Resort Directory</span>
+                    <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
+                  </button></li>
+                </ul>
+              </details>
+
+              <!-- ═══ Board Section: Healey's Jobs ═══ -->
+              <section class="board-section" id="board-healey" aria-labelledby="board-healey-title">
+                <h3 class="board-section__title" id="board-healey-title">Healey's Jobs
+                </h3>
+
+                <!-- Customer Group (repeat): customer chat row + its jobs on this board; chevron collapses the jobs -->
+                <div class="customer-group">
+                  <div class="customer-group__header">
+                    <button class="customer-group__toggle" type="button" aria-expanded="true" aria-label="Collapse Harborview Hotels">
+                      <i class="fa-regular fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+<button class="msg-row msg-row--customer" type="button" data-pane="pane-rollup">
+                      <i class="fa-regular fa-user msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name">Harborview Hotels</span>
+                      <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                    </button>
+                  </div>
+                  <ul class="msg-list msg-list--jobs">
+                    <li><button class="msg-row" type="button" data-pane="pane-job-232323">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">232323</span> Dinner Menu</span>
+                      <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
+                    </button></li>
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">232331</span> Brunch Insert</span>
+                      <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                    </button></li>
+                  </ul>
+                </div>
+
+                <div class="customer-group">
+                  <div class="customer-group__header">
+                    <button class="customer-group__toggle" type="button" aria-expanded="true" aria-label="Collapse Flynn Restaurant Group">
+                      <i class="fa-regular fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+<button class="msg-row msg-row--customer" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-user msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name">Flynn Restaurant Group</span>
+                      <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                    </button>
+                  </div>
+                  <ul class="msg-list msg-list--jobs">
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">402321</span> Bar Menu Cover</span>
+                      <span class="msg-dot msg-dot--mention" role="img" aria-label="Unread, for you"></span>
+                    </button></li>
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">402322</span> Bar Menu Insert</span>
+                    </button></li>
+                  </ul>
+                </div>
+
+                <div class="customer-group">
+                  <div class="customer-group__header">
+                    <button class="customer-group__toggle" type="button" aria-expanded="true" aria-label="Collapse Northpoint Diners">
+                      <i class="fa-regular fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+<button class="msg-row msg-row--customer" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-user msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name">Northpoint Diners</span>
+                    </button>
+                  </div>
+                  <ul class="msg-list msg-list--jobs">
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">232332</span> Blitzen's Menu</span>
+                    </button></li>
+                  </ul>
+                </div>
+              </section>
+              <!-- ═══ /Board Section ═══ -->
+
+              <!-- ═══ Board Section: Art Allocation Board (hidden until added from the Messages menu) ═══ -->
+              <section class="board-section" id="board-art" aria-labelledby="board-art-title" hidden>
+                <h3 class="board-section__title" id="board-art-title">Art Allocation Board
+                </h3>
+                <div class="customer-group">
+                  <div class="customer-group__header">
+                    <button class="customer-group__toggle" type="button" aria-expanded="true" aria-label="Collapse Lakeshore Resorts">
+                      <i class="fa-regular fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+<button class="msg-row msg-row--customer" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-user msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name">Lakeshore Resorts</span>
+                      <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                    </button>
+                  </div>
+                  <ul class="msg-list msg-list--jobs">
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">232340</span> Spa Menu</span>
+                      <span class="msg-dot msg-dot--activity" role="img" aria-label="New messages"></span>
+                    </button></li>
+                    <li><button class="msg-row" type="button" data-pane="pane-placeholder">
+                      <i class="fa-regular fa-folder msg-row__icon" aria-hidden="true"></i>
+                      <span class="msg-row__name"><span class="msg-row__number">232341</span> Pool Bar Menu</span>
+                    </button></li>
+                  </ul>
+                </div>
+              </section>
+              <!-- ═══ /Board Section ═══ -->
+
+              <!-- Filtered zero -->
+              <div class="msg-empty">
+                <p class="msg-empty__title">Nothing unread</p>
+                <button class="btn-secondary" type="button" data-clear-msg-filter>Show all messages</button>
+              </div>
+
+            </div>
+            <!-- ── /Message Sections ── -->
+
+          </section>
+          <!-- ─────────────── /Messages ─────────────── -->
+
+        </div>
+        <!-- ═══════════════ /Inbox Column ═══════════════ -->
+
+
+        <!-- ─────────────── Thread Pane: Job 232323 ─────────────── -->
+        <section class="thread-pane" id="pane-job-232323" hidden aria-label="232323 Dinner Menu conversation">
+
+          <!-- Thread Header -->
+          <header class="thread-header">
+            <!-- Record breadcrumb: each container opens its roll-up -->
+            <nav class="record-crumbs" aria-label="Record hierarchy">
+              <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup" data-scope="harborview">Harborview Hotels</button>
+              <span class="record-crumbs__sep" aria-hidden="true">›</span>
+              <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup" data-scope="harborview/lakeside">Harborview Lakeside</button>
+              <span class="record-crumbs__sep" aria-hidden="true">›</span>
+              <button class="record-crumbs__item" type="button" data-open-pane="pane-rollup" data-scope="harborview/lakeside/grill">Lakeside Grill</button>
+              <span class="record-crumbs__sep" aria-hidden="true">›</span>
+              <span class="record-crumbs__current" aria-current="page">232323</span>
+            </nav>
+
+            <div class="thread-header__row">
+              <div class="thread-header__title">
+                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span>
+                <h2 class="type-heading-h6">232323 Dinner Menu</h2>
+                <span class="pill">In Production</span>
+              </div>
+              <div class="thread-header__actions">
+                <a class="btn-ghost" href="#">Open job <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
+              </div>
+            </div>
+
+            <!-- Backlinks: places this record was @mentioned -->
+            <p class="thread-backlinks">
+              <i class="fa-regular fa-link" aria-hidden="true"></i> Mentioned in
+              <a class="record-link" href="#" data-open-pane="pane-dm-tim"><i class="fa-regular fa-message" aria-hidden="true"></i>DM with Tim Hubman</a>
+              <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a>
+            </p>
+          </header>
+
+          <!-- Thread Timeline -->
+          <div class="thread-timeline">
+
+            <div class="day-divider"><span>Tuesday, Nov 10</span></div>
+
+            <!-- Event row -->
+            <div class="event">
+              <span class="event__icon"><i class="fa-regular fa-plus" aria-hidden="true"></i></span>
+              <p class="event__text"><strong>Dana Reyes</strong> created this job</p>
+              <span class="event__time">9:02 AM</span>
+            </div>
+
+            <!-- Message -->
+            <article class="message">
+              <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Dana Reyes</span>
+                  <time class="message__time">9:05 AM</time>
+                </header>
+                <p class="message__body">Same build as last spring's dinner menu, new prices on the entrées. Pricing sheet is in Attachments.</p>
+              </div>
+            </article>
+
+            <div class="day-divider"><span>Thursday, Nov 12</span></div>
+
+            <div class="event">
+              <span class="event__icon"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></span>
+              <p class="event__text">Proof v2 sent to client</p>
+              <span class="event__time">11:30 AM</span>
+            </div>
+
+            <article class="message">
+              <span class="avatar avatar--md" data-color="mint" data-shade="02">MT</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Marcus Tate</span>
+                  <time class="message__time">2:14 PM</time>
+                </header>
+                <p class="message__body">Client approved v2 on the call. They'll sign off in the portal tomorrow.</p>
+              </div>
+            </article>
+
+            <div class="event">
+              <span class="event__icon"><i class="fa-regular fa-location-dot" aria-hidden="true"></i></span>
+              <p class="event__text">Scanned to <strong>Prepress</strong> · moved to In Production</p>
+              <span class="event__time">4:48 PM</span>
+            </div>
+
+            <div class="day-divider"><span>Today</span></div>
+
+            <!-- Moved message: hidden until "Move to job thread" is used in the DM -->
+            <article class="message message--moved" id="moved-into-job" hidden>
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <time class="message__time">9:41 AM</time>
+                  <span class="message__moved-note"><i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i> Moved from a DM by Healey Pembridge</span>
+                </header>
+                <p class="message__body">Can you check whether the leatherette on <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a> is in stock? If not we need to tell Dana before Friday.</p>
+              </div>
+            </article>
+
+            <!-- Unread marker -->
+            <div class="new-divider"><span>New</span></div>
+
+            <article class="message">
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <time class="message__time">10:05 AM</time>
+                </header>
+                <p class="message__body">Customer moved the install to Friday. Can bindery pull this forward a day, or do we need to split the shipment?</p>
+              </div>
+            </article>
+
+            <article class="message message--mentions-me">
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <time class="message__time">10:07 AM</time>
+                </header>
+                <p class="message__body"><span class="mention mention--me">@Healey Pembridge</span> also — does <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a> ship with this one?</p>
+              </div>
+            </article>
+
+          </div>
+          <!-- /Thread Timeline -->
+
+          <!-- Composer -->
+          <form class="composer" data-composer>
+            <!-- Mention menu: People / Jobs / Customers -->
+            <div class="mention-menu" role="listbox" aria-label="Mention suggestions" hidden>
+              <p class="mention-menu__label">People</p>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@Tim Hubman">
+                <span class="avatar" data-color="blueberry" data-shade="02">TH</span> Tim Hubman <span class="mention-menu__meta">Sales</span>
+              </button>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@Dana Reyes">
+                <span class="avatar" data-color="orange" data-shade="02">DR</span> Dana Reyes <span class="mention-menu__meta">CSR</span>
+              </button>
+              <p class="mention-menu__label">Jobs</p>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@232331 Brunch Insert">
+                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span> 232331 Brunch Insert <span class="mention-menu__meta">Lakeside Grill</span>
+              </button>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@232298 Cocktail List">
+                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span> 232298 Cocktail List <span class="mention-menu__meta">Rooftop Bar</span>
+              </button>
+              <p class="mention-menu__label">Customers</p>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@Harborview Lakeside">
+                <span class="record-icon" data-type="property"><i class="fa-regular fa-hotel" aria-hidden="true"></i></span> Harborview Lakeside <span class="mention-menu__meta">Property</span>
+              </button>
+            </div>
+
+            <label class="composer__label" for="composer-job">Message 232323 Dinner Menu</label>
+            <div class="composer__box">
+              <textarea class="composer__input" id="composer-job" rows="2" aria-describedby="composer-job-hint"></textarea>
+              <button class="btn-primary composer__send" type="submit">
+                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+              </button>
+            </div>
+            <p class="composer__hint" id="composer-job-hint">Type @ to mention a person, job, or customer.</p>
+          </form>
+          <!-- /Composer -->
+
+        </section>
+        <!-- ─────────────── /Thread Pane: Job 232323 ─────────────── -->
+
+
+        <!-- ─────────────── Thread Pane: DM with Tim ─────────────── -->
+        <section class="thread-pane" id="pane-dm-tim" hidden aria-label="Direct message with Tim Hubman">
+
+          <header class="thread-header">
+            <div class="thread-header__row">
+              <div class="thread-header__title">
+                <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+                <h2 class="type-heading-h6">Tim Hubman</h2>
+                <span class="thread-header__meta">Direct message</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="thread-timeline">
+
+            <div class="day-divider"><span>Today</span></div>
+
+            <div class="new-divider"><span>New</span></div>
+
+            <article class="message">
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <time class="message__time">9:40 AM</time>
+                </header>
+                <p class="message__body">Morning! Quick one —</p>
+              </div>
+            </article>
+
+            <!-- Message with a job reference + move suggestion -->
+            <article class="message" data-movable>
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <time class="message__time">9:41 AM</time>
+                </header>
+                <p class="message__body">can you check whether the leatherette on <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a> is in stock? If not we need to tell Dana before Friday.</p>
+
+                <!-- Move suggestion: appears when a DM references exactly one job -->
+                <div class="move-suggestion">
+                  <i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                  <p class="move-suggestion__text">This is about <strong>232323 Dinner Menu</strong>. Move it to the job thread so everyone on the job sees it.</p>
+                  <div class="move-suggestion__actions">
+                    <button class="btn-ghost" type="button" data-dismiss-move>Keep here</button>
+                    <button class="btn-secondary" type="button" data-move-to="moved-into-job">Move to job thread</button>
+                  </div>
+                </div>
+
+                <!-- Stub shown after the move -->
+                <p class="message__moved-stub">
+                  <i class="fa-regular fa-arrow-right-arrow-left" aria-hidden="true"></i>
+                  Moved to <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a>
+                </p>
+              </div>
+            </article>
+
+          </div>
+
+          <form class="composer" data-composer>
+            <div class="mention-menu" role="listbox" aria-label="Mention suggestions" hidden>
+              <p class="mention-menu__label">Jobs</p>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@232323 Dinner Menu">
+                <span class="record-icon" data-type="job"><i class="fa-regular fa-folder" aria-hidden="true"></i></span> 232323 Dinner Menu <span class="mention-menu__meta">Lakeside Grill</span>
+              </button>
+              <p class="mention-menu__label">Customers</p>
+              <button class="mention-menu__option" type="button" role="option" data-insert="@Harborview Hotels">
+                <span class="record-icon" data-type="organization"><i class="fa-regular fa-building" aria-hidden="true"></i></span> Harborview Hotels <span class="mention-menu__meta">Organization</span>
+              </button>
+            </div>
+            <label class="composer__label" for="composer-dm">Message Tim Hubman</label>
+            <div class="composer__box">
+              <textarea class="composer__input" id="composer-dm" rows="2" aria-describedby="composer-dm-hint"></textarea>
+              <button class="btn-primary composer__send" type="submit">
+                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+              </button>
+            </div>
+            <p class="composer__hint" id="composer-dm-hint">Type @ to mention a person, job, or customer.</p>
+          </form>
+
+        </section>
+        <!-- ─────────────── /Thread Pane: DM with Tim ─────────────── -->
+
+
+        <!-- ─────────────── Roll-up Pane: Harborview Hotels ─────────────── -->
+        <section class="thread-pane rollup" id="pane-rollup" hidden aria-label="Harborview Hotels roll-up" data-view="grouped">
+
+          <header class="thread-header">
+            <div class="thread-header__row">
+              <div class="thread-header__title">
+                <span class="record-icon" data-type="organization"><i class="fa-regular fa-building" aria-hidden="true"></i></span>
+                <h2 class="type-heading-h6">Harborview Hotels</h2>
+                <span class="thread-header__meta">Customer chat · includes activity from its jobs</span>
+              </div>
+              <div class="thread-header__actions">
+                <a class="btn-ghost" href="#">Open customer <i class="fa-regular fa-arrow-up-right" aria-hidden="true"></i></a>
+              </div>
+            </div>
+
+            <!-- Roll-up Toolbar: scope + view -->
+            <div class="rollup-toolbar">
+              <label class="rollup-scope">
+                <span class="rollup-scope__label">Showing</span>
+                <select class="rollup-scope__select" data-scope-select>
+                  <option value="harborview">All of Harborview Hotels</option>
+                  <option value="harborview/lakeside">Harborview Lakeside (property)</option>
+                  <option value="harborview/lakeside/grill">Lakeside Grill (outlet)</option>
+                  <option value="harborview/downtown">Harborview Downtown (property)</option>
+                  <option value="harborview/downtown/rooftop">Rooftop Bar (outlet)</option>
+                </select>
+              </label>
+              <div class="filter-pills" role="group" aria-label="Roll-up layout">
+                <button class="filter-pill" type="button" data-view="grouped" aria-pressed="true">
+                  <i class="fa-regular fa-layer-group" aria-hidden="true"></i> By record
+                </button>
+                <button class="filter-pill" type="button" data-view="timeline" aria-pressed="false">
+                  <i class="fa-regular fa-bars-staggered" aria-hidden="true"></i> Timeline
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- ── Roll-up: Grouped by record (newest activity first) ── -->
+          <div class="rollup-grouped thread-timeline">
+
+            <!-- Record Group: organization-level thread -->
+            <section class="record-group" data-path="harborview">
+              <header class="record-group__header">
+                <span class="record-link record-link--static"><i class="fa-regular fa-building" aria-hidden="true"></i>Harborview Hotels</span>
+                <span class="record-group__context">Customer chat</span>
+              </header>
+              <article class="message is-unread">
+                <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Dana Reyes</span>
+                    <time class="message__time">Today 10:20 AM</time>
+                  </header>
+                  <p class="message__body">Heads up: Harborview is rebranding in Q1. Hold reprints on all properties until the new logo package arrives.</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- Record Group: job 232323 -->
+            <section class="record-group" data-path="harborview/lakeside/grill/232323">
+              <header class="record-group__header">
+                <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a>
+                <span class="record-group__context">Harborview Lakeside › Lakeside Grill</span>
+              </header>
+              <button class="record-group__earlier" type="button" data-open-pane="pane-job-232323">2 earlier messages · 4 events</button>
+              <article class="message">
+                <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Tim Hubman</span>
+                    <time class="message__time">Today 10:05 AM</time>
+                  </header>
+                  <p class="message__body">Customer moved the install to Friday. Can bindery pull this forward a day, or do we need to split the shipment?</p>
+                </div>
+              </article>
+              <article class="message message--mentions-me">
+                <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Tim Hubman</span>
+                    <time class="message__time">Today 10:07 AM</time>
+                  </header>
+                  <p class="message__body"><span class="mention mention--me">@Healey Pembridge</span> also — does <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a> ship with this one?</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- Record Group: job 232331 -->
+            <section class="record-group" data-path="harborview/lakeside/grill/232331">
+              <header class="record-group__header">
+                <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a>
+                <span class="record-group__context">Harborview Lakeside › Lakeside Grill</span>
+              </header>
+              <div class="event">
+                <span class="event__icon"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></span>
+                <p class="event__text">Proof v1 sent to client</p>
+                <span class="event__time">Thu 3:10 PM</span>
+              </div>
+              <article class="message">
+                <span class="avatar avatar--md" data-color="mint" data-shade="02">MT</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Marcus Tate</span>
+                    <time class="message__time">Thu 4:22 PM</time>
+                  </header>
+                  <p class="message__body">Waiting on final mimosa pricing from the outlet manager.</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- Record Group: job 232298 -->
+            <section class="record-group" data-path="harborview/downtown/rooftop/232298">
+              <header class="record-group__header">
+                <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232298 Cocktail List</a>
+                <span class="record-group__context">Harborview Downtown › Rooftop Bar</span>
+              </header>
+              <div class="event">
+                <span class="event__icon"><i class="fa-regular fa-location-dot" aria-hidden="true"></i></span>
+                <p class="event__text">Scanned to <strong>Shipping</strong></p>
+                <span class="event__time">Thu 1:05 PM</span>
+              </div>
+              <article class="message">
+                <span class="avatar avatar--md" data-color="cherry" data-shade="02">MS</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Mike Sorensen</span>
+                    <time class="message__time">Thu 1:12 PM</time>
+                  </header>
+                  <p class="message__body">Shipping Monday with the Downtown order.</p>
+                </div>
+              </article>
+            </section>
+
+            <!-- Record Group: property-level thread -->
+            <section class="record-group" data-path="harborview/lakeside">
+              <header class="record-group__header">
+                <a class="record-link" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i>Harborview Lakeside</a>
+                <span class="record-group__context">Property</span>
+              </header>
+              <article class="message">
+                <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
+                <div class="message__content">
+                  <header class="message__header">
+                    <span class="message__author">Dana Reyes</span>
+                    <time class="message__time">Tue 11:48 AM</time>
+                  </header>
+                  <p class="message__body">New GM at Lakeside starting 12/1. Proofs should route to her after that.</p>
+                </div>
+              </article>
+            </section>
+
+            <div class="rollup-empty">
+              <p class="type-body-md">No activity in this scope yet.</p>
+            </div>
+          </div>
+          <!-- ── /Roll-up: Grouped ── -->
+
+          <!-- ── Roll-up: Timeline (oldest → newest, every item tagged with its record) ── -->
+          <div class="rollup-timeline thread-timeline">
+
+            <div class="day-divider"><span>Tuesday, Nov 10</span></div>
+
+            <article class="message" data-path="harborview/lakeside">
+              <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Dana Reyes</span>
+                  <span class="message__in">in <a class="record-link" href="#"><i class="fa-regular fa-hotel" aria-hidden="true"></i>Harborview Lakeside</a></span>
+                  <time class="message__time">11:48 AM</time>
+                </header>
+                <p class="message__body">New GM at Lakeside starting 12/1. Proofs should route to her after that.</p>
+              </div>
+            </article>
+
+            <div class="day-divider"><span>Thursday, Nov 12</span></div>
+
+            <div class="event" data-path="harborview/downtown/rooftop/232298">
+              <span class="event__icon"><i class="fa-regular fa-location-dot" aria-hidden="true"></i></span>
+              <p class="event__text"><a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232298 Cocktail List</a> scanned to <strong>Shipping</strong></p>
+              <span class="event__time">1:05 PM</span>
+            </div>
+
+            <article class="message" data-path="harborview/downtown/rooftop/232298">
+              <span class="avatar avatar--md" data-color="cherry" data-shade="02">MS</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Mike Sorensen</span>
+                  <span class="message__in">in <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232298 Cocktail List</a></span>
+                  <time class="message__time">1:12 PM</time>
+                </header>
+                <p class="message__body">Shipping Monday with the Downtown order.</p>
+              </div>
+            </article>
+
+            <div class="event" data-path="harborview/lakeside/grill/232331">
+              <span class="event__icon"><i class="fa-regular fa-paper-plane" aria-hidden="true"></i></span>
+              <p class="event__text"><a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a> proof v1 sent to client</p>
+              <span class="event__time">3:10 PM</span>
+            </div>
+
+            <article class="message" data-path="harborview/lakeside/grill/232331">
+              <span class="avatar avatar--md" data-color="mint" data-shade="02">MT</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Marcus Tate</span>
+                  <span class="message__in">in <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a></span>
+                  <time class="message__time">4:22 PM</time>
+                </header>
+                <p class="message__body">Waiting on final mimosa pricing from the outlet manager.</p>
+              </div>
+            </article>
+
+            <div class="day-divider"><span>Today</span></div>
+
+            <article class="message" data-path="harborview/lakeside/grill/232323">
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <span class="message__in">in <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a></span>
+                  <time class="message__time">10:05 AM</time>
+                </header>
+                <p class="message__body">Customer moved the install to Friday. Can bindery pull this forward a day, or do we need to split the shipment?</p>
+              </div>
+            </article>
+
+            <article class="message message--mentions-me" data-path="harborview/lakeside/grill/232323">
+              <span class="avatar avatar--md" data-color="blueberry" data-shade="02">TH</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Tim Hubman</span>
+                  <span class="message__in">in <a class="record-link" href="#" data-open-pane="pane-job-232323"><i class="fa-regular fa-folder" aria-hidden="true"></i>232323 Dinner Menu</a></span>
+                  <time class="message__time">10:07 AM</time>
+                </header>
+                <p class="message__body"><span class="mention mention--me">@Healey Pembridge</span> also — does <a class="record-link" href="#"><i class="fa-regular fa-folder" aria-hidden="true"></i>232331 Brunch Insert</a> ship with this one?</p>
+              </div>
+            </article>
+
+            <article class="message is-unread" data-path="harborview">
+              <span class="avatar avatar--md" data-color="orange" data-shade="02">DR</span>
+              <div class="message__content">
+                <header class="message__header">
+                  <span class="message__author">Dana Reyes</span>
+                  <span class="message__in">in <span class="record-link record-link--static"><i class="fa-regular fa-building" aria-hidden="true"></i>Harborview Hotels</span></span>
+                  <time class="message__time">10:20 AM</time>
+                </header>
+                <p class="message__body">Heads up: Harborview is rebranding in Q1. Hold reprints on all properties until the new logo package arrives.</p>
+              </div>
+            </article>
+
+          </div>
+          <!-- ── /Roll-up: Timeline ── -->
+
+          <!-- Composer: posts at the level currently in scope -->
+          <form class="composer" data-composer>
+            <label class="composer__label" for="composer-rollup">Post to <span data-scope-name>Harborview Hotels</span></label>
+            <div class="composer__box">
+              <textarea class="composer__input" id="composer-rollup" rows="2" aria-describedby="composer-rollup-hint"></textarea>
+              <button class="btn-primary composer__send" type="submit">
+                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+              </button>
+            </div>
+            <p class="composer__hint" id="composer-rollup-hint">Posts to the customer chat. Type @ to mention a person, job, or customer.</p>
+          </form>
+
+        </section>
+        <!-- ─────────────── /Roll-up Pane ─────────────── -->
+
+
+        <!-- ─────────────── Thread Pane: New Message ─────────────── -->
+        <section class="thread-pane" id="pane-new-message" hidden aria-label="New message">
+          <header class="thread-header">
+            <div class="thread-header__row">
+              <div class="thread-header__title">
+                <h2 class="type-heading-h6">New message</h2>
+              </div>
+            </div>
+            <label class="new-message__to">
+              <span class="new-message__label">To</span>
+              <input class="new-message__input" type="text" aria-describedby="new-message-help" />
+            </label>
+            <p class="new-message__help" id="new-message-help">Add people for a chat, or a job or customer to post in its chat.</p>
+          </header>
+          <div class="thread-timeline"></div>
+          <form class="composer" data-composer>
+            <label class="composer__label" for="composer-new">Message</label>
+            <div class="composer__box">
+              <textarea class="composer__input" id="composer-new" rows="2"></textarea>
+              <button class="btn-primary composer__send" type="submit">
+                <i class="fa-regular fa-paper-plane" aria-hidden="true"></i> Send
+              </button>
+            </div>
+          </form>
+        </section>
+        <!-- ─────────────── /Thread Pane: New Message ─────────────── -->
+
+
+        <!-- ─────────────── Placeholder Pane (threads not sketched) ─────────────── -->
+        <section class="thread-pane thread-pane--placeholder" id="pane-placeholder" hidden>
+          <i class="fa-regular fa-message-dots" aria-hidden="true"></i>
+          <p class="type-body-md">This thread isn't sketched in the prototype. Try Tim Hubman, Harborview Hotels, or 232323 Dinner Menu.</p>
+        </section>
+
+        <!-- Nothing selected -->
+        <section class="thread-pane thread-pane--placeholder" id="pane-none">
+          <i class="fa-regular fa-inbox" aria-hidden="true"></i>
+          <p class="type-body-md">Select a chat, job, or customer.</p>
+        </section>
+
+      </div>
+    </main>
+    <!-- ═══════════════ /Inbox Page ═══════════════ -->
+
+    <script src="messaging.js"></script>
+    <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+</body>
+</html>

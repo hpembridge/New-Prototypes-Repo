@@ -1,0 +1,61 @@
+/* ==================================================================
+   JobManagementPage — inline styles from Core, moved to classes.
+   Core writes these as style="" attributes in the templates; they are
+   the same values, named so they can be found.
+   ================================================================== */
+
+/* job-management-page.component.html: tab row
+   style="gap: 16px; width: var(--container-workspace); margin: auto;" */
+.job-tabs {
+    gap: 16px;
+    width: var(--container-workspace);
+    margin: auto;
+}
+
+/* job-detail-management.component.html: .tab-panel
+   style="width: var(--container-workspace);" */
+.job-tab-panel {
+    width: var(--container-workspace);
+}
+
+/* job-management-page.component.html: <shipping-distribution-management style="flex: 2"> */
+.ship-layout > .ship-table-area {
+    flex: 2;
+}
+
+/* shipping-distribution-management.component.html: delivery cell
+   style="display: flex; flex-direction: column;" */
+.ship-delivery-stack {
+    display: flex;
+    flex-direction: column;
+}
+
+/* shipping-distribution-management.component.html: row actions
+   style="display: flex;" */
+.ship-row-actions-inner {
+    display: flex;
+}
+
+/* job-detail-management.component.html: edit aside tab row
+   style="margin: -24px -32px 12px -32px;" (pulls the tabs to the
+   aside-body edges) */
+.detail-edit-tabs--flush {
+    margin: -24px -32px 12px -32px;
+}
+
+/* detail-bindery-finishing.component.html: .addon-fields
+   style="margin-top: 16px;" */
+.addon-fields--spaced {
+    margin-top: 16px;
+}
+
+/* ==================================================================
+   New (not in Core): customer name above the job title, linking to
+   the customer page.
+   ================================================================== */
+.job-header-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+    min-width: 0;
+}

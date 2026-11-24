@@ -1,0 +1,7 @@
+id,name,owner,locationIds,isMine
+v-creative,Creative Allocation,Colin D,23|143|131|133|167|171|192|34|150|204|2,true
+v-healey,Healey's Jobs,Healey P,31|35|34|32|185,true
+v-bindery,Bindery Floor,Barry,1|186|12|125|126|127|176|70,true
+v-proofout,Designer Proof Outs,Megan D,2|132|134|168|172|193|88|84,false
+v-wood,Woodshop,Barry,14|155|156|157|158|198|159|160|100,false
+v-holds,Holds,Peyton,117|44|181|182|183|35,false

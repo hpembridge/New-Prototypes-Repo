@@ -1,0 +1,59 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     libs/shared/boolean-toggle-switch/boolean-toggle-switch.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+.toggle-switch {
+    position: relative;
+    display: inline-flex;
+    width: var(--scale-1100);
+    height: var(--scale-600);
+    cursor: pointer;
+}
+
+.toggle-switch.disabled {
+    cursor: not-allowed;
+}
+
+.toggle-switch input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--border-radius-full);
+    background: var(--border-default);
+    transition: background-color var(--duration-panel) ease;
+}
+
+.slider::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    /* knob stays white on both the gray and green track */
+    background: var(--color-white);
+    transition: transform var(--duration-panel) ease;
+    box-shadow: 0 1px 3px rgb(from var(--color-black) r g b / 0.25);
+}
+
+.toggle-switch input:checked + .slider {
+    background: var(--status-success-border);
+}
+
+.toggle-switch input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+.toggle-switch input:disabled + .slider {
+    opacity: 0.65;
+}

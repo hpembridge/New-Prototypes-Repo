@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rollouts</title>
+    <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="../../../shared/styles/index.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+    <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+    <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+    <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+    <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=optional" rel="stylesheet" />
+    <link rel="stylesheet" href="components/flyout/flyout.css" />
+    <link rel="stylesheet" href="components/status-dot/status-dot.css" />
+    <link rel="stylesheet" href="components/switch/switch.css" />
+    <link rel="stylesheet" href="components/avatar/avatar.css" />
+    <link rel="stylesheet" href="rollout-dashboard.css" />
+
+    <!-- The same seed files the Rollout Manager loads. Each registers
+         itself in window.ROLLOUTS by id. -->
+    <script src="rollout-data-puttshack.js"></script>
+    <script src="rollout-data-famous-daves.js"></script>
+    <script src="rollout-data.js"></script>
+    <!-- The rest of the planning sheet: summary rollouts (dashboard only). -->
+    <script src="rollout-data-board.js"></script>
+    <!-- Customers, CSRs and the people directory (avatar names). -->
+    <script src="rollout-customers.js"></script>
+    <!-- Milestone status rules, shared with the Rollout Manager. -->
+    <script src="rollout-status.js"></script>
+      <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+  <body>
+  <!-- ══ AppShell (shared/components/app-shell) ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="rollout-manager"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="tools">
+                  <i class="breadcrumb-bar__icon fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Tools</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-truck-ramp-box" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Rollouts</span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <div class="global-entity-search-bar">
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body app-content-body--chromeless">
+
+
+    <div class="main-content">
+
+      <!-- ══ Topbar ═══════════════════════════════════════════ -->
+      <header class="dash-topbar">
+        <h1 class="dash-title">Rollouts <span class="dash-title__count" id="rolloutCount"></span></h1>
+      </header>
+      <!-- ══ /Topbar ══════════════════════════════════════════ -->
+
+      <main class="dash-body">
+
+        <!-- ══ Status legend ══════════════════════════════════
+             What the dot and fill on a milestone cell mean. The same
+             .status-dot modifiers are used in the cells.
+             ─────────────────────────────────────────────────── -->
+        <div class="status-legend">
+          <ul class="status-legend__items">
+            <li class="status-legend__item"><span class="status-dot status-dot--done"></span> Done</li>
+            <li class="status-legend__item"><span class="status-dot status-dot--due"></span> Due within 3 days</li>
+            <li class="status-legend__item"><span class="status-dot status-dot--late"></span> Late</li>
+            <li class="status-legend__item"><span class="status-dot status-dot--upcoming"></span> Upcoming</li>
+          </ul>
+          <div class="status-legend__end">
+            <!-- Show completed: a rollout is completed once Billing Done has
+                 an actual date. Off by default, so they drop out of the list. -->
+            <label class="switch">
+              <input type="checkbox" id="showCompleted" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label">Show completed</span>
+            </label>
+          </div>
+        </div>
+        <!-- ══ /Status legend ═════════════════════════════════ -->
+
+        <!-- ══ Rollout list ═══════════════════════════════════
+             One row per rollout: who it is, how big it is, then one
+             milestone track per department. The per-version breakdown
+             lives on the rollout's Overview tab, and every date is on its
+             timeline; here a dot's date shows on hover.
+
+             The li[data-milestone] names in header row 2 are the one
+             list of milestones — the tracks are built from them.
+             ─────────────────────────────────────────────────── -->
+        <div class="rollout-scroller">
+          <table class="rollout-list">
+            <thead>
+              <!-- Row 1: fixed columns span both rows; each department
+                   heads its track (Shipping also holds Locations). -->
+              <tr>
+                <th scope="col" rowspan="2" class="col-client is-sticky">Customer / Rollout</th>
+                <th scope="col" rowspan="2" class="col-products">Products</th>
+                <th scope="col" rowspan="2" class="col-qty num">Total qty</th>
+                <th scope="colgroup" class="milestone-group group-start" data-group-head="pre">
+                  <span class="milestone-group__name">Pre-Production</span>
+                  <span class="milestone-group__owner">CSR / PrePress</span>
+                </th>
+                <th scope="colgroup" class="milestone-group group-start" data-group-head="print">
+                  <span class="milestone-group__name">Print Production</span>
+                </th>
+                <th scope="colgroup" colspan="2" class="milestone-group group-start" data-group-head="ship">
+                  <span class="milestone-group__name">Shipping</span>
+                </th>
+                <th scope="colgroup" class="milestone-group group-start" data-group-head="acct">
+                  <span class="milestone-group__name">Accounting</span>
+                </th>
+              </tr>
+
+              <!-- Row 2: each department's milestone names, in the same
+                   grid as the track below so each name sits over its dot.
+                   data-milestone is the key dates are stored under. -->
+              <tr>
+                <th scope="col" class="milestone-summary-head group-start" data-group="pre">
+                  <ol class="ms-track ms-track-head">
+                    <li class="ms-track-head__name" data-milestone="filesReceived">Files Received</li>
+                    <li class="ms-track-head__name" data-milestone="tickets">Tickets</li>
+                    <li class="ms-track-head__name" data-milestone="initialProofOut">Initial Proof Out</li>
+                    <li class="ms-track-head__name" data-milestone="filesApproved">Files Approved</li>
+                  </ol>
+                </th>
+                <th scope="col" class="milestone-summary-head group-start" data-group="print">
+                  <ol class="ms-track ms-track-head">
+                    <li class="ms-track-head__name" data-milestone="printed">Printed</li>
+                    <li class="ms-track-head__name" data-milestone="cut">Cut</li>
+                    <li class="ms-track-head__name" data-milestone="finishing">Finishing</li>
+                  </ol>
+                </th>
+                <!-- Locations is not a milestone; it sits in Shipping. -->
+                <th scope="col" class="col-locs num group-start">Locations</th>
+                <th scope="col" class="milestone-summary-head" data-group="ship">
+                  <ol class="ms-track ms-track-head">
+                    <li class="ms-track-head__name" data-milestone="shipDate">Ship Date</li>
+                  </ol>
+                </th>
+                <th scope="col" class="milestone-summary-head group-start" data-group="acct">
+                  <ol class="ms-track ms-track-head">
+                    <li class="ms-track-head__name" data-milestone="billingPrep">Billing Prep</li>
+                    <li class="ms-track-head__name" data-milestone="inBilling">In Billing</li>
+                    <li class="ms-track-head__name" data-milestone="billingCompleted">Billing Done</li>
+                  </ol>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rolloutRows"></tbody>
+          </table>
+        </div>
+        <!-- ══ /Rollout list ══════════════════════════════════ -->
+
+      </main>
+    </div>
+
+    <!-- ══ Templates ══════════════════════════════════════════
+         rolloutRowTemplate   → the <tr> for one rollout
+         msStepTemplate       → one milestone on a department's track
+         ──────────────────────────────────────────────────────── -->
+    <template id="rolloutRowTemplate">
+      <tr class="rollout-row">
+        <td class="col-client rollout-row__client is-sticky">
+          <div class="rollout-row__client-inner">
+            <!-- Customer leads; the rollout name (a link to it) follows. -->
+            <div class="rollout-row__who">
+              <span class="rollout-row__customer"></span>
+              <a class="rollout-row__name" href="#"></a>
+            </div>
+            <!-- CSR, then Sales (components/avatar). -->
+            <span class="avatar-group rollout-row__people">
+              <span class="avatar" data-role="csr"></span>
+              <span class="avatar" data-role="sales"></span>
+            </span>
+          </div>
+        </td>
+        <td class="col-products rollout-row__products">
+          <span class="rollout-row__product-count"></span>
+          <span class="rollout-row__version-count"></span>
+        </td>
+        <td class="col-qty num rollout-row__total"></td>
+        <!-- One track per department (MilestoneTrack): one msStepTemplate
+             per milestone goes in each ol, from the header's list. Status
+             is data-state on each step; done-to-done links are filled. -->
+        <td class="milestone-summary group-start" data-summary="pre"><ol class="ms-track"></ol></td>
+        <td class="milestone-summary group-start" data-summary="print"><ol class="ms-track"></ol></td>
+        <td class="col-locs num group-start rollout-row__locations"></td>
+        <td class="milestone-summary" data-summary="ship"><ol class="ms-track"></ol></td>
+        <td class="milestone-summary group-start" data-summary="acct"><ol class="ms-track"></ol></td>
+      </tr>
+
+    </template>
+
+
+    <!-- One milestone on a track: link to the next dot, the dot (opens
+         the flyout), and its pill label (shows on hover / focus). -->
+    <template id="msStepTemplate">
+      <li class="ms-track__step">
+        <!-- Line from this dot to the next; as wide as the step, so it
+             stretches with the cell. Hidden on the last step. -->
+        <span class="ms-track__link" aria-hidden="true"></span>
+        <button class="ms-track__dot" type="button"></button>
+        <span class="ms-track__label" aria-hidden="true">
+          <strong class="ms-track__name"></strong>
+          <span class="ms-track__date"></span>
+        </span>
+      </li>
+    </template>
+
+
+
+    <!-- ══ /Templates ═════════════════════════════════════════ -->
+
+    <!-- ══ Milestone flyout ═══════════════════════════════════
+         The shared flyout (components/flyout/flyout.css), narrowed
+         with .flyout-panel--narrow. Fields use the inventory .field /
+         .field-label / .input names. Enter saves, Esc cancels.
+         ──────────────────────────────────────────────────────── -->
+    <div class="flyout-overlay" id="milestoneFlyout">
+      <div class="flyout-panel flyout-panel--narrow" role="dialog" aria-modal="true" aria-labelledby="milestoneFlyoutTitle">
+
+        <div class="flyout-header">
+          <div class="milestone-flyout__heading">
+            <span class="flyout-title" id="milestoneFlyoutTitle"></span>
+            <span class="milestone-flyout__context" id="milestoneFlyoutContext"></span>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Close">
+            <i class="fa-regular fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flyout-body">
+          <div class="field-pair">
+            <div class="field">
+              <label class="field-label" for="milestoneTarget">Target</label>
+              <input class="input" id="milestoneTarget" type="date" />
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="milestoneActual">Actual</label>
+                <button class="link-btn" type="button" id="milestoneToday">Today</button>
+              </div>
+              <input class="input" id="milestoneActual" type="date" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="milestoneNote">Note</label>
+            <textarea class="input input--area" id="milestoneNote" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="flyout-footer">
+          <span class="milestone-flyout__hint">Enter saves · Esc cancels</span>
+          <div class="milestone-flyout__actions">
+            <button class="btn-secondary" type="button" data-close>Cancel</button>
+            <button class="btn-primary" type="button" id="milestoneSave">Save</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- ══ /Milestone flyout ══════════════════════════════════ -->
+
+    <script>
+    "use strict";
+    /* ============================================================
+       Prototype behaviour only: read the seed rollouts, fill the
+       templates, work out each milestone's status, run the flyout.
+       summarize() and milestoneStatus() are the real logic and
+       belong in a service.
+       ============================================================ */
+
+    const ROLLOUTS = Object.values(window.ROLLOUTS || {});
+    const fmt = n => n.toLocaleString();
+    const num = v => { const n = parseFloat(String(v ?? "").replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; };
+
+    /* Status rules live in rollout-status.js (shared with the
+       Rollout Manager's Overview tab). */
+    const { TODAY, toISO, shortDate, milestoneStatus, STATES, SEVERITY } = window.RolloutStatus;
+
+    /* The milestone list, read from header row 2. */
+    const MILESTONES = [...document.querySelectorAll(".ms-track-head__name[data-milestone]")]
+      .map(li => ({ key: li.dataset.milestone, label: li.textContent.trim(),
+                    group: li.closest("th[data-group]").dataset.group }));
+    const GROUP_NAMES = Object.fromEntries([...document.querySelectorAll("[data-group-head]")]
+      .map(th => [th.dataset.groupHead, th.querySelector(".milestone-group__name").textContent.trim()]));
+
+    /* Dates per rollout per milestone, {target, actual, note}, ISO
+       dates. Seeded from rollout.milestones; in memory only. */
+    const milestones = {};
+    ROLLOUTS.forEach(d => { const r = d.rollout || {};
+      milestones[r.id] = JSON.parse(JSON.stringify(r.milestones || {})); });
+
+    /* ── Roll-ups ────────────────────────────────────────────────
+       A rollout's master tickets are its products. A product with
+       versions splits its quantity by version (tierOf); a product
+       with none is one version for every location.
+       ------------------------------------------------------------ */
+    function summarize(data){
+      /* A summary rollout (from the planning sheet) has no master
+         tickets or addresses, only rollout.size: its products with a
+         version count and qty each, and a location count. Same result
+         shape as below. */
+      if (!data.versions){
+        const size = (data.rollout || {}).size || { products: [], locations: null };
+        const products = size.products.map(p => ({ name: p.name, locations: size.locations, total: p.qty,
+          versions: Array.from({ length: p.versions }, () => ({ name: "", qty: Math.round(p.qty / p.versions) })) }));
+        return { summary: true, products, locations: size.locations,
+                 versions: products.reduce((n, p) => n + p.versions.length, 0),
+                 total: products.reduce((n, p) => n + p.total, 0) };
+      }
+      const qtys = data.qtys || {}, tierOf = data.tierOf || {};
+      const onProduct = pId => Object.keys(qtys)
+        .filter(k => k.split("::")[0] === pId && String(qtys[k]).trim() !== "");
+      const products = (data.versions || []).map(p => {
+        const keys = onProduct(p.id);
+        const versions = (p.tiers && p.tiers.length)
+          ? p.tiers.map(t => {
+              const mine = keys.filter(k => tierOf[k] === t.id);
+              return { name: t.name, job: t.job || "", locations: mine.length,
+                       qty: mine.reduce((n, k) => n + num(qtys[k]), 0) };
+            })
+          : [{ name: "", job: p.job, locations: keys.length,
+               qty: keys.reduce((n, k) => n + num(qtys[k]), 0) }];
+        return { name: p.desc || p.job, versions, locations: keys.length,
+                 total: keys.reduce((n, k) => n + num(qtys[k]), 0) };
+      });
+      const locations = new Set(Object.keys(qtys)
+        .filter(k => String(qtys[k]).trim() !== "").map(k => k.split("::")[1])).size;
+      return { products, locations,
+               versions: products.reduce((n, p) => n + p.versions.length, 0),
+               total: products.reduce((n, p) => n + p.total, 0) };
+    }
+
+    /* ── Render ──────────────────────────────────────────────── */
+    const tpl = id => document.getElementById(id).content;
+    const set = (root, sel, text) => { root.querySelector(sel).textContent = text; };
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    const fmtOrDash = n => n == null ? "—" : fmt(n);
+
+    /* The rollout name links into the Rollout Manager only when there
+       is a full rollout to open; a summary rollout's name is plain text
+       (an <a> with no href), and an unnamed one is hidden. */
+    function nameLink(el, data, r){
+      el.textContent = r.name || "";
+      el.hidden = !r.name;
+      if (data.versions) el.href = "rollout-manager.html?rollout=" + encodeURIComponent(r.id || "");
+      else { el.removeAttribute("href"); el.classList.add("is-static"); }
+    }
+    /* CSR and Sales avatars: initials from the people directory
+       (rollout-customers.js), data color from data-color, full name +
+       role in the tooltip. No one
+       assigned → dashed empty circle. */
+    const PEOPLE = window.ROLLOUT_PEOPLE || {};
+    const ROLE_NAMES = { csr: "CSR", sales: "Sales" };
+    const initials = name => name.split(/\s+/).map(w => w[0]).join("").toUpperCase();
+    function paintPeople(group, r){
+      group.querySelectorAll(".avatar[data-role]").forEach(av => {
+        const first = r[av.dataset.role] || "";
+        const person = PEOPLE[first] || { name: first, color: "" };
+        const full = person.name;
+        if (person.color){ av.dataset.color = person.color; av.dataset.shade = person.shade || "02"; }
+        else { delete av.dataset.color; delete av.dataset.shade; }
+        const label = `${ROLE_NAMES[av.dataset.role]}: ${full || "none"}`;
+        av.textContent = full ? initials(full) : "";
+        av.classList.toggle("is-unassigned", !full);
+        av.title = label;
+        av.setAttribute("aria-label", label);
+        av.setAttribute("role", "img");
+      });
+    }
+    const rowsHost = document.getElementById("rolloutRows");
+
+    ROLLOUTS.forEach(data => {
+      const r = data.rollout || {};
+      const s = summarize(data);
+      const frag = tpl("rolloutRowTemplate").cloneNode(true);
+      const row = frag.querySelector("tr.rollout-row");
+      row.dataset.rollout = r.id;
+
+      nameLink(row.querySelector(".rollout-row__name"), data, r);
+      const cust = row.querySelector(".rollout-row__customer");
+      cust.textContent = r.customer || "—"; cust.title = r.customer || "";
+      paintPeople(row.querySelector(".rollout-row__people"), r);
+      set(row, ".rollout-row__product-count", plural(s.products.length, "product"));
+      set(row, ".rollout-row__version-count", plural(s.versions, "version"));
+      set(row, ".rollout-row__locations", fmtOrDash(s.locations));
+      set(row, ".rollout-row__total", fmtOrDash(s.total));
+
+      /* One step per milestone on its department's track. */
+      MILESTONES.forEach(ms => {
+        const step = tpl("msStepTemplate").firstElementChild.cloneNode(true);
+        step.dataset.milestone = ms.key;
+        const dot = step.querySelector(".ms-track__dot");
+        dot.addEventListener("click", () => openFlyout(r, ms, dot));
+        row.querySelector(`td[data-summary="${ms.group}"] .ms-track`).appendChild(step);
+      });
+      paintSummaries(row, r);
+
+      rowsHost.appendChild(frag);
+    });
+
+    /* ── Completed filter ────────────────────────────────────────
+       A rollout is completed once Billing Done has an actual date.
+       Completed rollouts are hidden from the list unless
+       "Show completed" is on. Re-applied after every flyout save,
+       since entering that date completes the rollout.
+       ------------------------------------------------------------ */
+    const showCompletedBox = document.getElementById("showCompleted");
+    const isCompleted = r => !!((milestones[r.id] || {}).billingCompleted || {}).actual;
+    const isVisible = r => showCompletedBox.checked || !isCompleted(r);
+    function applyCompletedFilter(){
+      let shown = 0;
+      ROLLOUTS.forEach(d => {
+        const r = d.rollout || {};
+        const row = rowsHost.querySelector(`tr.rollout-row[data-rollout="${r.id}"]`);
+        row.hidden = !isVisible(r);
+        if (!row.hidden) shown++;
+      });
+      document.getElementById("rolloutCount").textContent = shown;
+    }
+    showCompletedBox.addEventListener("change", applyCompletedFilter);
+    applyCompletedFilter();
+
+    /* A department's track: each milestone's dot gets its status
+       (data-state), label and date; a step whose next milestone is
+       also done gets a filled link (.is-link-done). */
+    function paintSummaries(row, r){
+      row.querySelectorAll("td[data-summary]").forEach(td => {
+        const steps = [...td.querySelectorAll(".ms-track__step")];
+        const states = steps.map(step => {
+          const ms = MILESTONES.find(x => x.key === step.dataset.milestone);
+          const st = milestoneStatus(milestones[r.id][ms.key]);
+          const date = shortDate(st.date) || (st.state === "done" ? "✓" : "Not scheduled");
+          step.dataset.state = st.state;
+          set(step, ".ms-track__name", ms.label);
+          set(step, ".ms-track__date", date);
+          step.querySelector(".ms-track__dot").setAttribute("aria-label",
+            `${ms.label}: ${date}${st.state === "empty" ? "" : ", " + st.sub}. Edit.`);
+          return st.state;
+        });
+        steps.forEach((step, i) =>
+          step.classList.toggle("is-link-done", states[i] === "done" && states[i + 1] === "done"));
+      });
+    }
+
+
+
+    /* ── Milestone flyout ────────────────────────────────────────
+       One flyout, filled for the cell that opened it. Save writes
+       target / actual / note and repaints that cell and its row's
+       summaries. Cancel, the close button, the overlay and Esc
+       discard.
+       ------------------------------------------------------------ */
+    const flyout = document.getElementById("milestoneFlyout");
+    /* An empty date shows mm/dd/yyyy in the placeholder colour. */
+    const markEmpty = inp => inp.classList.toggle("is-empty", !inp.value);
+    const fTarget = document.getElementById("milestoneTarget");
+    const fActual = document.getElementById("milestoneActual");
+    const fNote = document.getElementById("milestoneNote");
+    let editing = null;   // {r, ms, td}
+
+    /* `origin` is the milestone dot that opened it. It carries
+       is-selected while the flyout is open and gets focus back after. */
+    function openFlyout(r, ms, origin){
+      if (editing) editing.origin.classList.remove("is-selected");
+      const m = milestones[r.id][ms.key] || {};
+      editing = { r, ms, origin };
+      origin.classList.add("is-selected");
+      set(flyout, "#milestoneFlyoutTitle", ms.label);
+      set(flyout, "#milestoneFlyoutContext", `${r.name} · ${GROUP_NAMES[ms.group]}`);
+      fTarget.value = m.target || "";
+      fActual.value = m.actual || "";
+      markEmpty(fTarget); markEmpty(fActual);
+      fNote.value = m.note || "";
+      flyout.classList.add("open");
+      (m.target ? fActual : fTarget).focus();
+    }
+
+    function closeFlyout(){
+      if (!editing) return;
+      const { origin } = editing;
+      flyout.classList.remove("open");
+      origin.classList.remove("is-selected");
+      origin.focus();
+      editing = null;
+    }
+
+    /* Saves, then repaints that row's milestone track. */
+    function saveFlyout(){
+      if (!editing) return;
+      const { r, ms, origin } = editing;
+      const prev = milestones[r.id][ms.key] || {};
+      const next = { target: fTarget.value, actual: fActual.value, note: fNote.value.trim() };
+      /* A sheet tick (done, no date) survives an edit until an actual
+         date replaces it. */
+      if (prev.done && !next.actual) next.done = true;
+      if (next.target || next.actual || next.note || next.done) milestones[r.id][ms.key] = next;
+      else delete milestones[r.id][ms.key];
+      paintSummaries(document.querySelector(`tr.rollout-row[data-rollout="${r.id}"]`), r);
+      closeFlyout();
+      applyCompletedFilter();
+    }
+
+    document.getElementById("milestoneToday").addEventListener("click", () => {
+      fActual.value = toISO(TODAY); markEmpty(fActual); fActual.focus();
+    });
+    document.getElementById("milestoneSave").addEventListener("click", saveFlyout);
+    [fTarget, fActual].forEach(inp => inp.addEventListener("input", () => markEmpty(inp)));
+    flyout.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeFlyout));
+    /* A click on the dimmed overlay, not the panel, cancels. */
+    flyout.addEventListener("click", e => { if (e.target === flyout) closeFlyout(); });
+    flyout.addEventListener("keydown", e => {
+      if (e.key === "Escape"){ e.preventDefault(); closeFlyout(); }
+      /* Enter saves; Shift+Enter is a new line in the note. */
+      else if (e.key === "Enter" && !e.shiftKey && e.target.matches("input, textarea")){
+        e.preventDefault(); saveFlyout();
+      }
+    });
+    </script>
+
+    <!-- ══════════════════════════════════════════════════════════
+         IMPLEMENTATION NOTES
+         ──────────────────────────────────────────────────────────
+         Components → markup and styles
+           AppShell        → shared sidebar + .main-content (rollout-dashboard.css)
+           Breadcrumbs     → .breadcrumb-bar, components/breadcrumbs/breadcrumbs.css
+           DashTopbar      → <header class="dash-topbar">, .dash-topbar / .dash-title
+           StatusLegend    → .status-legend markup + styles; the dot is
+                             components/status-dot/status-dot.css
+           RolloutList     → <table class="rollout-list"> in .rollout-scroller
+           MilestoneHeads  → two-row <thead>: th.milestone-group over
+                             th.milestone-summary-head, whose ol.ms-track-head
+                             li[data-milestone] is the milestone list
+           RolloutRow      → rolloutRowTemplate (tr.rollout-row), .rollout-row__*
+           MilestoneTrack  → td.milestone-summary[data-summary] in the row
+                             template, msStepTemplate per milestone; .ms-track*
+           MilestoneFlyout → #milestoneFlyout — the shared flyout
+                             (components/flyout/flyout.css, copied unchanged
+                             from Inventory Quantity Upgrade) with
+                             .flyout-panel--narrow; fields are the inventory
+                             .field / .field-label / .field-pair / .input
+
+         Milestones
+           Files Received, Tickets, Initial Proof Out, Files Approved
+           (Pre-Production — CSR / PrePress); Printed, Cut, Finishing
+           (Print Production); Ship Date (Shipping); Billing Prep, Billing
+           Done (Accounting). Each is {target, actual, note}.
+
+         Status (milestoneStatus())
+           done      actual set — shows the actual date and its offset from
+                     target ("Done · +1d")
+           late      target passed with no actual — "5d late", red fill
+           due       target within 3 days — "Due in 2d", copper fill
+           upcoming  later target — hollow dot, "Target"
+           empty     nothing set — "Set dates"
+           This is the computed replacement for the spreadsheet's Status
+           Check column.
+
+         Simulated in JS, becomes Angular state/events
+           - Rows and cells are cloned from the templates → @for over
+             rollouts, and over the milestone list inside each row.
+           - Status is computed on paint from TODAY → a pure function / pipe.
+           - The flyout: openFlyout() fills it, saveFlyout() writes the
+             in-memory `milestones` object and repaints. Enter saves (Shift+
+             Enter for a new line in the note), Esc / Cancel / overlay
+             discard. Swap for the team's flyout component; nothing persists.
+           - summarize() and rollout-status.js (milestoneStatus() and the date
+             helpers, shared with the manager's Overview) move to the
+             rollout service.
+
+         Milestone track
+           Each department is one td with an ol.ms-track; msStepTemplate is
+           one li per milestone (link + dot button + pill label); the header
+           th holds the same grid with the names, so they line up.
+           paintSummaries() sets data-state per step and .is-link-done where
+           a milestone and the next are both done; the pill shows on :hover /
+           :focus-visible in CSS. There is no expanded date view here — the
+           dates are on the rollout's Overview timeline.
+           Angular: a <milestone-track> component with @for over the group.
+
+         People avatars (components/avatar/avatar.css)
+           .avatar-group with a CSR and a Sales .avatar, on the right of
+           the Customer / Rollout cell. paintPeople() fills initials, data-color / data-shade + tooltip from
+           window.ROLLOUT_PEOPLE (rollout-customers.js); an empty role is
+           .is-unassigned. Becomes a shared <app-avatar> fed by the user
+           directory.
+
+         Show completed (switch at the right of the status legend, components/switch/switch.css)
+           isCompleted(r) = Billing Done has an actual date. Off by default:
+           applyCompletedFilter() sets hidden on completed table rows and
+           updates the count.
+           Becomes a showCompleted signal / filter pipe in Angular.
+
+         Summary rollouts
+           rollout-data-board.js holds the other 40 rows of the Rollouts
+           Planning & Production Board sheet: customer, name, CSR, sales,
+           Quantity / Press Run text and milestones, plus rollout.size
+           (products with versions + qty, and a location count; partly
+           made up). summarize() turns size into the same shape it builds
+           for a full rollout, so Products / Locations / Total qty read the
+           same for both. The rollout name is not a link (nameLink()). A
+           tick on the sheet is stored as done: true.
+
+         Only there to make the prototype demonstrable
+           - window.ROLLOUTS from the three rollout-data*.js files; the
+             milestone dates in them are SAMPLE dates set around 9/22/2026.
+           - TODAY is the real date, so the sample states drift; pin it in
+             rollout-status.js to hold them.
+
+         Tokens to flag
+           - Late / due sub-text uses --text-primary, not a red: the only red
+             text token (--color-red-900) is reserved for rejected-input help
+             text. A status text token would fix this upstream.
+           - --shadow-panel and --duration-panel are declared locally for the
+             flyout, same values as inventory.css.
+         ══════════════════════════════════════════════════════════ -->
+    <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+</body>
+</html>

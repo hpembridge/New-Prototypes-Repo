@@ -1,0 +1,577 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/job/job-management/components/job-general-data-management/job-general-data-management.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+.invoice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.invoice-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-tertiary);
+}
+
+    .invoice-item:last-child {
+        border-bottom: none;
+    }
+
+.invoice-date {
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-book);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    width: 80px;
+    flex-shrink: 0;
+}
+
+/* ==================================================================
+   JOB HEADER (matches PL-JM-1.25 components/job-header)
+     .header-wrap         wrapper
+     .job-header-bar      status (left) + output actions (right)
+     .job-status          status badge + approval line
+     .job-header-card     card: top / meta list / footer
+     .meta-list           label/value pairs
+     .job-header-footer   panel buttons + last modified
+   ================================================================== */
+
+.header-wrap {
+    width: var(--container-workspace);
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Bar above the card ── */
+.job-header-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--scale-400);
+    padding-bottom: var(--scale-300);
+}
+
+/* ── Status ── */
+.job-status {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+    cursor: pointer;
+}
+
+/* Status word with its dot (.status-dot, pills.css) */
+.job-status__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-200);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+}
+
+.job-status__detail {
+    color: var(--text-tertiary);
+}
+
+/* ── Card ── */
+.job-header-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    border-radius: var(--border-radius-md);
+    border: solid 1px var(--border-default);
+}
+
+/* Top: title + edit */
+.job-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--scale-600);
+    padding: var(--scale-500) var(--scale-600) var(--scale-400);
+}
+
+/* Long descriptions wrap under themselves; the job number stays on
+   the first line, sharing its baseline. */
+.job-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--scale-300);
+    min-width: 0;
+    color: var(--text-primary);
+}
+
+.job-title-row__number {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.job-title-row__name {
+    min-width: 0;
+    font-weight: var(--font-weight-book);
+    text-wrap: pretty;
+}
+
+/* ── Label/value pairs ── */
+.meta-row {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-600);
+    padding: 0 var(--scale-600) var(--scale-500);
+}
+
+.meta-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+}
+
+.meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scale-100);
+    padding: 0 var(--scale-600);
+    border-left: 1px solid var(--border-subtle);
+}
+
+.meta-item:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.meta-item__label {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+}
+
+.meta-item__value {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    min-height: var(--scale-600);
+    margin: 0;
+    font-size: var(--fontsize-body-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+}
+
+/* ── Footer: panel buttons + last modified ── */
+.job-header-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--scale-400);
+    padding: var(--scale-300);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-muted);
+    border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
+}
+
+.job-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--scale-200);
+}
+
+.job-header-modified {
+    color: var(--text-tertiary);
+    padding-right: var(--scale-200);
+}
+
+/* ── Right-side action group (Trello + Print) ── */
+.job-actions-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* ── Manage Notes Modal ── */
+
+/* Filter pills */
+.notes-filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.notes-pill {
+    padding: 4px 12px;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-full);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+    .notes-pill:hover {
+        border-color: var(--interactive-default);
+        color: var(--interactive-default);
+    }
+
+    .notes-pill.active {
+        background: var(--interactive-default);
+        border-color: var(--interactive-default);
+        color: var(--color-white);
+    }
+
+/* Search + add row */
+.notes-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+    .notes-search-row .form-input {
+        flex: 1;
+    }
+
+/* Scrollable card list */
+.notes-card-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Note card */
+.notes-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+    .notes-card.active {
+        border-color: var(--interactive-default);
+        background: var(--interactive-bg-subtle);
+    }
+
+.notes-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.notes-type-pill {
+    padding: 2px 10px;
+    font-size: var(--fontsize-body-sm);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-full);
+    color: var(--text-secondary);
+    background: var(--bg-muted);
+}
+
+.notes-card-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+.notes-card:hover .notes-card-actions {
+    opacity: 1;
+}
+
+.notes-card-text {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    line-height: var(--line-height-body-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.notes-card-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+}
+
+/* ── Note Editor (hidden until add/edit) ── */
+
+.notes-editor-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+
+    gap: 16px;
+}
+
+    .notes-editor-pane.editor-active {
+        
+    }
+
+/* Checkboxes */
+.notes-editor-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notes-check-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fontsize-body-md);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+
+/* Textarea */
+.notes-editor-textarea {
+    resize: none;
+    min-height: 200px;
+    line-height: var(--line-height-body-sm);
+}
+
+/* Editor footer */
+.notes-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+/* ── Proof Contacts Combobox ── */
+
+.pc-combobox {
+    position: relative;
+}
+
+.pc-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-surface);
+    transition: border-color 0.15s;
+}
+
+    .pc-input-wrap:focus-within {
+        border-color: var(--interactive-default);
+    }
+
+.pc-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+}
+
+    .pc-input::placeholder {
+        color: var(--text-tertiary);
+    }
+
+.pc-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    z-index: 50;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.pc-dd-group-label {
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    padding: 8px 12px 4px;
+}
+
+.pc-dd-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+    .pc-dd-item:hover,
+    .pc-dd-item.highlighted {
+        background: var(--interactive-bg-subtle);
+    }
+
+.pc-dd-item-email {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+}
+
+.pc-dd-empty {
+    padding: 12px;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+    font-style: italic;
+    text-align: center;
+}
+
+.pc-email-string-text {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-secondary);
+    word-break: break-all;
+    line-height: 1.5;
+}
+
+.pc-added-email {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-tertiary);
+}
+
+/* ── Job Contacts table ── */
+
+.pc-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+    .pc-table thead tr {
+        border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .pc-table th {
+        font-size: var(--fontsize-label);
+        font-weight: var(--font-weight-bold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-tertiary);
+        padding: 5px 0;
+        text-align: left;
+    }
+
+.pc-th-receives {
+    width: 210px;
+}
+
+.pc-th-action {
+    width: 32px;
+}
+
+/* z-index fix: rows are positioned so open dropdown clears siblings */
+
+.pc-table tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+    position: relative;
+}
+
+.pc-row-open {
+    z-index: 10;
+}
+
+.pc-table td {
+    padding: 8px 0;
+    vertical-align: middle;
+}
+
+    .pc-table td:not(:last-child) {
+        padding-right: 12px;
+    }
+
+/* Shared icon helpers */
+
+.pc-search-icon {
+    color: var(--text-tertiary);
+    font-size: var(--fontsize-body-sm);
+    flex-shrink: 0;
+}
+
+.pc-chevron {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+}
+
+.pc-receives-none {
+    font-size: var(--fontsize-label);
+    font-style: italic;
+    color: var(--text-tertiary);
+}
+
+.pc-receives-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.pc-receives-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    min-height: 30px;
+}
+
+.pc-receives-tags {
+    flex: 1;
+    align-content: center;
+}
+
+.pc-receives-text {
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+}
+
+.pc-receives-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-sm);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    z-index: 200;
+    padding: 4px 0;
+}
+
+.pc-receives-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+    .pc-receives-opt:hover {
+        background: var(--interactive-bg-subtle);
+    }
+
+    .pc-receives-opt input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }

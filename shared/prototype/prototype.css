@@ -1,0 +1,41 @@
+/* ==================================================================
+   Prototype-only CSS. Not for Core.
+   ================================================================== */
+
+/* Proto.show() and the markup toggle [hidden]. Several Core classes set
+   display (e.g. .clear-btn { display: flex }), which beats the browser's
+   own [hidden] rule; Angular removes the element with @if instead. */
+[hidden] {
+    display: none !important;
+}
+
+/* Core component stylesheets are global in the prototype (Angular scopes
+   them to their component). A page's own .search-input (inventory,
+   rollout table) would otherwise restyle the global search box.
+   These are Core's entity-search values, pinned. */
+.pt-entity-search .search-input {
+    flex: 1 1 0%;
+    width: auto;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+}
+
+/* In Core each page sits inside its component's host element
+   (<customer-management-page>, …), so .page-container's margin: auto
+   only centres it horizontally. Here the page is a direct child of
+   .app-content-body, a flex column, where margin: auto would also
+   centre short pages vertically, and shrink the page to its content
+   (in a block host it fills the width up to --container-workspace). */
+.app-content-body > .page-container {
+    width: 100%;
+    margin-top: 0;
+    margin-bottom: 0;
+}

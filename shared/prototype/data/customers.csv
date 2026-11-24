@@ -1,0 +1,15 @@
+id,name,shortName,customerTypeId,managementGroupFlag,managementGroupId,franchiseGroupId,isActiveFlag,mainPhoneNo,mainFaxNo,websiteText,salesPerson,billingAssociation,roomCount,alternateId,poRequired,taxExemptFlag,creditStatusCd,creditLimit
+2001,Bellwether Hospitality,Bellwether,,true,0,0,true,(216) 555-0100,,bellwetherhospitality.com,KP,SC,0,,false,false,OK,25000
+2002,Northcoast Restaurant Group,Northcoast,,true,0,0,true,(216) 555-0101,,northcoastrestaurantgroup.com,JP,PR,0,,false,false,OK,25000
+2003,Kettle Brands,Kettle,,true,0,0,true,(216) 555-0102,,kettlebrands.com,DR,SC,0,,false,false,OK,25000
+2004,Riverside Venues,Riverside,,true,0,0,true,(216) 555-0103,,riversidevenues.com,KP,PR,0,,false,false,OK,25000
+2005,Summit Brands,Summit,,true,0,0,true,(216) 555-0104,,summitbrands.com,JP,SC,0,,false,false,OK,25000
+2006,Coastal Resorts,Coastal,,true,0,0,true,(216) 555-0105,,coastalresorts.com,DR,PR,0,,false,false,OK,25000
+10234,The Bellwether Hotel,Bellwether,5,false,2001,0,true,(216) 555-0200,(216) 555-0900,thebellwetherhotel.com,KP,SC,180,,true,false,OK,10000
+10871,Harbor & Vine,Harbor,1,false,0,0,true,(216) 555-0207,(216) 555-0901,harborvine.com,JP,PR,0,,false,false,OK,12500
+10990,Riverside Conference Ctr,Riverside,1,false,2004,0,true,(216) 555-0214,(216) 555-0902,riversideconferencectr.com,DR,SC,0,,false,false,OK,15000
+11320,The Gilded Fox,Gilded,1,false,0,0,true,(216) 555-0221,(216) 555-0903,thegildedfox.com,KP,PR,0,,true,false,OK,17500
+11502,Lakeview Grill,Lakeview,1,false,2002,0,true,(216) 555-0228,(216) 555-0904,lakeviewgrill.com,JP,SC,0,,false,false,OK,20000
+11810,Sandpiper Resort,Sandpiper,5,false,2006,0,true,(216) 555-0235,(216) 555-0905,sandpiperresort.com,DR,PR,305,,false,false,OK,22500
+12044,Copper Kettle Diner,Copper,1,false,2003,0,true,(216) 555-0242,(216) 555-0906,copperkettlediner.com,KP,SC,0,,true,false,OK,25000
+12210,Summit Coffee Co.,Summit,1,false,2005,0,true,(216) 555-0249,(216) 555-0907,summitcoffeeco.com,JP,PR,0,,false,false,OK,27500

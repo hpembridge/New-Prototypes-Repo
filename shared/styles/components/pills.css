@@ -1,0 +1,44 @@
+/* ==================================================================
+   COMPONENTS — pills
+   .pill, .pill-success, .pill-warn
+   ================================================================== */
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0px 8px;
+    border-radius: var(--border-radius-full);
+    gap: 3px;
+    font-size: var(--fontsize-body-sm);
+    background: var(--status-neutral-bg);
+    color: var(--text-primary);
+    border: 0.5px solid var(--status-neutral-border)
+}
+
+.pill-success {
+    background: var(--status-success-bg);
+    border: 1px solid var(--status-success-border);
+    color: var(--text-primary);
+}
+
+.pill-warn {
+    background: var(--status-warning-bg);
+    border: solid 1px var(--status-warning-border)
+}
+
+/* --- Status dot: small bordered dot beside a status word ------- */
+/* <span class="status-dot status-dot--success"></span> Active */
+.status-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--scale-200);
+    height: var(--scale-200);
+    border-radius: var(--border-radius-full);
+    border: 1px solid var(--status-neutral-border);
+    background: var(--status-neutral-bg);
+}
+
+.status-dot--success { border-color: var(--status-success-border); background: var(--status-success-bg); }
+.status-dot--warning { border-color: var(--status-warning-border); background: var(--status-warning-bg); }
+.status-dot--error   { border-color: var(--status-error-border);   background: var(--status-error-bg); }
+.status-dot--info    { border-color: var(--status-info-border);    background: var(--status-info-bg); }

@@ -1,0 +1,103 @@
+/* ==================================================================
+   COMPONENTS — layout helpers
+   Flex row and column wrappers used across the app. Also: .page-container, .separator.
+     .flexbox-row / .flexbox-column         stretch to fill the cross axis
+     .flexbox-row-skinny / -column-skinny   don't stretch
+   Add gap and alignment with the helpers below instead of inline
+   style="" attributes.
+   ================================================================== */
+
+.flexbox-row {
+    display: flex;
+    min-height: min-content;
+    min-width: 0;
+    align-self: stretch;
+    align-content: center;
+}
+
+.flexbox-row-skinny {
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    align-self: stretch;
+    align-content: center;
+}
+
+.flexbox-column {
+    display: flex;
+    flex-direction: column;
+    min-height: min-content;
+    min-width: 0;
+    align-self: stretch;
+}
+
+.flexbox-column-skinny {
+    display: flex;
+    flex-direction: column;
+    min-height: min-content;
+    min-width: 0;
+}
+
+
+/* --- Helpers: use on a .flexbox-row / .flexbox-column or its children */
+
+/* Push an item (and everything after it) to the far end of a row */
+.push-right { margin-left: auto; }
+
+/* Grow to fill remaining space / don't grow */
+.fill { flex: 1; }
+.no-grow { flex: none; }
+
+/* Cross-axis and main-axis alignment */
+.align-center { align-items: center; }
+.align-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.justify-center { justify-content: center; }
+.flex-wrap { flex-wrap: wrap; }
+
+/* Gaps, named after the --scale-* step they use */
+.gap-100 { gap: var(--scale-100); }  /* 4px */
+.gap-200 { gap: var(--scale-200); }  /* 8px */
+.gap-300 { gap: var(--scale-300); }  /* 12px */
+.gap-400 { gap: var(--scale-400); }  /* 16px */
+.gap-500 { gap: var(--scale-500); }  /* 20px */
+.gap-600 { gap: var(--scale-600); }  /* 24px */
+
+/* --- Page container and separators --------------------------------
+   Moved from shared-element-stylings.css. */
+
+/* Centered page column, capped at the workspace width */
+.page-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: var(--scale-1600);
+    max-width: var(--container-workspace);
+    margin: auto;
+}
+
+/* Thin rule between blocks. .divider-div-elem and
+   .vertical-divider-div-elem are the old names, still used by the
+   shipping labels tool. */
+.separator,
+.divider-div-elem {
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid var(--color-black);
+}
+
+.separator--vertical,
+.vertical-divider-div-elem {
+    display: flex;
+    border-right: 1px solid var(--color-black);
+    align-self: stretch;
+}
+
+/* --- Page background ----------------------------------------------
+   Pages sit on the grey --bg-page by default. Add .page-surface to a
+   page's outer element to give the whole content area the white
+   --bg-surface instead (reading pages like Help and Tools). */
+.app-content-body:has(.page-surface) {
+    background: var(--bg-surface);
+}

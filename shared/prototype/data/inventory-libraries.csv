@@ -1,0 +1,7 @@
+id,name,barcodeAffix,isActive
+1,Materials,MAT,true
+2,IT Library,IT ,true
+3,Bindery Supplies,BIN,true
+4,Shipping & Packaging,SHI,true
+5,Sample Room,SAM,true
+6,Foils & Films,FOI,true

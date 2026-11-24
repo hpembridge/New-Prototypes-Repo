@@ -1,0 +1,263 @@
+/* ==================================================================
+   COMPONENTS — buttons
+   .btn-primary, .btn-danger, .btn-secondary, .btn-ghost, .submit-btn,
+   .icon-btn, .inline-icon-btn, .disabled-link
+   Also: .back-link, .text-link, .chip-x (bottom of the file).
+   Footer buttons: every flyout and modal footer gets one larger
+   button size automatically (see "Footer buttons" below).
+   ================================================================== */
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+
+.btn-primary {
+    background: var(--interactive-default);
+    color: var(--color-white);
+    border: none;
+    border-radius: var(--border-radius-full);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .btn-primary:hover {
+        background: var(--interactive-hover);
+    }
+
+/* Destructive confirm (delete, discard, reprint): <button class="btn-primary btn-danger"> */
+.btn-primary.btn-danger {
+    background: var(--interactive-danger);
+}
+
+    .btn-primary.btn-danger:hover {
+        background: var(--interactive-danger-hover);
+    }
+
+.btn-secondary {
+    background: var(--bg-surface);
+    color: var(--interactive-default);
+    border: 1px solid var(--interactive-default);
+    border-radius: var(--border-radius-full);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: border-color 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: fit-content;
+}
+
+    .btn-secondary:hover {
+        background-color: var(--interactive-bg-subtle);
+    }
+
+.btn-ghost {
+    font-weight: var(--font-weight-semibold);
+    border: solid 1px transparent;
+    background: none;
+    color: var(--text-tertiary);
+    padding: 8px 12px;
+    font-size: var(--fontsize-body-sm);
+    gap: 8px;
+    display: flex;
+    align-items: center;
+}
+
+    .btn-ghost:hover {
+        cursor: pointer;
+        opacity: 0.8;
+    }
+
+.submit-btn {
+    background: var(--interactive-default);
+    color: var(--color-white);
+    border: none;
+    border-radius: var(--border-radius-full);
+    padding: 10px 28px;
+    font-size: var(--fontsize-body-sm);
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s;
+    
+}
+
+.submit-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+/*    background-color: var(--titanium-500);
+*/    pointer-events: none;
+}
+
+
+    .submit-btn:hover {
+        background: var(--interactive-hover);
+    }
+
+/* --- Footer buttons -----------------------------------------------
+   One size for every button in a flyout footer (.aside-footer) or a
+   modal footer (.modal-footer), so Cancel and Save always match.
+   Applies on its own: no extra class needed in the template. */
+.aside-footer :is(.btn-primary, .btn-secondary, .submit-btn),
+.modal-footer :is(.btn-primary, .btn-secondary, .submit-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--scale-900);
+    padding: 0 var(--scale-700);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.04em;
+}
+
+.btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: default;
+   pointer-events: none;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+}
+
+.disabled-link {
+    opacity: 0.5;
+    cursor: default;
+    pointer-events: none;
+}
+
+.icon-btn {
+    width: var(--scale-700);
+    height: var(--scale-700);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+}
+
+    .icon-btn:hover {
+        background: var(--bg-muted);
+        color: var(--text-primary);
+        border-color: var(--border-subtle);
+    }
+
+/* Destructive icon button (delete, remove): add .danger. Looks like a
+   normal icon button until hover, then turns error red. */
+.icon-btn.danger:hover {
+    color: var(--status-error-text);
+    background: var(--status-error-bg);
+    border-color: var(--status-error-border);
+}
+
+.inline-icon-btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    font-size: var(--fontsize-body-sm);
+}
+
+    .inline-icon-btn:hover {
+        background: var(--bg-muted);
+        color: var(--text-primary);
+    }
+
+/* Full-width dashed "+ Add …" button under a list of rows */
+.btn-add-sub {
+    width: fit-content;
+    padding: var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-md);
+    background: var(--bg-muted);
+    color: var(--text-secondary);
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background var(--duration-fast), color 0.15s;
+}
+
+.btn-add-sub:hover {
+    background: var(--interactive-bg-subtle);
+    border: solid 1px var(--interactive-hover);
+    color: var(--interactive-default);
+}
+
+/* --- Text-style buttons and links ---------------------------------
+   Moved from shared-element-stylings.css. */
+
+/* "Back to …" link above a page title */
+.back-link {
+    display: inline;
+    width: fit-content;
+    align-self: flex-start;
+    padding: 0;
+    margin: 0 0 var(--scale-600);
+    border: none;
+    background: none;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    color: var(--text-interactive);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+a.back-link {
+    display: inline-block;
+}
+
+button.back-link {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+/* Inline text that acts as a button. .text-as-button is the old name,
+   still used by the shipping labels tool. The !important beats the
+   color set by type classes on the same element. */
+.text-link,
+.text-as-button {
+    color: var(--text-interactive) !important;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Small "x" that removes a chip. Global because it's passed as
+   [buttonClass] into <confirmation-modal-btn-icon>, whose own
+   template renders it. */
+.chip-x {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-tertiary);
+    font-size: var(--fontsize-body-sm);
+    padding: 0 0 0 var(--scale-100);
+    line-height: 1;
+}
+
+    .chip-x:hover {
+        color: var(--text-primary);
+    }

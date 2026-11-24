@@ -1,0 +1,71 @@
+<!-- ============================================================
+     EntitySearch — reference markup for <pt-entity-search>
+     Angular source: Platinum Core
+       apps/platinum/src/app/shared/search/components/entity-search/
+         entity-search.component.html
+     Styles: shared/components/entity-search/entity-search.css
+     Behavior (prototype only): entity-search.js
+
+     The outer .pt-entity-search-host stands in for the component's
+     :host element. Optional on .pt-entity-search:
+       data-active-kind / data-active-id → Core's [activeHit]
+     ============================================================ -->
+<div class="pt-entity-search-host">
+    <div class="pt-entity-search">
+        <div class="searchbar-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+            <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+            <!-- Selected hit (Core: #selectedHitBar) -->
+            <div class="selected-hit" hidden>
+                <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                <div class="detail-group">
+                    <div class="id-number type-body-md-semibold"></div>
+                    <div class="description type-body-md"></div>
+                </div>
+            </div>
+
+            <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="drop-list" hidden>
+            <div class="results-wrapper">
+                <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                <template class="result-template">
+                    <div class="result">
+                        <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                        <div class="detail-group">
+                            <div class="id-number type-body-md-semibold"></div>
+                            <div class="description type-body-md"></div>
+                        </div>
+                    </div>
+                </template>
+                <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+            </div>
+
+            <div class="results-footer type-body-sm">
+                <span class="tip-group">
+                    <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                    <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                    <span class="value">navigate</span>
+                </span>
+                <span class="tip-group">
+                    <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                    <span class="value">open</span>
+                </span>
+                <span class="result-count">
+                    <span class="value" data-search-count>0</span> results
+                </span>
+                <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                    <option value="all">All Results</option>
+                    <option value="jobs">Jobs</option>
+                    <option value="customers">Customers</option>
+                    <option value="managementgroups">Management Groups</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>

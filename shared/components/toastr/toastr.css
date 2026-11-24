@@ -1,0 +1,66 @@
+/* ==================================================================
+   Toastr messages (shared + success / error / warning)
+   Copied verbatim from Platinum Core:
+     libs/shared/toastr/toastr.css + toastr-*-message/*.component.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+/* ==================================================================
+   Toast messages (error, success, warning)
+   Consolidated from identical copies in: toastr-error-message.component.css, toastr-success-message.component.css, toastr-warning-message.component.css.
+   Loaded through styleUrls by each component that needs it.
+   ================================================================== */
+
+.toastr {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--scale-200);
+    padding: var(--scale-300) var(--scale-400);
+    border-radius: var(--border-radius-sm);
+    margin-bottom: var(--scale-200);
+    box-shadow: var(--shadow-menu);
+    max-width: 400px;
+}
+
+.toastr-title {
+    flex-shrink: 0;
+}
+
+.toastr-text {
+    flex: 1;
+}
+
+.toastr-dismiss {
+    background: none;
+    border: none;
+    font-size: var(--fontsize-body-lg);
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    opacity: 0.7;
+}
+
+.toastr-dismiss:hover {
+    opacity: 1;
+}
+
+.toastr-success {
+  background-color: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
+  color: var(--status-success-text);
+}
+
+
+.toastr-error {
+  background-color: var(--status-error-bg);
+  border: 1px solid var(--status-error-border);
+  color: var(--status-error-text);
+}
+
+
+.toastr-warning {
+  background-color: var(--status-warning-bg);
+  border: 1px solid var(--status-warning-border);
+  color: var(--status-warning-text);
+}
+

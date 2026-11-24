@@ -1,0 +1,59 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-management/components/customer-general-data-management/customer-general-data-management.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+/* ── Account information card ── */
+
+.account {
+    flex-direction: column;
+    padding: var(--scale-400) 0;
+}
+
+.inner-row {
+    display: flex;
+    gap: var(--scale-300);
+}
+
+.account .inner-row {
+    padding: 0 var(--scale-400);
+}
+
+.border-top {
+    margin-top: var(--scale-400);
+    padding-top: var(--scale-400) !important;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.inner-row.border-top {
+    justify-content: space-between;
+}
+
+.acct-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--scale-200);
+}
+
+    .acct-info .pill {
+        background-color: var(--bg-surface);
+        border-color: var(--border-tertiary);
+        color: var(--text-tertiary);
+    }
+
+.acct-name {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    color: var(--text-primary);
+}
+
+.acct-parent,
+.acct-tags {
+    display: flex;
+    gap: var(--scale-200);
+}

@@ -1,0 +1,158 @@
+/* ==================================================================
+   Side flyout — <aside-flyout> shell (right-hand panel)
+   Copied verbatim from Platinum Core:
+     libs/shared/side-flyout/side-flyout.component.css
+   Update by re-copying that file; don't edit it here.
+
+   The centered dialog (<platinum-modal>, .modal-*) needs no file here:
+   its CSS is global in shared/styles/components/modal.css, which
+   shared/styles/index.css already loads.
+   ================================================================== */
+
+.aside-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(from var(--color-black) r g b / .45);
+    z-index: var(--overlay-z-index);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--duration-panel), visibility var(--duration-panel);
+}
+
+    .aside-overlay.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: all;
+    }
+
+.aside-panel {
+    width: var(--container-aside);
+    height: 100vh;
+    position: relative;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-panel);
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.aside-overlay.open .aside-panel {
+    transform: translateX(0);
+}
+
+.aside-header {
+    padding: var(--scale-400) var(--scale-500);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--scale-300);
+    flex-shrink: 0;
+    background: var(--bg-surface);
+}
+
+.aside-header-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.aside-title {
+    font-size: var(--fontsize-body-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+}
+
+.aside-close {
+    width: var(--scale-800);
+    height: var(--scale-800);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    color: var(--text-tertiary);
+    font-size: var(--fontsize-body-md);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background var(--duration-fast), color var(--duration-fast);
+}
+
+    .aside-close:hover {
+        background: var(--bg-muted);
+        color: var(--text-primary);
+    }
+
+.aside-close--legacy {
+    align-self: flex-end;
+    margin: var(--scale-400) var(--scale-500) 0;
+}
+
+.aside-body {
+    padding: var(--scale-600) var(--scale-800);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* [preventBodyPadding]="true": content runs edge to edge */
+.aside-body.aside-body--flush {
+    padding: 0;
+}
+
+.aside-footer {
+    padding: var(--scale-400) var(--scale-800);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: space-between;
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-surface);
+}
+
+.aside-legacy {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0 var(--scale-600) var(--scale-600);
+}
+
+.aside-legacy-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* Structured slots: hide legacy wrapper */
+.aside-legacy:not(:has(.aside-legacy-body > *)) {
+    display: none;
+}
+
+/* Legacy content: hide empty structured sections */
+.aside-panel:has(.aside-legacy-body > *) .aside-header,
+.aside-panel:has(.aside-legacy-body > *) .aside-body,
+.aside-panel:has(.aside-legacy-body > *) .aside-footer {
+    display: none;
+}
+
+.aside-body:not(:has(*)) {
+    display: none;
+    padding: 0;
+}
+
+.aside-footer:not(:has(*)) {
+    display: none;
+    padding: 0;
+    border: none;
+}
+

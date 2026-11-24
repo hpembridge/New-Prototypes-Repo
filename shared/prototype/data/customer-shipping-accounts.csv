@@ -1,0 +1,13 @@
+id,customerId,accountName,accountNumber,shippingProviderCd
+8001,10234,Food & Beverage,A734100,US
+8002,10871,Food & Beverage,A734117,US
+8003,10871,Equipment,81200541,FE
+8004,10990,Food & Beverage,A734134,US
+8005,11320,Food & Beverage,A734151,US
+8006,11320,Equipment,81200723,FE
+8007,11502,Food & Beverage,A734168,US
+8008,11810,Food & Beverage,A734185,US
+8009,11810,Equipment,81200905,FE
+8010,12044,Food & Beverage,A734202,US
+8011,12210,Food & Beverage,A734219,US
+8012,12210,Equipment,81201087,FE

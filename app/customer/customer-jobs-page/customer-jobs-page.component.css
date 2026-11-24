@@ -1,0 +1,476 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-jobs-page/customer-jobs-page.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+
+.jobs-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+/* Wider than the default page width so the jobs table has room */
+.page-container {
+    width: 100%;
+    max-width: var(--container-data);
+}
+
+.col-cb {
+    width: 48px;
+}
+
+.col-print {
+    width: 48px;
+}
+
+.col-job {
+    width: 8%;
+    /*padding-left: 16px !important;*/
+}
+
+.col-date {
+    width: 8%;
+}
+
+.col-prod {
+    width: 20%;
+}
+
+.col-type {
+    width: 20%;
+}
+
+/* ── HEADER ── */
+.jobs-table thead tr {
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border-default);
+}
+
+/* Card around the search header and jobs table. No overflow clip:
+   the column filter menus hang below it. */
+.jobs-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+}
+
+.jobs-table th {
+    padding: 0;
+    font-size: var(--fontsize-label);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-align: left;
+    user-select: none;
+    height: 48px;
+    white-space: nowrap;
+}
+
+/* Shared .search-list-header (lists.css), stacked: search row, then filters */
+.jobs-card .search-list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--scale-300);
+    padding: var(--scale-400);
+}
+
+.job-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.job-search-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.job-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    pointer-events: none;
+    font-size: 12px;
+}
+
+/* Room for the search icon and the clear button */
+.job-search-field .form-input {
+    padding-left: var(--scale-800);
+    padding-right: var(--scale-800);
+}
+
+.job-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+    .job-search-clear:hover {
+        color: var(--text-primary);
+        background: var(--bg-muted);
+    }
+
+.job-result-count {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.th-cb {
+    padding: 0;
+}
+
+.th-sort-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: var(--fontsize-body-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-align: left;
+    transition: background 0.12s, color 0.12s;
+    height: 100%;
+    width: 100%;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+
+th.col-job .th-sort-btn {
+    padding-left: 16px;
+}
+
+.th-sort-btn-end {
+    justify-content: flex-end;
+    padding-right: 16px;
+}
+
+    .th-sort-btn:hover,
+    .th-sort-btn.is-active {
+        color: var(--interactive-hover);
+    }
+
+    .th-sort-btn.is-active {
+        color: var(--interactive-default);
+    }
+
+    .th-sort-btn:focus-visible {
+        outline: 2px solid var(--border-focus);
+        outline-offset: -2px;
+    }
+
+    .th-sort-btn .sort-icon {
+        font-size: 10px;
+        opacity: 0;
+        transition: opacity 0.12s;
+    }
+
+    .th-sort-btn:hover .sort-icon,
+    .th-sort-btn:focus-visible .sort-icon {
+        opacity: 0.55;
+    }
+
+    .th-sort-btn.is-active .sort-icon {
+        opacity: 1;
+    }
+
+th.col-job {
+    padding-left: 0;
+}
+
+/* ── FILTERABLE HEADER ── */
+.th-filter {
+    padding: 0;
+    position: relative;
+}
+
+.th-filter-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: var(--fontsize-body-sm);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-align: left;
+    transition: background 0.12s, color 0.12s;
+    height: 100%;
+    width: auto;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+
+    .th-filter-btn:hover,
+    .th-filter-btn.active {
+        color: var(--interactive-hover);
+    }
+
+    .th-filter-btn .filter-icon {
+        font-size: var(--fontsize-label);
+        opacity: 0.6;
+    }
+
+    .th-filter-btn.has-filter {
+        color: var(--interactive-default);
+    }
+
+        .th-filter-btn.has-filter .filter-icon {
+            opacity: 1;
+        }
+
+    .th-filter-btn:focus-visible {
+        outline: 2px solid var(--border-focus);
+        outline-offset: -2px;
+    }
+
+/* ── FILTER DROPDOWN ── */
+.filter-dropdown {
+    position: absolute;
+    top: 90%;
+    left: 0;
+    z-index: 200;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    min-width: 200px;
+    padding: 6px 0;
+    display: none;
+}
+
+    .filter-dropdown.open {
+        display: block;
+    }
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    font-size: var(--fontsize-body-sm);
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background 0.1s;
+}
+
+    .filter-option:hover {
+        background: var(--bg-muted);
+    }
+
+
+.filter-divider {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin: 4px 0;
+}
+
+.filter-clear {
+    display: block;
+    width: 100%;
+    padding: 6px 14px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+    .filter-clear:hover {
+        color: var(--text-primary);
+    }
+
+/* ── DATA ROWS ── */
+.jobs-table tbody tr {
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+    .jobs-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .jobs-table tbody tr.row-hidden {
+        display: none;
+    }
+
+.jobs-table td {
+    padding: 0;
+    vertical-align: middle;
+    font-size: var(--fontsize-body-sm);
+    color: var(--text-primary);
+}
+
+/* ── THREE TOUCH TARGETS ── */
+
+/* 1. Checkbox zone */
+.cb-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+    .cb-zone:hover {
+        background: var(--bg-muted);
+    }
+
+    /* The zone handles the click, not the checkbox */
+    .cb-zone .row-select {
+        pointer-events: none;
+    }
+
+/* 2. Navigation cells */
+.td-job .cell-inner,
+.td-desc .cell-inner,
+.td-prod .cell-inner,
+.td-type .cell-inner,
+.td-date .cell-inner {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.td-date .cell-inner {
+    justify-content: flex-end;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    padding-right: 16px;
+}
+
+.td-job .cell-inner {
+    font-weight: 600;
+    padding-left: 16px;
+}
+
+/* Row hover — only nav cells light up */
+.jobs-table tbody tr:hover .td-job .cell-inner,
+.jobs-table tbody tr:hover .td-desc .cell-inner,
+.jobs-table tbody tr:hover .td-prod .cell-inner,
+.jobs-table tbody tr:hover .td-type .cell-inner,
+.jobs-table tbody tr:hover .td-date .cell-inner {
+    background: var(--bg-muted);
+}
+
+/* Suppress when hovering the cb or print zones */
+.jobs-table tbody tr:has(.cb-zone:hover) .cell-inner,
+.jobs-table tbody tr:has(.print-zone:hover) .cell-inner {
+    background: transparent !important;
+}
+
+/* 3. Print zone */
+.print-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    min-height: 48px;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+    .print-zone:hover {
+        background: var(--bg-muted);
+    }
+
+    /* icon-btn inside print zone — pointer-events off so zone handles the click */
+    .print-zone .icon-btn {
+        pointer-events: none;
+    }
+
+/* ── TOOLBAR ── */
+.jobs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 16px 0px;
+}
+
+.toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#active-filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: 8px;
+    width: 100%;
+}
+
+    #active-filters span.empty {
+        color: var(--text-tertiary);
+        font-size: var(--fontsize-body-sm);
+    }
+
+.filter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--interactive-bg-subtle);
+    color: var(--interactive-default);
+    border: 1px solid var(--interactive-default);
+    font-weight: 500;
+}
+
+    .filter-badge button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        color: inherit;
+        font-size: var(--fontsize-label);
+        line-height: 1;
+        display: flex;
+        align-items: center;
+    }
+
+/* ── EMPTY STATE ── */
+.jobs-empty {
+    padding: 48px 32px;
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: var(--fontsize-body-sm);
+}
+
+a.btn-secondary {
+    text-decoration: none;
+}

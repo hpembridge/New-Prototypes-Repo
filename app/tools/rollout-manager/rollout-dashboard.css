@@ -1,0 +1,417 @@
+/* ============================================================
+   Rollout dashboard — page styles
+   ------------------------------------------------------------
+   Every value comes from shared/styles/index.css. The app
+   shell rules repeat the ones in rollout-manager.css so this page
+   does not pull in the grid's global table styles.
+
+   Order matches the markup: Local tokens → App shell → Topbar
+   → Status legend → Rollout list → Sticky column → Rollout row
+   → Milestone groups → Milestone track
+   → Milestone flyout → Fields → Utilities
+   ============================================================ */
+
+/* ── Local tokens ──────────────────────────────────────────────
+   Column geometry, plus the two flyout values the shared flyout
+   expects the page to declare (same values as inventory.css).
+   ------------------------------------------------------------- */
+:root {
+  --dash-col-client: 280px;
+  --dash-col-products: 120px;
+  --dash-col-locs: 84px;
+  --dash-col-qty: 88px;
+  --dash-head-row: var(--scale-900);
+
+
+  --shadow-panel: -4px 0 24px rgb(from var(--color-black) r g b / .15);
+  --duration-panel: .2s;
+
+  /* Placeholder text — same value as rollout-manager.css. No
+     placeholder token in design-tokens.css yet. */
+  --dash-placeholder-text: var(--color-titanium-700);
+}
+
+* { box-sizing: border-box; }
+
+/* ── Placeholder text ──────────────────────────────────────────
+   One colour for every placeholder on the page, and for an empty date
+   field's mm/dd/yyyy (marked .is-empty by the page's script).
+   ------------------------------------------------------------- */
+::placeholder { color: var(--dash-placeholder-text); opacity: 1; }
+input[type="date"].is-empty:not(:focus) { color: var(--dash-placeholder-text); }
+
+
+/* ── App shell ─────────────────────────────────────────────── */
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+.breadcrumbs { max-width: none; }
+
+/* ══ Topbar ═══════════════════════════════════════════════════ */
+.dash-topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-400);
+  padding: var(--scale-200) var(--scale-800);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-tertiary);
+}
+.dash-title {
+  margin: 0;
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+}
+.dash-title__count {
+  color: var(--text-tertiary);
+  font-weight: var(--font-weight-light);
+}
+
+.dash-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-400);
+  padding: var(--scale-500) var(--scale-800) var(--scale-800);
+}
+
+/* ══ Status legend ════════════════════════════════════════════ */
+.status-legend {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-400);
+  color: var(--text-secondary);
+}
+.status-legend__items {
+  display: flex;
+  gap: var(--scale-500);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.status-legend__item { display: inline-flex; align-items: center; gap: var(--scale-100); }
+/* Right side of the legend row: the Show completed switch. */
+.status-legend__end { display: flex; align-items: center; gap: var(--scale-500); }
+
+/* The dot itself is components/status-dot/status-dot.css. */
+
+/* ══ Rollout list ═════════════════════════════════════════════ */
+/* The box that scrolls both ways; its border frames the table. */
+.rollout-scroller {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-md);
+}
+
+/* Auto layout: the fixed columns hold their widths with width +
+   min-width; the department tracks share whatever is left. */
+.rollout-list {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.rollout-list .col-client   { width: var(--dash-col-client);   min-width: var(--dash-col-client);   max-width: var(--dash-col-client); }
+.rollout-list .col-products { width: var(--dash-col-products); min-width: var(--dash-col-products); }
+.rollout-list .col-locs     { width: var(--dash-col-locs);     min-width: var(--dash-col-locs); }
+.rollout-list .col-qty      { width: var(--dash-col-qty);      min-width: var(--dash-col-qty); }
+/* A department is as wide as its track. */
+.rollout-list .milestone-summary-head,
+.rollout-list td.milestone-summary { width: auto; }
+
+.rollout-list > thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-subtle);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  padding: var(--scale-200) var(--scale-300);
+  border-bottom: 1px solid var(--border-tertiary);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.rollout-list > thead tr:first-child th { height: var(--dash-head-row); }
+.rollout-list > thead tr:nth-child(2) th { top: var(--dash-head-row); }
+.rollout-list .num { text-align: right; }
+
+/* A department's first column carries the rule that separates it
+   from the one before. */
+.rollout-list .group-start { border-left: 1px solid var(--border-tertiary); }
+
+/* ── Sticky column ─────────────────────────────────────────────
+   Customer / Rollout stays put while the milestones scroll. A sticky
+   cell needs its own background.
+   ------------------------------------------------------------- */
+.rollout-list .is-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-surface);
+  box-shadow: 1px 0 0 var(--border-tertiary);
+}
+.rollout-list > thead th.is-sticky { z-index: 3; background: var(--bg-subtle); }
+
+/* ══ Rollout row ══════════════════════════════════════════════ */
+.rollout-row > td {
+  padding: var(--scale-200) var(--scale-300);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-tertiary);
+}
+
+/* Customer / Rollout: the customer carries the weight, the rollout
+   name (a link into it) comes second; CSR and Sales avatars sit on
+   the right edge of the cell. */
+.rollout-row__client-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+}
+.rollout-row__who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rollout-row__people { flex: none; }
+.rollout-row__customer {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.rollout-row__name {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-interactive);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+.rollout-row__name:hover { text-decoration: underline; }
+/* No full rollout to open: the name reads as text, not a link. */
+.rollout-row__name.is-static { color: var(--text-secondary); text-decoration: none; cursor: inherit; }
+
+
+/* Products: how many, and how many versions. The breakdown is on
+   the rollout's Overview tab. */
+.rollout-row__products > span { display: block; }
+.rollout-row__version-count { color: var(--text-tertiary); }
+.rollout-row__products > span[hidden] { display: none; }
+
+.rollout-row__total { font-weight: var(--font-weight-semibold); }
+
+/* ══ Milestone groups ═════════════════════════════════════════
+   Department name over its track (Pre-Production also names who
+   owns it).
+   ───────────────────────────────────────────────────────────── */
+.rollout-list > thead th.milestone-group { vertical-align: middle; }
+.milestone-group__owner { color: var(--text-tertiary); font-weight: var(--font-weight-light); margin-left: var(--scale-100); }
+
+.rollout-list > thead th.milestone-summary-head {
+  white-space: normal;
+  line-height: var(--line-height-label);
+}
+
+
+/* ── Milestone track ─────────────────────────────
+   A department's cell: one grid column per milestone,
+   each at least --ms-step-min and sharing any spare width, the dot
+   centred in it. .ms-track__link runs from a dot's centre to the
+   next one's (100% of the column), so the track stretches with the
+   cell. The header row uses the same grid for the names.
+   The dot takes its status from data-state on the step; hover /
+   focus shows a pill label above it in the same status colors.
+   ------------------------------------------------------------- */
+:root { --ms-step-min: 64px; --ms-dot: 14px; }
+.rollout-row > td.milestone-summary,
+.rollout-list > thead th.milestone-summary-head { padding-inline: 0; }
+.ms-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--ms-step-min), 1fr);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Header: the names, centred over their dots. */
+.ms-track-head__name {
+  padding: 0 var(--scale-100);
+  text-align: center;
+  white-space: normal;
+}
+.ms-track__step {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--scale-600);
+  /* Status pair, used by the dot and its pill: light fill, 1px border. */
+  --step-bg: var(--status-neutral-bg);
+  --step-border: var(--border-tertiary);
+  --dot-bg: var(--border-tertiary);      /* not done: a solid light-gray dot */
+}
+.ms-track__step[data-state="done"] { --step-bg: var(--status-success-bg); --step-border: var(--status-success-border); --dot-bg: var(--step-bg); }
+.ms-track__step[data-state="due"]  { --step-bg: var(--status-warning-bg); --step-border: var(--status-warning-border); --dot-bg: var(--step-border); }
+.ms-track__step[data-state="late"] { --step-bg: var(--status-error-bg);   --step-border: var(--status-error-border);   --dot-bg: var(--step-border); }
+
+.ms-track__link {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 1px;
+  translate: 0 -50%;
+  background: var(--border-tertiary);
+}
+.ms-track__step:last-child .ms-track__link { display: none; }
+.ms-track__step.is-link-done .ms-track__link { background: var(--status-success-border); }
+
+.ms-track__dot {
+  position: relative;      /* above the link */
+  flex: none;
+  width: var(--ms-dot);
+  height: var(--ms-dot);
+  padding: 0;
+  border: 1px solid var(--step-border);
+  border-radius: var(--border-radius-full);
+  background: var(--dot-bg);
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+/* Due and late need attention: solid dots (--dot-bg above). */
+.ms-track__dot:hover,
+.ms-track__dot:focus-visible,
+.ms-track__dot.is-selected { transform: scale(1.3); }
+.ms-track__dot:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Pill label, centred over its dot. */
+.ms-track__label {
+  position: absolute;
+  bottom: calc(50% + var(--ms-dot) / 2 + var(--scale-100));
+  left: 50%;
+  z-index: 5;
+  translate: -50% 0;
+  display: none;
+  padding: var(--scale-50) var(--scale-300);
+  border: 1px solid var(--step-border);
+  border-radius: var(--border-radius-full);
+  background: var(--step-bg);
+  color: var(--text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ms-track__name { font-weight: var(--font-weight-semibold); }
+.ms-track__date { font-weight: var(--font-weight-light); }
+.ms-track__dot:hover ~ .ms-track__label,
+.ms-track__dot:focus-visible ~ .ms-track__label,
+.ms-track__dot.is-selected ~ .ms-track__label { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-track__dot { transition: none; }
+}
+
+/* ══ Milestone flyout ═════════════════════════════════════════
+   The shared flyout, narrower: three fields do not need the
+   640px aside width.
+   ───────────────────────────────────────────────────────────── */
+.flyout-panel--narrow { width: var(--container-sidebar); }
+
+.milestone-flyout__heading { display: flex; flex-direction: column; gap: var(--scale-50); }
+.milestone-flyout__context { color: var(--text-tertiary); }
+.milestone-flyout__hint { color: var(--text-tertiary); }
+.milestone-flyout__actions { display: flex; gap: var(--scale-300); }
+
+/* ── Fields ────────────────────────────────────────────────────
+   Same names and values as inventory.css (.field, .field-label,
+   .field-pair, .input).
+   ------------------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: var(--scale-50); }
+.field-label {
+  font-size: var(--fontsize-label);
+  color: var(--text-tertiary);
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--scale-300);
+}
+/* A label with an action at its trailing edge — Actual / Today. */
+.field-label-row { display: flex; align-items: baseline; justify-content: space-between; }
+
+.input {
+  height: var(--scale-800);
+  padding: 0 var(--scale-200);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+}
+.input:focus { outline: 2px solid var(--border-focus); outline-offset: -1px; }
+.input--area {
+  height: auto;
+  padding: var(--scale-200);
+  resize: vertical;
+  line-height: var(--line-height-body-sm);
+}
+
+/* A text-only action. */
+.link-btn {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fontsize-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-interactive);
+  cursor: pointer;
+}
+.link-btn:hover { text-decoration: underline; }
+
+/* ── Utilities ─────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A completed rollout hidden by the Show completed switch. */
+.rollout-row[hidden] { display: none; }

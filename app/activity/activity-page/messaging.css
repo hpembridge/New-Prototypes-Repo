@@ -1,0 +1,1243 @@
+/* ============================================================
+   Messaging prototype — Inbox page styles
+   Depends on: shared/styles/index.css,
+               components/sidebar/sidebar.css,
+               components/avatar/avatar.css
+
+   Page pattern: Split Pane — left column holds Recent Activity
+   (actions) and Messages (communication); the selected chat
+   opens on the right.
+
+   Visual rules this file follows
+     • Type: meta = --fontsize-body-sm (12px), primary = body-md
+       (14px). --fontsize-label (10px) is not used: it's below
+       the 12px floor.
+     • Weights: 400 / 500 / 600 only.
+     • Message dots: red = you were mentioned in that chat,
+       grey = new messages not about you. Dots are per chat —
+       a customer's dot is its own chat, not a roll-up of jobs.
+       Activity (actions) never gets a dot.
+     • Surfaces: the list is one L1 panel (bg shift + hairlines).
+       Messages are flat rows on the reading pane, not cards.
+     • Record references are text links with a type icon — no
+       bordered chips.
+
+   Local additions (not in PL-SHARED — flagged for review):
+     .filter-pill   same compact pill toggle as .notif-filter in
+                    the notifications prototype, renamed to share
+     .record-link   one inline style for any record reference
+                    (job, outlet, property, organization, DM)
+     .avatar--md    32px avatar (same as notifications)
+     --msg-mention  red "you were mentioned" dot → --color-red-300
+                    (no notification token exists; the only red
+                    is the error colour — needs its own token)
+     --msg-activity grey "new messages" dot → --border-default
+     .avatar--sm    24px avatar with presence dot
+     .menu          <details>-based dropdown (no shared menu yet)
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Let the hidden attribute win over component display rules */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  font-family: var(--font-family-primary);
+  color: var(--text-primary);
+  background: var(--bg-page);
+}
+
+/* ============================================================
+   PAGE SHELL
+   ============================================================ */
+.inbox-page {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--bg-surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Two columns: inbox column (left) | thread pane (right).
+   Change the inbox column's width here. It was borrowing the side nav
+   token (--container-sidebar: 200 / 240 / 280px by breakpoint), so it
+   matched the nav's width but wasn't named for this page. */
+.inbox-layout {
+  --inbox-column-width: var(--container-sidebar);
+  display: grid;
+  grid-template-columns: var(--inbox-column-width) minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* ============================================================
+   FILTER PILLS (inbox filters + roll-up view toggle)
+   ============================================================ */
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--scale-100);
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scale-100);
+  min-height: var(--scale-800);
+  padding: var(--scale-100) var(--scale-300);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-full);
+  background: none;
+  color: var(--text-secondary);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.filter-pill:hover {
+  background: var(--bg-subtle);
+}
+
+.filter-pill:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.filter-pill[aria-pressed="true"] {
+  background: var(--interactive-bg-subtle);
+  border-color: var(--interactive-default);
+  color: var(--text-interactive);
+  font-weight: var(--font-weight-semibold);
+}
+
+.filter-pill__count {
+  font-weight: var(--font-weight-book);
+}
+
+/* ============================================================
+   RECORD ICON + RECORD LINK
+   Type is told by the glyph; the tile stays neutral.
+   ============================================================ */
+.record-icon {
+  flex: none;
+  width: var(--scale-800);
+  height: var(--scale-800);
+  border-radius: var(--border-radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-body-sm);
+}
+
+/* Inline reference to any record (also used for @job / @customer) */
+.record-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--scale-100);
+  color: var(--text-interactive);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+a.record-link:hover {
+  color: var(--interactive-hover);
+  text-decoration: underline;
+}
+
+.record-link i {
+  font-size: 0.85em;
+}
+
+.record-link--static {
+  color: var(--text-primary);
+}
+
+/* Person mention */
+.mention {
+  color: var(--text-interactive);
+  font-weight: var(--font-weight-semibold);
+}
+
+.mention--me {
+  padding: 0 var(--scale-50);
+  border-radius: var(--border-radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+}
+
+/* ============================================================
+   INBOX COLUMN — Recent Activity + Messages (the L1 surface)
+   ============================================================ */
+.inbox-column {
+  --msg-mention:  var(--color-red-300);   /* flagged: no notification token */
+  --msg-activity: var(--border-default);
+
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--bg-muted);
+  border-right: 1px solid var(--border-subtle);
+}
+
+/* ── Shared panel header (Recent Activity / Messages) ────── */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-200);
+  padding: var(--scale-400) var(--scale-400) var(--scale-200);
+}
+
+.panel-header__title {
+  font-size: var(--fontsize-heading-h6);
+  line-height: var(--line-height-heading-h6);
+  font-weight: var(--font-weight-semibold);
+}
+
+.panel-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-100);
+}
+
+.panel-link {
+  display: inline-block;
+  margin: var(--scale-200) var(--scale-400) 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-interactive);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Recent Activity ─────────────────────────────────────── */
+.activity-panel {
+  padding-bottom: var(--scale-400);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.activity-group {
+  padding: var(--scale-200) var(--scale-400);
+}
+
+.activity-group__time {
+  margin-bottom: var(--scale-200);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.activity-group__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-100);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.activity-item__verb {
+  color: var(--text-primary);
+}
+
+/* Record tag: grey fill, dark semibold text (activity references) */
+.record-link--tag {
+  padding: 0 var(--scale-200);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+a.record-link--tag:hover {
+  background: var(--interactive-bg-subtle);
+  color: var(--text-interactive);
+  text-decoration: none;
+}
+
+.activity-panel .panel-link {
+  margin-top: var(--scale-300);
+}
+
+/* ── Messages ────────────────────────────────────────────── */
+.messages-panel {
+  padding-bottom: var(--scale-800);
+}
+
+.messages-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-200);
+  padding: 0 var(--scale-400) var(--scale-200);
+}
+
+.msg-search {
+  position: relative;
+}
+
+.msg-search__icon {
+  position: absolute;
+  left: var(--scale-300);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+.msg-search__input {
+  width: 100%;
+  min-height: var(--scale-900);
+  padding: var(--scale-200) var(--scale-300) var(--scale-200) var(--scale-800);
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  color: var(--text-primary);
+}
+
+.msg-search__input:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+/* ── Section (Chats / Mentioned elsewhere) ───────────────── */
+.msg-section {
+  padding-top: var(--scale-200);
+}
+
+.msg-section__summary,
+.msg-section__label {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  padding: var(--scale-200) var(--scale-400);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.msg-section__summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.msg-section__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron (CSS, so no extra markup) */
+.msg-section__summary::before {
+  content: "";
+  width: var(--scale-200);
+  height: var(--scale-200);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+
+.msg-section[open] > .msg-section__summary::before {
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.msg-section__summary:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.msg-section__label {
+  padding-top: var(--scale-300);
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+.msg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Chats beyond the 5 most recent */
+.msg-list__more {
+  display: none;
+}
+
+.msg-list[data-expanded="true"] .msg-list__more {
+  display: block;
+}
+
+/* ── Message row (chat, job, or customer) ────────────────── */
+.msg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-300);
+  width: 100%;
+  min-height: var(--scale-900);
+  padding: var(--scale-100) var(--scale-400) var(--scale-100) var(--scale-800);
+  border: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.msg-row:hover {
+  background: var(--bg-surface);
+}
+
+.msg-row:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.msg-row[aria-current="true"] {
+  background: var(--interactive-bg-subtle);
+}
+
+.msg-row__icon {
+  flex: none;
+  width: var(--scale-600);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.msg-row__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.msg-row__number {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.msg-row__meta {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* Unread rows read heavier */
+.msg-row:has(.msg-dot) .msg-row__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Search result: a message snippet under its location */
+.msg-row--message {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.msg-row__snippet {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* ── Dots: messages only ─────────────────────────────────── */
+.msg-dot {
+  flex: none;
+  width: var(--scale-200);
+  height: var(--scale-200);
+  border-radius: var(--border-radius-full);
+}
+
+.msg-dot--mention  { background: var(--msg-mention); }
+.msg-dot--activity { background: var(--msg-activity); }
+
+/* ── Small avatar with presence ──────────────────────────── */
+.avatar--sm {
+  position: relative;
+  width: var(--scale-600);
+  height: var(--scale-600);
+  font-size: var(--fontsize-body-sm);
+}
+
+.avatar--group i {
+  font-size: var(--fontsize-body-sm);
+}
+
+.presence {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: var(--scale-200);
+  height: var(--scale-200);
+  border: 1.5px solid var(--bg-muted);
+  border-radius: var(--border-radius-full);
+  background: var(--border-subtle);
+}
+
+.presence--online {
+  background: var(--status-success-border);
+}
+
+/* ── Board section ───────────────────────────────────────── */
+.board-section {
+  margin-top: var(--scale-300);
+  padding-top: var(--scale-200);
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.board-section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  padding: var(--scale-200) var(--scale-400);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Customer group: chevron + customer chat row, then its jobs */
+.customer-group__header {
+  position: relative;
+}
+
+.customer-group__toggle {
+  position: absolute;
+  left: var(--scale-200);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: var(--scale-600);
+  height: var(--scale-600);
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.customer-group__toggle:hover {
+  background: var(--bg-subtle);
+}
+
+.customer-group__toggle i {
+  transition: transform .15s;
+}
+
+.customer-group__toggle[aria-expanded="false"] i {
+  transform: rotate(-90deg);
+}
+
+.customer-group:has(.customer-group__toggle[aria-expanded="false"]) .msg-list--jobs {
+  display: none;
+}
+
+.msg-row--customer .msg-row__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── Message filters (data-filter on .msg-sections) ──────── */
+.msg-sections[data-filter="unread"]   .msg-list li:not(:has(.msg-dot)),
+.msg-sections[data-filter="mentions"] .msg-list li:not(:has(.msg-dot--mention)),
+.msg-sections[data-filter="unread"]   .customer-group:not(:has(.msg-dot)),
+.msg-sections[data-filter="mentions"] .customer-group:not(:has(.msg-dot--mention)),
+.msg-sections[data-filter="unread"]   .msg-section:not(:has(.msg-dot)),
+.msg-sections[data-filter="mentions"] .msg-section:not(:has(.msg-dot--mention)),
+.msg-sections[data-filter="unread"]   .board-section:not(:has(.msg-dot)),
+.msg-sections[data-filter="mentions"] .board-section:not(:has(.msg-dot--mention)),
+.msg-sections[data-filter] [data-see-all-chats] {
+  display: none;
+}
+
+/* Filters: hide a customer chat row unless that chat itself matches;
+   its matching jobs still show (and ignore collapse while filtering) */
+.msg-sections[data-filter="unread"]   .customer-group__header:not(:has(.msg-dot)),
+.msg-sections[data-filter="mentions"] .customer-group__header:not(:has(.msg-dot--mention)) {
+  display: none;
+}
+
+.msg-sections[data-filter] .msg-list--jobs {
+  display: block;
+}
+
+/* Filters show every match, including chats past the first 5 */
+.msg-sections[data-filter="unread"]   .msg-list__more:has(.msg-dot),
+.msg-sections[data-filter="mentions"] .msg-list__more:has(.msg-dot--mention) {
+  display: block;
+}
+
+.msg-empty {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--scale-300);
+  padding: var(--scale-1200) var(--scale-400);
+  text-align: center;
+}
+
+.msg-empty__title {
+  font-size: var(--fontsize-body-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.msg-sections[data-filter="unread"]:not(:has(.msg-dot)) .msg-empty,
+.msg-sections[data-filter="mentions"]:not(:has(.msg-dot--mention)) .msg-empty {
+  display: flex;
+}
+
+/* ── Search results ──────────────────────────────────────── */
+.msg-search-results .msg-row {
+  padding-left: var(--scale-400);
+}
+
+.msg-search-results .msg-section__label:has(+ .msg-list:not(:has(li:not([hidden])))) {
+  display: none;
+}
+
+.msg-search-results__empty {
+  display: none;
+  padding: var(--scale-800) var(--scale-400);
+  text-align: center;
+  font-size: var(--fontsize-body-md);
+  color: var(--text-tertiary);
+}
+
+.msg-search-results:not(:has(li:not([hidden]))) .msg-search-results__empty {
+  display: block;
+}
+
+/* ── Menu (<details> dropdown) ───────────────────────────── */
+.menu {
+  position: relative;
+}
+
+.menu__trigger {
+  list-style: none;
+}
+
+.menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--scale-100));
+  z-index: 20;
+  width: 260px;
+  padding: var(--scale-200) 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  box-shadow: 0 4px 16px rgb(from var(--color-black) r g b / 0.07);
+}
+
+.menu__item,
+.menu__check {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  width: 100%;
+  min-height: var(--scale-800);
+  padding: var(--scale-100) var(--scale-300);
+  border: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__check:hover {
+  background: var(--bg-muted);
+}
+
+.menu__divider {
+  margin: var(--scale-200) 0;
+  border: none;
+  border-top: 1px solid var(--border-tertiary);
+}
+
+.menu__label {
+  padding: var(--scale-100) var(--scale-300) 0;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.menu__help {
+  padding: 0 var(--scale-300) var(--scale-100);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.menu__check input {
+  accent-color: var(--interactive-default);
+}
+
+/* ── New message pane ────────────────────────────────────── */
+.new-message__to {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-300);
+  margin-top: var(--scale-300);
+  padding: var(--scale-200) var(--scale-300);
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-md);
+  max-width: 72ch;
+}
+
+.new-message__label {
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.new-message__input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+}
+
+.new-message__to:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+.new-message__help {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* ============================================================
+   THREAD PANE (job thread, DM, roll-up all share this shell)
+   ============================================================ */
+.thread-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  background: var(--bg-surface);
+}
+
+/* ── Thread header: crumbs / title + actions / backlinks ── */
+.thread-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-100);
+  padding: var(--scale-400) var(--scale-600) var(--scale-300);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.thread-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-200) var(--scale-400);
+}
+
+.thread-header__title {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-300);
+  min-width: 0;
+}
+
+.thread-header__meta {
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+.thread-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-100);
+}
+
+.thread-header__actions a {
+  text-decoration: none;
+}
+
+.thread-header__actions .btn-ghost {
+  color: var(--text-secondary);
+}
+
+/* ── Record breadcrumb ───────────────────────────────────── */
+.record-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-100);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.record-crumbs__item {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text-interactive);
+  cursor: pointer;
+}
+
+.record-crumbs__item:hover {
+  text-decoration: underline;
+}
+
+.record-crumbs__current {
+  color: var(--text-secondary);
+}
+
+/* ── Backlinks ───────────────────────────────────────────── */
+.thread-backlinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--scale-100) var(--scale-300);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* ── Timeline: flat rows, capped line length ─────────────── */
+.thread-timeline {
+  overflow-y: auto;
+  padding: var(--scale-200) var(--scale-600) var(--scale-600);
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-100);
+}
+
+.thread-timeline > * {
+  width: 100%;
+  max-width: 72ch;
+}
+
+.day-divider,
+.new-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-300);
+  margin: var(--scale-400) 0 var(--scale-200);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-tertiary);
+}
+
+.day-divider::after,
+.new-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-tertiary);
+}
+
+.new-divider {
+  margin: var(--scale-200) 0;
+  color: var(--text-interactive);
+}
+
+.new-divider::after {
+  background: var(--interactive-default);
+}
+
+/* ── Message (flat row) ──────────────────────────────────── */
+.message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--scale-300);
+  padding: var(--scale-200);
+  margin: 0 calc(var(--scale-200) * -1);
+  border-radius: var(--border-radius-md);
+}
+
+.message:hover {
+  background: var(--bg-muted);
+}
+
+/* Mentions you: soft gold wash, no extra border */
+.message--mentions-me,
+.message--mentions-me:hover {
+  background: var(--accent-bg);
+}
+
+.message__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--scale-100) var(--scale-200);
+}
+
+.message__author {
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.message__in,
+.message__time,
+.message__moved-note {
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.message__body {
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  font-weight: var(--font-weight-book);
+}
+
+/* ── Move suggestion (DM → job thread) ───────────────────── */
+.move-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-200) var(--scale-300);
+  margin-top: var(--scale-200);
+  padding: var(--scale-200) var(--scale-300);
+  border: 1px solid var(--status-info-border);
+  border-radius: var(--border-radius-md);
+  background: var(--status-info-bg);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-secondary);
+}
+
+.move-suggestion__text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.move-suggestion__actions {
+  display: flex;
+  gap: var(--scale-200);
+}
+
+.message__moved-stub {
+  display: none;
+  align-items: baseline;
+  gap: var(--scale-200);
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+.message.is-moved .message__body,
+.message.is-moved .move-suggestion,
+.message.is-move-dismissed .move-suggestion {
+  display: none;
+}
+
+.message.is-moved .message__moved-stub {
+  display: flex;
+}
+
+/* ── Event row (system activity) ─────────────────────────── */
+/* Indented to the message text column (avatar 32px + 12px gap) */
+.event {
+  display: flex;
+  align-items: baseline;
+  gap: var(--scale-200);
+  padding: var(--scale-100) 0 var(--scale-100) calc(var(--scale-800) + var(--scale-300));
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.event__icon {
+  flex: none;
+}
+
+.event__text {
+  flex: 1;
+}
+
+.event__text strong {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.event__time {
+  white-space: nowrap;
+}
+
+/* ============================================================
+   COMPOSER + MENTION MENU
+   ============================================================ */
+.composer {
+  position: relative;
+  padding: var(--scale-300) var(--scale-600) var(--scale-400);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.composer > * {
+  max-width: 72ch;
+}
+
+.composer__label {
+  display: block;
+  margin-bottom: var(--scale-100);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.composer__box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--scale-200);
+  padding: var(--scale-200);
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+}
+
+.composer__box:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+.composer__input {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.composer__hint {
+  margin-top: var(--scale-100);
+  font-size: var(--fontsize-body-sm);
+  line-height: var(--line-height-body-sm);
+  color: var(--text-tertiary);
+}
+
+.mention-menu {
+  position: absolute;
+  left: var(--scale-600);
+  bottom: calc(100% - var(--scale-200));
+  z-index: 10;
+  width: 320px;
+  padding: var(--scale-200) 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  background: var(--bg-surface);
+  box-shadow: 0 4px 16px rgb(from var(--color-black) r g b / 0.07);
+}
+
+.mention-menu__label {
+  padding: var(--scale-200) var(--scale-300) var(--scale-100);
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-tertiary);
+}
+
+.mention-menu__option {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  width: 100%;
+  padding: var(--scale-100) var(--scale-300);
+  border: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mention-menu__option:hover,
+.mention-menu__option:focus-visible {
+  background: var(--bg-muted);
+  outline: none;
+}
+
+.mention-menu__option .record-icon {
+  width: var(--scale-600);
+  height: var(--scale-600);
+}
+
+.mention-menu__meta {
+  margin-left: auto;
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+}
+
+/* ============================================================
+   ROLL-UP (container view: everything inside a customer)
+   ============================================================ */
+.rollup-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-300);
+  margin-top: var(--scale-200);
+}
+
+.rollup-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scale-200);
+  font-size: var(--fontsize-body-sm);
+}
+
+.rollup-scope__label {
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.rollup-scope__select {
+  min-height: var(--scale-800);
+  padding: var(--scale-100) var(--scale-200);
+  border: 1px solid var(--border-default);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-md);
+  color: var(--text-primary);
+}
+
+/* Grouped vs timeline layout (data-view on .rollup) */
+.rollup[data-view="grouped"]  .rollup-timeline,
+.rollup[data-view="timeline"] .rollup-grouped {
+  display: none;
+}
+
+.record-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-100);
+  padding: var(--scale-300) 0;
+  border-bottom: 1px solid var(--border-tertiary);
+}
+
+.record-group__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--scale-200);
+  font-size: var(--fontsize-body-md);
+  line-height: var(--line-height-body-md);
+}
+
+.record-group__context {
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-body-sm);
+}
+
+.record-group__earlier {
+  align-self: flex-start;
+  margin-left: calc(var(--scale-800) + var(--scale-300));
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-family-primary);
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-interactive);
+  cursor: pointer;
+}
+
+.record-group__earlier:hover {
+  text-decoration: underline;
+}
+
+.rollup-empty {
+  display: none;
+  padding: var(--scale-1200) 0;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.rollup-grouped:not(:has(.record-group:not([hidden]))) .rollup-empty {
+  display: block;
+}
+
+/* ============================================================
+   PLACEHOLDER PANES
+   ============================================================ */
+.thread-pane--placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--scale-300);
+  padding: var(--scale-800);
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.thread-pane--placeholder i {
+  font-size: var(--fontsize-heading-h5);
+}
+
+/* ============================================================
+   AVATAR ADDITIONS (local, same as notifications prototype)
+   ============================================================ */
+.avatar--md {
+  width: var(--scale-800);
+  height: var(--scale-800);
+  font-size: var(--fontsize-body-sm);
+}
+
+/* ============================================================
+   SIDEBAR ADDITION — bell as a link with an active state
+   ============================================================ */
+a.sb-bell {
+  text-decoration: none;
+}
+
+.sb-bell[aria-current="page"] {
+  background: var(--sidebar-hover);
+  color: var(--text-on-dark);
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     ViewInventoryCatalogPage (route: inventory/view-catalog/:catalogId)
+     Translated from Platinum Core:
+       features/inventory/components/view-catalog-page/view-inventory-catalog-page.component.html
+     Open with ?catalogId=1 (Bookcloth has the sample items).
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalog — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Page components -->
+  <link rel="stylesheet" href="view-inventory-catalog-page.component.css" />
+  <link rel="stylesheet" href="../inventory-management.css" />
+  <link rel="stylesheet" href="view-inventory-catalog-page.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="inventory"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="inventory">
+                  <i class="breadcrumb-bar__icon fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Inventory</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item" data-crumb="catalog">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-book" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label"></span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+
+          <div class="global-entity-search-bar">
+            <!-- EntitySearch (shared/components/entity-search/entity-search.html) -->
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body">
+          <!-- ══ ViewInventoryCatalogPage ══ -->
+          <div class="page-scroll">
+            <div class="page-inner">
+              <a class="back-link" data-back-link>
+                <i class="fa-regular fa-arrow-left"></i> Back to <span data-field="library.name"></span>
+              </a>
+              <div class="title-row">
+                <h5 id="catalogName" data-field="catalog.name"></h5>
+                <div class="btn-secondary">
+                  <i class="fa-regular fa-gear"></i> <span data-field="catalog.name"></span> Settings
+                </div>
+              </div>
+
+              <div class="page-stack">
+                <div class="section-help">
+                  Available stock in each unit type — in-house less allocated.
+                  Open an item for On Order, In-House and Allocated.
+                </div>
+                <div class="search-panel">
+                  <input class="search-input" type="search" id="search" placeholder="Search by item name or swatch number" autocomplete="off" aria-label="Search" />
+                  <div class="search-count" role="status" aria-live="polite" data-search-count hidden>
+                    Showing <span data-field="shown"></span> of <span data-field="total"></span>
+                    <button class="btn-secondary" type="button" data-clear-search>
+                      <i class="fa-regular fa-xmark"></i> Clear search
+                    </button>
+                  </div>
+                </div>
+                <button class="add-row" type="button">
+                  <i class="fa-regular fa-plus add-row__icon"></i> Add Item
+                </button>
+
+                <div class="page-card is-flush">
+                  <div class="table-wrap">
+                    <table class="data">
+                      <thead>
+                        <tr data-list="stockTypeHeaders">
+                          <th class="left">
+                            <button class="th-sort" type="button"><span>Item Name</span><i class="fa-solid sort-caret"></i></button>
+                          </th>
+                          <!-- One column per stock type (Core: *ngFor="let stockTypeId of stockTypeIdsArray") -->
+                          <template>
+                            <th class="col-num">
+                              <button class="th-sort" type="button">
+                                <span>
+                                  <span data-field="name"></span>
+                                  <span class="th-measure"> (<span data-field="quantityMeasurementUnit.abbreviation"></span>) </span>
+                                </span>
+                                <i class="fa-solid sort-caret"></i>
+                              </button>
+                            </th>
+                          </template>
+                        </tr>
+                      </thead>
+                      <tbody data-list="items">
+                        <tr class="table-empty-row" data-empty>
+                          <td data-empty-cell>No items match your search.</td>
+                        </tr>
+                        <template>
+                          <tr class="row-link">
+                            <td class="left"><a class="item-link" data-field="itemName"></a></td>
+                          </tr>
+                        </template>
+                        <!-- Quantity cell, one per stock type -->
+                        <template data-qty-cell>
+                          <td class="qty strong"><span data-field="available"></span></td>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ══ /ViewInventoryCatalogPage ══ -->
+        </div>
+      </main>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="view-inventory-catalog-page.js"></script>
+
+  <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
+    Core's catalog page, translated to static HTML.
+      ViewInventoryCatalogPage → .page-scroll, .page-inner, table.data / view-inventory-catalog-page.component.css
+    Prototype only (view-inventory-catalog-page.js): fills the table
+    from shared/prototype/data, search filter. Sorting, Add Item and
+    the item page are not carried over yet.
+    Flag: Core's breadcrumb for this page comes from
+    inventory-breadcrumb.service; icon and label here are a guess.
+  ═══════════════════════════════════════════════════════════════════ -->
+</body>
+</html>

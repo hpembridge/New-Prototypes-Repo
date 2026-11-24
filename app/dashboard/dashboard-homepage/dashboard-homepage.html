@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     DashboardHomepage (route: dashboard)
+     Core part — translated from Platinum Core:
+       features/dashboard/components/dashboard-homepage/dashboard-homepage.html
+       (search row + create buttons + create asides)
+     New work (not in Core yet) — the Location Board below the search
+     row, from the old prototypes/jobs-dashboards.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+
+  <!-- Core: dashboard-homepage component -->
+  <link rel="stylesheet" href="dashboard-homepage.css" />
+  <link rel="stylesheet" href="dashboard-homepage.page.css" />
+
+  <!-- New work: Location Board -->
+  <link rel="stylesheet" href="jobs-dashboard.css" />
+  <link rel="stylesheet" href="components/breadcrumbs/breadcrumbs.css" />
+  <link rel="stylesheet" href="components/confirm-modal/confirm-modal.css" />
+  <link rel="stylesheet" href="location-board.css" />
+
+  <!-- Create Job / Create Customer flyouts -->
+  <link rel="stylesheet" href="../../job/create-new-job/detail-edit-modal.css" />
+  <link rel="stylesheet" href="../../job/create-new-job/proof-contacts-modal.css" />
+  <link rel="stylesheet" href="../../job/create-new-job/duplicate-job-modal.css" />
+  <link rel="stylesheet" href="../../customer/create-new-customer/create-customer-modal.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+<body data-theme="titanium">
+  <!-- ══ AppShell ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="dashboard"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- Core shows no breadcrumb chrome on the dashboard -->
+        <div class="app-content-body">
+
+  <div class="main-content">
+
+    <div class="board-page">
+
+      <!-- ══ DashboardHomepage (Core) ══
+           Search row: <pt-entity-search> + create buttons.
+           Core: dashboard-homepage.html. The create buttons open the
+           create flyouts (app/job/create-new-job, app/customer/create-new-customer). ══ -->
+      <div class="search-wrapper flexbox-row">
+          <div class="pt-entity-search-host">
+              <div class="pt-entity-search">
+                  <div class="searchbar-wrapper">
+                      <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                      <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                      <!-- Selected hit (Core: #selectedHitBar) -->
+                      <div class="selected-hit" hidden>
+                          <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                          <div class="detail-group">
+                              <div class="id-number type-body-md-semibold"></div>
+                              <div class="description type-body-md"></div>
+                          </div>
+                      </div>
+
+                      <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                          <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                      </button>
+                  </div>
+
+                  <div class="drop-list" hidden>
+                      <div class="results-wrapper">
+                          <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                          <template class="result-template">
+                              <div class="result">
+                                  <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                  <div class="detail-group">
+                                      <div class="id-number type-body-md-semibold"></div>
+                                      <div class="description type-body-md"></div>
+                                  </div>
+                              </div>
+                          </template>
+                          <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                          <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                      </div>
+
+                      <div class="results-footer type-body-sm">
+                          <span class="tip-group">
+                              <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                              <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                              <span class="value">navigate</span>
+                          </span>
+                          <span class="tip-group">
+                              <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                              <span class="value">open</span>
+                          </span>
+                          <span class="result-count">
+                              <span class="value" data-search-count>0</span> results
+                          </span>
+                          <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                              <option value="all">All Results</option>
+                              <option value="jobs">Jobs</option>
+                              <option value="customers">Customers</option>
+                              <option value="managementgroups">Management Groups</option>
+                          </select>
+                      </div>
+                  </div>
+              </div>
+          </div>
+
+        <div class="dashboard-create-actions">
+          <button class="add-row" type="button" onclick="openCreateJob()">+ New Job</button>
+          <button class="add-row" type="button" onclick="openCreateCustomer()">+ New Customer</button>
+        </div>
+      </div>
+      <!-- ══ /DashboardHomepage search row ══ -->
+
+      <!-- ══ LOCATION BOARD (new work) ══ -->
+
+      <!-- ══ VIEW TABS ══
+           One tab per view this person keeps. Views are shared — the X
+           only takes it out of this person's tabs (undo in the toast); it
+           doesn't delete it. The + opens Add View. Same folder-tab
+           component as the inventory library tabs. ══ -->
+      <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Your boards">
+        <!-- tabs are inserted before this button -->
+        <button type="button" class="view-tab view-tab--add" id="btnAddView"
+          title="Add a board" aria-label="Add a board" aria-expanded="false">
+          <i class="fa-regular fa-plus"></i>
+        </button>
+      </div>
+      <!-- ══ /VIEW TABS ══ -->
+
+      <!-- ══ VIEW PANEL ══
+           Welds onto the active tab so the two read as one folder. ══ -->
+      <section class="view-panel" id="viewPanel" role="tabpanel">
+
+        <!-- ── View toolbar ── -->
+        <div class="view-toolbar">
+          <!-- Board name with its actions inline, owner underneath.
+               Edit and delete show for the owner only; anyone can duplicate. -->
+          <div class="view-toolbar__name">
+            <div class="view-toolbar__title-row">
+              <h5 class="view-toolbar__title" id="viewTitle">Board</h5>
+              <div class="view-toolbar__actions">
+                <button type="button" class="icon-btn" id="btnEditView"
+                  title="Edit board" aria-label="Edit board">
+                  <i class="fa-regular fa-pen"></i>
+                </button>
+                <button type="button" class="icon-btn" id="btnDuplicateView"
+                  title="Duplicate board" aria-label="Duplicate board">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+                <button type="button" class="icon-btn icon-btn--destructive" id="btnDeleteBoardToolbar"
+                  title="Delete board" aria-label="Delete board">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+            <span class="view-owner">
+              <i class="fa-regular fa-user"></i>
+              <span id="viewOwner"></span>
+            </span>
+          </div>
+
+          <!-- ── Hidden columns ──
+               Boards you don't own only. Columns you hide from the column
+               header are listed here so you can bring them back. Only
+               shown when something is hidden. Affects your view only. ── -->
+          <div class="hidden-cols" id="hiddenCols" hidden>
+            <button type="button" class="btn-ghost hidden-cols__toggle" id="btnHiddenCols"
+              aria-expanded="false" aria-controls="hiddenColsMenu">
+              <i class="fa-regular fa-eye-slash"></i>
+              <span id="hiddenColsLabel">0 hidden</span>
+              <i class="fa-regular fa-chevron-down"></i>
+            </button>
+            <div class="hidden-cols__menu" id="hiddenColsMenu" hidden>
+              <p class="hidden-cols__title">Hidden from your view</p>
+              <ul class="hidden-cols__list" id="hiddenColsList"></ul>
+              <button type="button" class="text-btn hidden-cols__all" id="btnShowAllCols">Show all</button>
+            </div>
+          </div>
+
+          <div class="search-field">
+            <i class="fa-regular fa-magnifying-glass search-field__icon"></i>
+            <input type="search" id="boardSearch" class="search-field__input"
+              placeholder="Search job, customer, description" autocomplete="off"
+              aria-label="Search jobs on this board" />
+          </div>
+
+        </div>
+        <!-- ── /View toolbar ── -->
+
+        <!-- ── Board ──
+             Columns are the view's locations, in view order. Locked
+             columns (HideLocationFromScannerFlg = 1) show their jobs but
+             can't be dragged into or out of. ── -->
+        <div class="loc-board" id="board"></div>
+
+        <!-- Empty view — shown instead of the board when a view has no columns -->
+        <div class="board-empty-state" id="boardEmpty" hidden>
+          <i class="fa-regular fa-table-columns board-empty-state__icon"></i>
+          <p class="board-empty-state__title">No columns on this board yet</p>
+          <p class="board-empty-state__text" id="boardEmptyText">Pick the locations you want to watch. You can change them any time.</p>
+          <button type="button" class="btn-primary" id="btnEmptyAddColumns">
+            <i class="fa-regular fa-plus"></i> Add columns
+          </button>
+        </div>
+
+      </section>
+      <!-- ══ /VIEW PANEL ══ -->
+
+    </div><!-- /board-page -->
+  </div><!-- /main-content -->
+
+
+  <!-- ══ JOB ASIDE ══
+       Opens when a card is clicked. Summary (breadcrumbs incl. job page link, status chips) on top,
+       then two tabs: Job details (general notes + detail cards) and
+       Activity (log time form + one timeline of scans and time). ══ -->
+  <div class="flyout-overlay" id="jobAside">
+    <div class="flyout-panel" role="dialog" aria-modal="true" aria-labelledby="jobAsideTitle">
+
+      <div class="flyout-header">
+        <!-- Job number + description, same title row as the job detail page -->
+        <h2 class="flyout-title job-title-row" id="jobAsideTitle">
+          <span class="job-title-row__number" data-job="number"></span>
+          <span class="job-title-row__name" data-job="description"></span>
+        </h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <i class="fa-regular fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flyout-body">
+
+        <!-- ── Job summary ── -->
+        <section class="job-summary">
+          <!-- Top row: management group › customer crumbs on the left (shared
+               breadcrumbs component — each links to its record in the
+               PL-CM-1.5 prototype), Go to Job on the right (PL-8.0 job page). -->
+          <div class="job-summary__top">
+            <nav class="breadcrumbs job-summary__crumbs" aria-label="Customer">
+              <a class="crumb" id="crumbMgmtGroup" href="#">
+                <i class="fa-regular fa-users"></i>
+                <span data-job="mgmtGroup"></span>
+              </a>
+              <i class="fa-regular fa-chevron-right crumb-sep" aria-hidden="true"></i>
+              <a class="crumb" id="crumbCustomer" href="#">
+                <i class="fa-regular fa-user"></i>
+                <span class="crumb__text">(<span data-job="customerNumber"></span>) <span data-job="customer"></span></span>
+              </a>
+            </nav>
+            <a class="job-summary__go" id="linkJobPage" href="#">
+              Go to Job <i class="fa-regular fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <!-- What the job is on the left; time spent on the right (location lives in its own box below) -->
+          <div class="job-summary__footer">
+            <div class="job-summary__chips">
+              <!-- Job type -->
+              <span class="meta-chip">
+                <span data-job="jobType"></span>
+              </span>
+              <!-- Production type — dot takes the card's stripe colour -->
+              <span class="meta-chip">
+                <span class="prod-dot" data-job="prodDot" aria-hidden="true"></span>
+                <span data-job="prodType"></span>
+              </span>
+            </div>
+            <div class="job-summary__chips job-summary__chips--end">
+              <!-- Total time logged — updates when time is added -->
+              <span class="meta-chip">
+                <i class="fa-regular fa-clock"></i>
+                <span id="timeChip">0m total</span>
+              </span>
+            </div>
+          </div>
+        </section>
+        <!-- ── /Job summary ── -->
+
+        <!-- ══ QUICK FORMS ══
+             What people do to a job without opening it: log time, assign a
+             designer, move it. Above the tabs so they're there on either tab. ══ -->
+        <div class="quick-forms">
+
+            <!-- ── Log time form ──
+                 One line, keyboard-first: Hours → Minutes → Sent proof? →
+                 Task → Add. Sent proof? and Task are text inputs with a
+                 datalist, so people can type instead of reaching for the
+                 mouse. Only values in the list are accepted — an exact match
+                 or an unambiguous start ("y" → Yes, "typ" → Typesetting) is
+                 filled in on blur; anything else is refused. Enter anywhere
+                 (or Tab to Add, then Enter) logs the entry. ── -->
+            <form class="quick-form time-form" id="timeForm" novalidate aria-labelledby="timeFormLabel">
+              <span class="widget-section-label" id="timeFormLabel">Track time</span>
+              <label class="visually-hidden" for="timeHours">Hours</label>
+              <input type="number" class="input time-form__num" id="timeHours"
+                min="0" max="24" step="1" inputmode="numeric" placeholder="Hours" />
+
+              <label class="visually-hidden" for="timeMinutes">Minutes</label>
+              <input type="number" class="input time-form__num" id="timeMinutes"
+                min="0" max="59" step="1" inputmode="numeric" placeholder="Minutes" />
+
+              <label class="visually-hidden" for="timeProof">Sent proof?</label>
+              <input type="text" class="input time-form__proof" id="timeProof"
+                list="proofOptions" autocomplete="off" placeholder="Sent proof?" />
+              <datalist id="proofOptions">
+                <option value="Yes"></option>
+                <option value="No"></option>
+                <option value="Revised"></option>
+              </datalist>
+
+              <label class="visually-hidden" for="timeTask">Task</label>
+              <input type="text" class="input time-form__task" id="timeTask"
+                list="taskOptions" autocomplete="off" placeholder="Task" />
+              <!-- Work types. data-worktype-id is what gets saved.
+                   In Angular: @for over the work-type list. -->
+              <datalist id="taskOptions">
+                <option value="Backdoor/Autojobs" data-worktype-id="11"></option>
+                <option value="Design" data-worktype-id="1"></option>
+                <option value="Double Check" data-worktype-id="9"></option>
+                <option value="Email" data-worktype-id="6"></option>
+                <option value="Follow-Up" data-worktype-id="39"></option>
+                <option value="Gerry" data-worktype-id="8"></option>
+                <option value="In-House" data-worktype-id="37"></option>
+                <option value="IT Support" data-worktype-id="4"></option>
+                <option value="Logo" data-worktype-id="12"></option>
+                <option value="Meeting" data-worktype-id="5"></option>
+                <option value="Non-Bill" data-worktype-id="7"></option>
+                <option value="Portfolio" data-worktype-id="10"></option>
+                <option value="Preproduction" data-worktype-id="38"></option>
+                <option value="Proofreading (non-bill)" data-worktype-id="40"></option>
+                <option value="Social Media" data-worktype-id="14"></option>
+                <option value="Typesetting" data-worktype-id="2"></option>
+                <option value="WordPress" data-worktype-id="13"></option>
+              </datalist>
+
+              <button type="submit" class="btn-primary quick-form__submit">Add</button>
+
+              <p class="quick-form__error" id="timeError" role="alert" hidden></p>
+            </form>
+            <!-- ── /Log time form ── -->
+
+          <!-- ── Designer + location row ── -->
+          <div class="quick-forms__row">
+
+            <!-- ── Designer form ──
+                 Who the job is assigned to. Avatar shows their initials.
+                 Text input + datalist of designers; anything not in the list
+                 is refused. Assigns on Enter or when you leave the field. ── -->
+            <form class="quick-form designer-form" id="designerForm" novalidate aria-labelledby="designerFormLabel">
+              <span class="widget-section-label" id="designerFormLabel">Designer</span>
+              <span class="designer-avatar" id="designerAvatar" aria-hidden="true"></span>
+              <label class="visually-hidden" for="designerInput">Assign designer</label>
+              <input type="text" class="input designer-form__input" id="designerInput"
+                list="designerOptions" autocomplete="off" placeholder="Unassigned" />
+              <!-- Designers, A–Z. Filled from DESIGNERS — @for in Angular. -->
+              <datalist id="designerOptions"></datalist>
+              <p class="quick-form__error" id="designerError" role="alert" hidden></p>
+            </form>
+            <!-- ── /Designer form ── -->
+
+            <!-- ── Location form ──
+                 Shows where the job is now; type over it to move it. Works
+                 like Designer: datalist of unlocked locations, an exact or
+                 unambiguous-start match moves the job on Enter or when you
+                 leave the field — no button. Locked or unknown locations are
+                 refused; clearing the field puts the current one back. If
+                 the job is in a locked location the field is read-only. ── -->
+            <form class="quick-form location-form" id="locationForm" novalidate aria-labelledby="locationFormLabel">
+              <span class="widget-section-label" id="locationFormLabel">Location</span>
+              <span class="location-badge" id="locationBadge" aria-hidden="true">
+                <i class="fa-solid fa-location-dot location-badge__pin"></i>
+                <i class="fa-solid fa-lock location-badge__lock"></i>
+              </span>
+              <label class="visually-hidden" for="moveLocation">Location</label>
+              <input type="text" class="input location-form__input" id="moveLocation"
+                list="locationOptions" autocomplete="off" />
+              <!-- Unlocked locations, A–Z. Filled from LOCATIONS — @for in Angular. -->
+              <datalist id="locationOptions"></datalist>
+              <p class="quick-form__error" id="locationError" role="alert" hidden></p>
+            </form>
+            <!-- ── /Location form ── -->
+
+          </div>
+          <!-- ── /Designer + location row ── -->
+
+
+
+        </div>
+        <!-- ══ /QUICK FORMS ══ -->
+
+        <!-- ── Aside tabs ──
+             Splits the aside into the job's details and its time. Uses the
+             shared .tab-btn from design-tokens.css. The last tab used stays
+             selected as you open other jobs. ── -->
+        <div class="aside-tabs" role="tablist" aria-label="Job sections">
+          <button type="button" class="tab-btn active" role="tab" id="tabDetails"
+            aria-selected="true" aria-controls="panelDetails" data-aside-tab="details">
+            Job details
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tabActivity"
+            aria-selected="false" aria-controls="panelActivity" data-aside-tab="activity" tabindex="-1">
+            Activity
+          </button>
+        </div>
+        <!-- ── /Aside tabs ── -->
+
+        <!-- ══ PANEL: JOB DETAILS ══ -->
+        <div class="aside-panel" role="tabpanel" id="panelDetails" aria-labelledby="tabDetails">
+
+            <!-- ── Contacts + notes widget ──
+                 Markup and classes from PL-JM-1.25 production tab
+                 (components/production-tab/production-tab.html). Read-only
+                 here — contacts are managed on the job page. ── -->
+            <div class="widget">
+
+              <!-- Proofing contacts — click the string to copy it (the title says so on hover) -->
+              <div class="widget-section">
+                <div class="widget-section-header">
+                  <span class="widget-section-label">Proofing contacts</span>
+                </div>
+                <div class="copy-wrap" id="proofContactsWrap" role="button" tabindex="0"
+                  title="Click to copy" aria-label="Copy proofing contacts">
+                  <span class="pc-email-string-text" id="proofContactsString"></span>
+                </div>
+                <p class="detail-empty-prompt" id="proofContactsEmpty" hidden>
+                  <i class="fa-regular fa-circle-minus"></i> No proofing contacts
+                </p>
+              </div>
+
+              <div class="widget-section">
+                <div class="widget-section-header">
+                  <span class="widget-section-label">General notes</span>
+                </div>
+
+                <div class="widget-notes" id="noteList"></div>
+                <p class="detail-empty-prompt" id="noteEmpty">
+                  <i class="fa-regular fa-circle-minus"></i> No general notes
+                </p>
+              </div>
+            </div>
+            <!-- ── /General notes widget ── -->
+
+            <!-- ── Detail cards ── (PL-JM-1.25 .detail-card) -->
+            <div class="detail-stack" id="detailList"></div>
+            <!-- ── /Detail cards ── -->
+
+        </div>
+        <!-- ══ /PANEL: JOB DETAILS ══ -->
+
+        <!-- ══ PANEL: ACTIVITY ══
+             One activity log for the job: location scans and time entries,
+             earliest first. Timeline styling is the Activity Log from
+             PL-JM-1.25 (modals/scan-history-modal); filter pills are the
+             notifications prototype's .notif-filter. ══ -->
+        <div class="aside-panel" role="tabpanel" id="panelActivity" aria-labelledby="tabActivity" hidden>
+
+            <section class="aside-section">
+
+              <!-- ── Activity filters ── one pressed at a time -->
+              <div class="activity-filters" role="group" aria-label="Filter activity">
+                <button type="button" class="activity-filter" data-activity-filter="all" aria-pressed="true">
+                  All activity
+                </button>
+                <button type="button" class="activity-filter" data-activity-filter="scan" aria-pressed="false">
+                  Location scans
+                </button>
+                <button type="button" class="activity-filter" data-activity-filter="time" aria-pressed="false">
+                  Time entries
+                </button>
+                <button type="button" class="activity-filter" data-activity-filter="proof" aria-pressed="false">
+                  Proofs sent
+                </button>
+                <!-- Count for whatever is selected — updates with the filter -->
+                <span class="activity-filters__count" id="activityCount" aria-live="polite"></span>
+              </div>
+
+              <!-- ── Activity timeline ── (PL-JM-1.25 .activity-timeline) -->
+              <div class="activity-timeline">
+                <div class="timeline-scroll" id="activityList"></div>
+              </div>
+              <p class="aside-empty" id="activityEmpty" hidden></p>
+            </section>
+
+        </div>
+        <!-- ══ /PANEL: ACTIVITY ══ -->
+
+      </div><!-- /flyout-body -->
+    </div>
+  </div>
+  <!-- ══ /JOB ASIDE ══ -->
+
+
+  <!-- ══ ADD VIEW ASIDE ══
+       Same pattern as Inventory's "Add Library To View": every view in the
+       company is listed; a row toggles it in or out of this person's tabs,
+       and the panel stays open so several can be added in a row. Create
+       view sits above the list. ══ -->
+  <div class="flyout-overlay" id="viewsAside">
+    <div class="flyout-panel" role="dialog" aria-modal="true" aria-labelledby="viewsAsideTitle">
+
+      <div class="flyout-header">
+        <span class="flyout-title" id="viewsAsideTitle">Add Board</span>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <i class="fa-regular fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flyout-body">
+        <input class="input" id="viewSearch" type="search"
+          placeholder="Find a board" autocomplete="off" aria-label="Find a board" />
+
+        <!-- Above the list so a new view never depends on a search coming up empty -->
+        <button class="add-row" type="button" id="btnCreateView">
+          <span class="add-label"><i class="fa-regular fa-plus"></i> Create board</span>
+        </button>
+
+        <ul class="view-picker-list" id="viewPickerList"></ul>
+        <p class="aside-empty" id="viewPickerNone" hidden>No boards match.</p>
+      </div>
+
+    </div>
+  </div>
+  <!-- ══ /ADD VIEW ASIDE ══ -->
+
+
+  <!-- ══ COLUMNS ASIDE ══
+       Owner only. Edits the active view: its name, owner, and which
+       locations are columns. Name and column changes preview live on the
+       board behind the panel; Save keeps them, Cancel reverts. ══ -->
+  <div class="flyout-overlay" id="columnsAside">
+    <div class="flyout-panel" role="dialog" aria-modal="true" aria-labelledby="columnsAsideTitle">
+
+      <div class="flyout-header">
+        <span class="flyout-title" id="columnsAsideTitle">Edit board</span>
+        <button type="button" class="icon-btn" data-close aria-label="Close">
+          <i class="fa-regular fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flyout-body">
+
+        <!-- ── Board settings row ──
+             Name, owner and delete on one line. Owner is a dropdown of
+             everyone; picking someone else transfers ownership on Save
+             (you'll lose edit access). Delete is the one destructive
+             action, so it's the red-bordered icon button at the end. ── -->
+        <div class="board-settings">
+          <div class="board-settings__row">
+            <div class="board-settings__field board-settings__field--name">
+              <label class="field-label" for="viewNameInput">Board name</label>
+              <input type="text" class="input" id="viewNameInput" autocomplete="off" />
+            </div>
+            <div class="board-settings__field board-settings__field--owner">
+              <label class="field-label" for="viewOwnerSelect">Owner</label>
+              <select class="input" id="viewOwnerSelect">
+                <!-- options filled from USERS — @for in Angular -->
+              </select>
+            </div>
+            <button type="button" class="icon-btn icon-btn--danger" id="btnDeleteView"
+              title="Delete board" aria-label="Delete board">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+          <p class="owner-field__note" id="ownerChangeNote" hidden>
+            Saving transfers this board. You'll keep it in your tabs, but only the new owner will be able to edit it.
+          </p>
+        </div>
+
+        <div class="picker">
+          <div class="picker__header">
+            <span class="field-label">Columns</span>
+            <span class="aside-section__meta"><span id="pickerShownCount">0</span> shown</span>
+          </div>
+
+          <div class="picker__controls">
+            <div class="search-field">
+              <i class="fa-regular fa-magnifying-glass search-field__icon"></i>
+              <input type="search" id="pickerSearch" class="search-field__input"
+                placeholder="Find a location" autocomplete="off" aria-label="Find a location" />
+            </div>
+            <!-- Segmented filter — .view-toggle from jobs-dashboard.css -->
+            <div class="view-toggle" role="group" aria-label="Filter locations">
+              <button type="button" class="active" data-picker-filter="all">All</button>
+              <button type="button" data-picker-filter="shown">Shown</button>
+            </div>
+          </div>
+
+          <p class="picker__hint">
+            <i class="fa-regular fa-lock"></i>
+            Locked columns show their jobs, but jobs can't be dragged into or out of them.
+          </p>
+
+          <div class="picker__list" id="pickerList"></div>
+          <p class="aside-empty" id="pickerNone" hidden>No locations match.</p>
+        </div>
+
+      </div><!-- /flyout-body -->
+
+      <!-- Cancel (or X / Esc / clicking outside) undoes everything changed
+           since the panel opened; Save keeps it. -->
+      <div class="flyout-footer">
+        <div class="flyout-footer__actions">
+          <button type="button" class="btn-secondary" id="btnCancelViewEdit">Cancel</button>
+          <button type="button" class="btn-primary" id="btnSaveViewEdit">Save</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- ══ /COLUMNS ASIDE ══ -->
+
+
+  <!-- ══ DELETE BOARD CONFIRMATION ══
+       Same confirmation modal as Inventory's "Delete library?". Opened by
+       either delete button (toolbar or Edit board panel); the body says
+       what's lost. ══ -->
+  <div class="modal-overlay" id="confirmDeleteBoard" role="dialog" aria-modal="true"
+    aria-labelledby="confirmDeleteTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span class="modal-title" id="confirmDeleteTitle">Delete board?</span>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Close">
+          <i class="fa-regular fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-warning" id="confirmDeleteBody"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" type="button" data-close-modal>Cancel</button>
+        <button class="btn-primary btn-primary--danger" type="button" id="btnConfirmDeleteBoard">Delete board</button>
+      </div>
+    </div>
+  </div>
+  <!-- ══ /DELETE BOARD CONFIRMATION ══ -->
+
+
+  <!-- ══ CREATE JOB / CREATE CUSTOMER FLYOUTS ══
+       <aside-flyout> shells (shared/components/modal-shell). Markup lives
+       in job-management/modals and is pulled in by shared/prototype/include.js.
+       Opened by the + New Job / + New Customer buttons above. ══ -->
+  <div data-include="../../job/create-new-job/duplicate-job-modal.html"></div>
+  <div data-include="../../customer/create-new-customer/create-customer-modal.html"></div>
+  <!-- ══ /CREATE FLYOUTS ══ -->
+
+
+  <!-- ══ TOAST ══ -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast__text" id="toastText"></span>
+    <button type="button" class="toast__action" id="toastAction" hidden>Undo</button>
+  </div>
+
+
+  <!-- ══ TEMPLATES ══
+       Real markup for every repeated block, cloned by location-board.js.
+       Each one becomes an @for block (or a child component) in Angular. ══ -->
+
+  <!-- One view tab -->
+  <template id="tpl-view-tab">
+    <button type="button" class="view-tab" role="tab" data-view-id="">
+      <span class="view-tab__name"></span>
+      <span class="view-tab__close" role="button" tabindex="0" data-remove-view aria-label="Remove board">
+        <i class="fa-regular fa-xmark"></i>
+      </span>
+    </button>
+  </template>
+
+  <!-- One board column (= one location) -->
+  <template id="tpl-column">
+    <div class="loc-column" data-location-id="">
+      <!-- Owner: the header is the drag handle for reordering (grip shows).
+           Everyone else: a hide button takes the column out of their view. -->
+      <div class="loc-column__header">
+        <i class="fa-regular fa-grip-dots-vertical loc-column__grip" aria-hidden="true" hidden></i>
+        <i class="fa-regular fa-lock loc-column__lock" title="Locked — jobs can't be moved in or out" hidden></i>
+        <span class="loc-column__title"></span>
+        <span class="loc-column__count"></span>
+        <button type="button" class="icon-btn loc-column__hide" title="Hide from my view"
+          aria-label="Hide column from my view" hidden>
+          <i class="fa-regular fa-eye-slash"></i>
+        </button>
+      </div>
+      <div class="loc-column__cards"></div>
+      <!-- Only visible while a card is being dragged -->
+      <div class="loc-column__blocked">
+        <i class="fa-regular fa-lock"></i>
+        <span>Locked</span>
+      </div>
+    </div>
+  </template>
+
+  <!-- One hidden column in the toolbar's hidden-columns menu -->
+  <template id="tpl-hidden-col">
+    <li class="hidden-cols__item">
+      <span class="hidden-cols__name"></span>
+      <button type="button" class="text-btn" data-show-column="">Show</button>
+    </li>
+  </template>
+
+  <!-- Empty column -->
+  <template id="tpl-column-empty">
+    <div class="loc-column__empty">No jobs</div>
+  </template>
+
+  <!-- One job card — same face as the other dashboards -->
+  <template id="tpl-job-card">
+    <div class="job-card" draggable="true" tabindex="0" role="button" data-job-number="">
+      <div class="card-body">
+        <div class="card-job"></div>
+        <div class="card-desc"></div>
+        <div class="card-customer"></div>
+        <div class="card-mgmt"></div>
+      </div>
+      <div class="card-stripe"></div>
+    </div>
+  </template>
+
+  <!-- One activity row — PL-JM-1.25 Activity Log timeline row.
+       data-kind is "scan", "time" or "proof"; it picks which icon shows in the dot.
+       Title: "Scanned to / Moved to <location>", "<task> • <time>", or "Proof Sent" / "Revised Proof Sent".
+       Meta: who. -->
+  <template id="tpl-activity-row">
+    <div class="timeline-row" data-kind="">
+      <div class="timeline-date type-body-sm"></div>
+      <div class="timeline-connector">
+        <div class="timeline-line">
+          <div class="timeline-tick">
+            <i class="fa-solid fa-location-dot timeline-tick__icon timeline-tick__icon--scan" aria-hidden="true"></i>
+            <i class="fa-solid fa-clock timeline-tick__icon timeline-tick__icon--time" aria-hidden="true"></i>
+            <i class="fa-solid fa-share timeline-tick__icon timeline-tick__icon--proof" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <div class="timeline-event type-body-md">
+        <span class="timeline-event__main">
+          <span class="timeline-event__title"></span>
+          <span class="timeline-event__meta"></span>
+        </span>
+      </div>
+    </div>
+  </template>
+
+  <!-- One general note -->
+  <template id="tpl-note">
+    <div class="widget-note-item">
+      <span class="widget-note-num"></span>
+      <p class="widget-note-text"></p>
+    </div>
+  </template>
+
+  <!-- One job detail card — PL-JM-1.25 production tab markup, read-only
+       (no edit/remove actions or section pills in the aside) -->
+  <template id="tpl-detail-card">
+    <div class="detail-card">
+      <div class="detail-card-header">
+        <div class="detail-card-title">
+          <span class="detail-num"></span>
+          <span class="detail-card-name"></span>
+        </div>
+      </div>
+      <div class="detail-card-body">
+        <!-- sections inserted here -->
+        <div class="detail-card-notes" hidden></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- One section inside a detail card -->
+  <template id="tpl-detail-section">
+    <div class="detail-section">
+      <div class="detail-fields">
+        <div class="detail-section-header">
+          <i class="fa-regular fa-circle-check detail-section-icon"></i>
+          <span class="detail-section-title"></span>
+        </div>
+        <div class="spec-tiles"></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- One spec tile -->
+  <template id="tpl-spec-tile">
+    <div class="spec-tile">
+      <span class="spec-tile-label"></span>
+      <span class="spec-tile-value"></span>
+    </div>
+  </template>
+
+  <!-- Add View: one view row. The button toggles the view in or out of
+       this person's tabs; the mark says what's true at rest and what a
+       click will do on hover (same as Inventory's library picker). -->
+  <template id="tpl-view-option">
+    <li class="view-option-row">
+      <button type="button" class="view-option" data-view-id="">
+        <span class="view-option__name"></span>
+        <span class="view-option__meta"></span>
+        <span class="view-option__on" hidden>
+          <span class="view-option__rest"><i class="fa-solid fa-check"></i> In your boards</span>
+          <span class="view-option__act"><i class="fa-solid fa-xmark"></i> Remove</span>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <!-- Column picker: department group -->
+  <template id="tpl-picker-group">
+    <div class="picker-group">
+      <p class="picker-group__title"></p>
+      <ul class="picker-group__list"></ul>
+    </div>
+  </template>
+
+  <!-- Column picker: one location -->
+  <template id="tpl-picker-row">
+    <li class="picker-row">
+      <label class="picker-row__label">
+        <input type="checkbox" class="picker-row__check" />
+        <span class="picker-row__name"></span>
+        <span class="picker-row__locked" hidden><i class="fa-regular fa-lock"></i> Locked</span>
+      </label>
+    </li>
+  </template>
+  <!-- ══ /TEMPLATES ══ -->
+
+  
+  <!--
+  ══ IMPLEMENTATION NOTES ══════════════════════════════════════════════
+
+  Components → markup / styles
+    • DashboardActions    → .dashboard-actions-row             / .dashboard-search, .dashboard-create-actions .add-row (from PL-JM-1.25 dashboard.css)
+    • ViewTabs            → .view-tabs + tpl-view-tab        / .view-tab, .view-tab--add
+    • ViewPanel/Toolbar   → .view-panel, .view-toolbar        / same classes
+    • LocationBoard       → #board                            / .loc-board
+    • LocationColumn      → tpl-column, tpl-column-empty      / .loc-column (+ .is-locked, .is-drop-target)
+    • JobCard             → tpl-job-card                      / .job-card etc. in jobs-dashboard.css
+    • JobAside            → #jobAside                         / .flyout-*, .job-summary
+        – AsideTabs       → .aside-tabs, .aside-panel         / .tab-btn (design-tokens.css), .aside-tabs
+        – Activity        → #panelActivity, #timeForm, tpl-activity-row / .time-form, .activity-filter (notifications), .timeline-* (PL-JM-1.25)
+        – ProofContacts   → #proofContactsWrap                 / .copy-wrap, .pc-email-string-text (from PL-JM-1.25) — click to copy
+        – GeneralNotes    → .widget + tpl-note                 / .widget-*, .widget-note-* (from PL-JM-1.25) — read-only
+        – JobDetailCard   → tpl-detail-card/-section/-spec-tile / .detail-card-*, .detail-section-*, .spec-tile-* (from PL-JM-1.25)
+    • ViewToolbar         → .view-toolbar__title-row (name + edit/duplicate/delete), .view-owner; edit + delete owner only
+    • HiddenColumns       → #hiddenCols + tpl-hidden-col      / .hidden-cols (non-owners only)
+    • AddViewAside        → #viewsAside, tpl-view-option      / .add-row, .view-picker-list, .view-option (Inventory library picker)
+    • ColumnsAside        → #columnsAside, tpl-picker-*       / .board-settings, .picker, .picker-group, .picker-row
+    • ConfirmDeleteBoard  → #confirmDeleteBoard               / .modal-* + .confirm-warning (components/confirm-modal), .btn-primary--danger
+    • Toast               → #toast                            / .toast
+
+  Simulated in JS (becomes Angular state / events / API calls):
+    • Views live in memory — no persistence. Real build: views are shared
+      records (name, owner, location ids); each user keeps a list of the
+      view ids in their tabs. Permissions: anyone can see, add to tabs and
+      duplicate any view; only the owner can edit, transfer or delete it.
+      Duplicating makes a copy owned by the duplicator. Deleting removes
+      the view for everyone.
+    • Column reorder (owner only): column headers are draggable; a bar
+      marks the drop point; drop rewrites the board's location order.
+    • Hide column (non-owners only): per person, per board. Hidden ids live
+      in hiddenByView (in memory) — real build: a per-user preference
+      keyed by board id. The owner always sees every column.
+    • Drag to pan: pointer events on #board (grab anywhere but a card or
+      control). Edge-scroll while dragging a card. Both are pure UI — no state.
+    • Drag and drop moves a job's location in memory. Real build: same call the
+      scanner makes to set a job's location. Locked columns refuse the drop
+      (dragover never preventDefaults), and their cards render with
+      draggable="false" (.is-pinned), so nothing drags out either.
+    • Designer form (.designer-form): datalist of DESIGNERS; refuses
+      anything else; assigns on Enter/blur (undo in the toast). Clearing
+      the field unassigns. Avatar = initials. Real build: job assignment.
+    • Location form (.location-form): shows the current location; typing
+      a new one from the datalist (unlocked only) moves the job on Enter or
+      blur — no button. Locked/unknown refused; empty reverts. Read-only
+      while the job sits in a locked location. Calls the same moveJob() as
+      a board drop.
+    • Log time form (.time-form): one line — hours and/or minutes, Sent proof?
+      and Task as datalist inputs that refuse anything not in the list (exact
+      or unique-prefix match snaps to the list value). Enter submits; focus
+      returns to Hours. Task saves its data-worktype-id. Real build: the
+      existing time entry endpoint.
+    • Activity merges SCANS + TIME_ENTRIES client-side, earliest first, and
+      filters by pill (all / scans / time / proofs sent). A time entry with
+      proof yes or revised also produces its own proof row, right after it.
+      Real build: one activity endpoint per job. A board move adds
+      a scan row ("Moved by …"); undo removes it.
+    • Aside tab switching — becomes a selected-tab signal in Angular.
+    • "Open job page" links to app/job/job-management (Proto.url).
+    • + New Job / + New Customer open the job-management create flyouts
+      (modal-shell openModal). Real build: <create-new-job-aside> /
+      <create-new-customer-aside> on the dashboard homepage.
+
+  Flagged:
+    • Department names are not in Loc_tab.xlsx — matched by hand (see data file).
+    • Local tokens --shadow-panel, --duration-panel, --duration-fast and
+      --column-width are not in design-tokens.css (see top of the CSS).
+  ═══════════════════════════════════════════════════════════════════════
+  -->
+
+          </div>
+        </main>
+      </div>
+
+      <!-- Toasts (shared/components/toastr) -->
+      <div class="global-toastr" aria-live="polite">
+        <template id="toastr-template">
+          <div class="toastr" role="alert">
+            <strong class="toastr-title"></strong>
+            <span class="toastr-text"></span>
+            <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+          </div>
+        </template>
+      </div>
+    </div>
+    <!-- ══ /AppShell ══ -->
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="location-board-data.js"></script>
+  <script src="location-board.js"></script>
+  <script src="../../../shared/prototype/include.js"
+          data-then="../../job/create-new-job/duplicate-job-modal.js ../../customer/create-new-customer/create-customer-modal.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,30 @@
+id,jobId,detailId,noteTypeId,noteText,noteName,lastModifiedOn,privateFlag,printOnTicketFlag
+40001,118392,30001,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40002,118388,30002,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40003,118381,30005,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40004,118372,30007,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40005,118369,30008,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40006,118361,30010,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40007,118358,30012,2,Tagged/accessible PDF required.,Colin D,10/21/26,false,true
+40008,118350,30014,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40009,118347,30016,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40010,118340,30018,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40011,118336,30019,2,Tagged/accessible PDF required.,Colin D,10/21/26,false,true
+40012,118333,30020,2,"Round corners 1/4"".",Colin D,10/21/26,false,true
+40013,118329,30021,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40014,118322,30024,2,Tagged/accessible PDF required.,Colin D,10/21/26,false,true
+40015,118315,30026,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40016,118308,30029,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40017,118305,30031,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40018,118301,30033,2,Customer to sign off on color.,Colin D,10/21/26,false,true
+40019,118298,30034,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40020,118294,30036,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40021,118287,30039,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40022,118284,30041,2,Logo art approved 10/14.,Colin D,10/21/26,false,true
+40023,118298,,1,Ship with the inserts from 118294 if both finish Friday.,Peyton,10/25/26,false,false
+40024,118326,,1,Views are landscape on the back two panels.,Healey P,10/24/26,false,false
+40025,118388,,1,Match cover color to the 2024 run (ticket 112960).,Megan D,10/20/26,false,false
+40026,118392,,1,Customer wants the seasonal section moved above entrées.,Jayne E,10/22/26,false,false
+40027,118392,,1,Use the 2025 logo lockup — new one isn’t approved yet.,Colin D,10/23/26,false,false
+40028,118392,,3,Deliver to the receiving dock before 10am.,Peyton,10/24/26,false,true
+40029,118392,,4,"Bill to the hotel, not the management group.",Colin D,10/22/26,false,false

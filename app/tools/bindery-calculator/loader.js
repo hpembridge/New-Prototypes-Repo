@@ -1,0 +1,102 @@
+// ── Component loader ──
+// Assembles bindery-calculator.html from its building blocks at runtime.
+// Same approach as PL-JM-1.25: every section lives in its own standalone
+// .html file (openable and reviewable on its own); this script fetches each
+// placeholder's file, swaps in the markup from its <body>, then loads the
+// component scripts in order and re-fires DOMContentLoaded so each one
+// initializes normally.
+//
+// NOTE: fetch() only works when the page is served over http (e.g.
+// `python3 -m http.server`), not by double-clicking the file (file://).
+
+(function () {
+  'use strict';
+
+  // Component scripts, loaded in order AFTER the HTML is assembled.
+  // mock-data.js and bindery-calculator.js (the shared state store) must
+  // come before every section/preview component that reads BC.state at init.
+  //
+  // The side nav is NOT loaded here: it's a normal <script> tag in
+  // bindery-calculator.html (shared/components/side-nav/side-nav.js).
+  // It listens for DOMContentLoaded with {once:true} and guards against
+  // running twice, so this file's re-dispatched DOMContentLoaded is safe.
+  const SCRIPTS = [
+    'components/shared-inputs.js',
+    'mock-data.js',
+    'bindery-calculator.js',
+    'components/left-rail/left-rail.js',
+    'components/inputs-panel/overs-section.js',
+    'components/inputs-panel/board-section.js',
+    'components/inputs-panel/interior-section.js',
+    'components/inputs-panel/binding-type-section.js',
+    'components/settings/settings-panel.js',
+    'components/preview-panel/material-tab.js',
+    'components/preview-panel/material-table.js',
+  ];
+
+  // Replace one placeholder with the <body> contents of its component file.
+  async function resolveInclude(el) {
+    const path = el.getAttribute('data-include');
+    try {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+      const markup = await res.text();
+      const doc = new DOMParser().parseFromString(markup, 'text/html');
+      el.replaceWith(...doc.body.childNodes);
+    } catch (err) {
+      console.error('[loader] could not load ' + path, err);
+      el.replaceWith(
+        Object.assign(document.createElement('div'), {
+          style: 'padding:12px;color:#b00;font:13px system-ui',
+          textContent: 'Failed to load component: ' + path,
+        })
+      );
+    }
+  }
+
+  // Load one script and wait for it to finish executing.
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Failed to load script: ' + src));
+      document.body.appendChild(s);
+    });
+  }
+
+  let assembled = false;
+  async function assemble() {
+    if (assembled) return; // never run twice (we re-fire DOMContentLoaded below)
+    assembled = true;
+
+    // 1. Resolve every include. Includes can themselves contain further
+    //    [data-include] placeholders (e.g. the Material tab wrapper), so
+    //    keep resolving passes until none are left.
+    let placeholders = Array.from(document.querySelectorAll('[data-include]'));
+    while (placeholders.length) {
+      await Promise.all(placeholders.map(resolveInclude));
+      placeholders = Array.from(document.querySelectorAll('[data-include]'));
+    }
+
+    // 2. Now that the DOM is complete, run the component scripts in order.
+    for (const src of SCRIPTS) {
+      try {
+        await loadScript(src);
+      } catch (err) {
+        console.error('[loader]', err);
+      }
+    }
+
+    // 3. Re-fire DOMContentLoaded so scripts that init on it wire up correctly.
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+  }
+
+  // {once:true} so re-firing DOMContentLoaded (to init the component scripts)
+  // doesn't re-trigger assemble itself.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', assemble, { once: true });
+  } else {
+    assemble();
+  }
+})();

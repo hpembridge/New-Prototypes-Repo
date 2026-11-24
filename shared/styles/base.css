@@ -1,0 +1,165 @@
+/* ==================================================================
+   BASE — element defaults and type styles
+   Reset, body, links, heading elements (h1–h6) and the type
+   classes (.type-body-*, .semibold, .uppercase).
+   ================================================================== */
+
+/* ============================================================
+   BASE RESET
+   ============================================================ */
+
+/* Border-box sizing everywhere, and no browser margins on form
+   controls (Safari adds them). Component CSS must not add its own
+   universal resets. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+    margin: 0;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+    font-family: var(--font-family-primary);
+    font-style: normal;
+    font-variation-settings: "slnt" 0, "wdth" 10, "GRAD" 8, "ROND" 0;
+    margin: 0;
+}
+
+body {
+    font-family: var(--font-family-primary);
+    font-style: normal;
+}
+
+a {
+    color: var(--text-interactive);
+    text-decoration: underline;
+}
+
+    a:hover {
+        color: var(--interactive-hover);
+        cursor: pointer;
+    }
+
+
+/* ============================================================
+   HEADINGS
+   h5 and h6 are uppercase per design system spec
+   ============================================================ */
+
+.type-heading-h1,
+h1 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h1);
+    line-height: var(--line-height-heading-h1);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-heading-h2,
+h2 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h2);
+    line-height: var(--line-height-heading-h2);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-heading-h3,
+h3 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h3);
+    line-height: var(--line-height-heading-h3);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-heading-h4,
+h4 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h4);
+    line-height: var(--line-height-heading-h4);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-heading-h5,
+h5 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h5);
+    line-height: var(--line-height-heading-h5);
+    letter-spacing: 0;
+}
+
+.type-heading-h6,
+h6 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h6);
+    line-height: var(--line-height-heading-h6);
+    letter-spacing: 0;
+}
+
+.type-heading-h6,
+h6 {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--fontsize-heading-h6);
+    line-height: var(--line-height-heading-h6);
+    letter-spacing: 0;
+}
+
+
+/* ============================================================
+   BODY
+   ============================================================ */
+
+.type-body-lg {
+    font-weight: var(--font-weight-light);
+    font-size: var(--fontsize-body-lg);
+    line-height: var(--line-height-body-lg);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-body-md {
+    font-weight: var(--font-weight-light);
+    font-size: var(--fontsize-body-md);
+    line-height: var(--line-height-body-md);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-body-sm {
+    font-weight: var(--font-weight-light);
+    font-size: var(--fontsize-body-sm);
+    line-height: var(--line-height-body-sm);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.type-body-label {
+    font-weight: var(--font-weight-light);
+    font-size: var(--fontsize-label);
+    line-height: var(--line-height-label);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.semibold {
+    font-weight: var(--font-weight-semibold);
+}
+
+.uppercase {
+    text-transform: uppercase;
+}
+
+/* Every checkbox uses the brand teal unless a pattern in forms.css
+   says otherwise. Don't set accent-color in page stylesheets. */
+input[type="checkbox"] {
+    accent-color: var(--interactive-default);
+    cursor: pointer;
+}

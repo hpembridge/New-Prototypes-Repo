@@ -1,0 +1,3085 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rollout Manager</title>
+    <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="../../../shared/styles/index.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+    <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+    <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
+    <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
+    <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+    <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=optional" rel="stylesheet" />
+    <link rel="stylesheet" href="components/status-dot/status-dot.css" />
+    <link rel="stylesheet" href="components/avatar/avatar.css" />
+    <link rel="stylesheet" href="components/flyout/flyout.css" />
+    <link rel="stylesheet" href="components/switch/switch.css" />
+    <link rel="stylesheet" href="rollout-manager.css" />
+    <!-- Seed rollouts. Each registers itself in window.ROLLOUTS by id;
+         ?rollout=<id> picks one (the dashboard links here that way), and
+         with no id the first one loads. -->
+    <script src="rollout-data-puttshack.js"></script>
+    <script src="rollout-data-famous-daves.js"></script>
+    <script src="rollout-data.js"></script>
+    <script>
+      (function(){
+        const all = window.ROLLOUTS || {};
+        const id = new URLSearchParams(location.search).get("rollout");
+        window.ROLLOUT_DATA = all[id] || Object.values(all)[0];
+      })();
+    </script>
+    <!-- Customer / CSR / people lookups for the Overview. -->
+    <script src="rollout-customers.js"></script>
+    <!-- Job directory: what a new master ticket's job number is checked against. -->
+    <script src="rollout-jobs.js"></script>
+    <!-- Milestone status rules, shared with the dashboard. -->
+    <script src="rollout-status.js"></script>
+      <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+  <body>
+  <!-- ══ AppShell (shared/components/app-shell) ══ -->
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="rollout-manager"></div>
+      </aside>
+
+      <main class="app-content">
+        <!-- ── Page chrome: breadcrumbs + global search ── -->
+        <div class="app-page-chrome">
+          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+            <ol class="breadcrumb-bar__list">
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" data-route="tools">
+                  <i class="breadcrumb-bar__icon fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Tools</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item">
+                <a class="breadcrumb-bar__link" href="index.html">
+                  <i class="breadcrumb-bar__icon fa-regular fa-truck-ramp-box" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label">Rollouts</span>
+                </a>
+                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
+              </li>
+              <li class="breadcrumb-bar__item">
+                <span class="breadcrumb-bar__current" aria-current="page">
+                  <i class="breadcrumb-bar__icon fa-regular fa-file" aria-hidden="true"></i>
+                  <span class="breadcrumb-bar__label" id="rolloutCrumb"></span>
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <div class="global-entity-search-bar">
+            <div class="pt-entity-search-host">
+                <div class="pt-entity-search">
+                    <div class="searchbar-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
+
+                        <!-- Selected hit (Core: #selectedHitBar) -->
+                        <div class="selected-hit" hidden>
+                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                            <div class="detail-group">
+                                <div class="id-number type-body-md-semibold"></div>
+                                <div class="description type-body-md"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
+                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
+                        </button>
+                    </div>
+
+                    <div class="drop-list" hidden>
+                        <div class="results-wrapper">
+                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
+                            <template class="result-template">
+                                <div class="result">
+                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
+                                    <div class="detail-group">
+                                        <div class="id-number type-body-md-semibold"></div>
+                                        <div class="description type-body-md"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
+                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
+                        </div>
+
+                        <div class="results-footer type-body-sm">
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
+                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
+                                <span class="value">navigate</span>
+                            </span>
+                            <span class="tip-group">
+                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
+                                <span class="value">open</span>
+                            </span>
+                            <span class="result-count">
+                                <span class="value" data-search-count>0</span> results
+                            </span>
+                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
+                                <option value="all">All Results</option>
+                                <option value="jobs">Jobs</option>
+                                <option value="customers">Customers</option>
+                                <option value="managementgroups">Management Groups</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="app-content-body app-content-body--chromeless">
+
+
+    <div class="main-content">
+
+      <!-- ══ Topbar ═══════════════════════════════════════════
+           Back to the dashboard, the rollout name, and the two
+           rollout outputs.
+           ───────────────────────────────────────────────────── -->
+      <header class="rollout-topbar">
+        <div class="page-width rollout-topbar__inner">
+          <a class="btn-ghost rollout-back" href="index.html">
+            <i class="fa-regular fa-arrow-left" aria-hidden="true"></i> All rollouts
+          </a>
+          <span class="rollout-topbar__divider" aria-hidden="true"></span>
+          <div class="rollout-title">
+            Rollout Manager <span class="rollout-title__sub" id="rolloutName"></span>
+          </div>
+
+          <div class="topbar-spacer"></div>
+
+          <!-- What a finished rollout is for. Undo and redo stay on
+               Cmd/Ctrl+Z and on the Undo action in each toast; the
+               toolbar carries the two outputs instead. -->
+          <button class="btn-secondary" type="button" id="shipTracker">
+            <i class="fa-regular fa-truck"></i> Create Ship Tracker
+          </button>
+          <button class="btn-primary" type="button" id="createTickets">
+            <i class="fa-regular fa-file-plus"></i> Create Tickets
+          </button>
+        </div>
+      </header>
+      <!-- ══ /Topbar ══════════════════════════════════════════ -->
+
+      <!-- ══ View tabs ════════════════════════════════════════
+           The shared .tab-btn in a .tab-row, same as the unit type
+           tabs on the inventory item page. renderChrome() toggles
+           .active (and aria-pressed for assistive tech).
+           ───────────────────────────────────────────────────── -->
+      <div class="rollout-tabs">
+        <div class="page-width">
+          <div class="tab-row" role="group" aria-label="View">
+            <button class="tab-btn active" type="button" id="tabOverview" aria-pressed="true">Overview</button>
+            <button class="tab-btn" type="button" id="tabMaster" aria-pressed="false">Tickets</button>
+            <button class="tab-btn" type="button" id="tabShip" aria-pressed="false">Delivery</button>
+            <button class="tab-btn" type="button" id="tabDist" aria-pressed="false">Distribution</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══ Overview ═════════════════════════════════════════
+           The rollout at a glance: who it is for, where it is in its
+           timeline, and what is being made for whom. Static markup;
+           renderOverview() fills the values from `state`, so what is
+           here follows edits on the other tabs. The milestone list is
+           the dashboard's eleven milestones in the same groups, plus
+           two key dates (On Property, Goes Live) under Shipping.
+           ───────────────────────────────────────────────────── -->
+      <div class="overview" id="overview" hidden>
+        <div class="page-width overview__inner">
+
+          <!-- OverviewHeader — the rollout name (left) and customer (right),
+               both editable in place (.detail-field). The customer is
+               typed and completed from the customer list; a name that is
+               not a customer is refused. -->
+          <header class="ov-header">
+            <input class="detail-field ov-header__name" id="ovName" type="text" autocomplete="off"
+                   aria-label="Rollout name" data-ov-edit="name" />
+            <input class="detail-field ov-header__customer" id="ovCustomer" type="text" autocomplete="off"
+                   aria-label="Customer" list="ovCustomerOptions" data-ov-edit="customer" />
+            <datalist id="ovCustomerOptions"><!-- one <option> per customer --></datalist>
+          </header>
+          <!-- /OverviewHeader -->
+
+          <!-- OverviewTimeline — a sheet: one column per milestone under its
+               department, rows for Target and Actual (editable date
+               fields, saved on change), a read-only Status row worked
+               out by rollout-status.js, and a Note row (a textarea
+               that wraps and grows with its text, saved on change). -->
+          <section class="overview-card" aria-labelledby="ovTimelineTitle">
+            <header class="overview-card__head">
+              <h2 class="overview-card__title" id="ovTimelineTitle">Project timeline</h2>
+              <span class="overview-card__sub" data-ov="timelineSummary"></span>
+            </header>
+            <div class="ov-timeline__scroller">
+            <table class="ov-timeline">
+              <!-- On Property and Goes Live are key dates, not action
+                   items: a target only (the Actual cell is blank), no
+                   status, not counted as done. -->
+              <!-- Fixed layout: the row-head column is set, the thirteen
+                   milestone columns share the rest equally. -->
+              <colgroup>
+                <col class="ov-timeline__col-head" />
+                <col span="13" class="ov-timeline__col" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2" class="ov-timeline__corner"><span class="visually-hidden">Date</span></th>
+                  <th scope="colgroup" colspan="4" class="ov-timeline__group group-start">Pre-Production <span class="ov-timeline__owner">CSR / PrePress</span></th>
+                  <th scope="colgroup" colspan="3" class="ov-timeline__group group-start">Print Production</th>
+                  <th scope="colgroup" colspan="3" class="ov-timeline__group group-start">Shipping</th>
+                  <th scope="colgroup" colspan="3" class="ov-timeline__group group-start">Accounting</th>
+                </tr>
+                <tr>
+                  <th scope="col" class="ov-timeline__milestone group-start" data-milestone="filesReceived">Files Received</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="tickets">Tickets</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="initialProofOut">Initial Proof Out</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="filesApproved">Files Approved</th>
+                  <th scope="col" class="ov-timeline__milestone group-start" data-milestone="printed">Printed</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="cut">Cut</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="finishing">Finishing</th>
+                  <th scope="col" class="ov-timeline__milestone group-start" data-milestone="shipDate">Ship Date</th>
+                  <th scope="col" class="ov-timeline__milestone ov-timeline__milestone--key" data-milestone="onProperty">On Property</th>
+                  <th scope="col" class="ov-timeline__milestone ov-timeline__milestone--key" data-milestone="goesLive">Goes Live</th>
+                  <th scope="col" class="ov-timeline__milestone group-start" data-milestone="billingPrep">Billing Prep</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="inBilling">In Billing</th>
+                  <th scope="col" class="ov-timeline__milestone" data-milestone="billingCompleted">Billing Done</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="ov-timeline__row ov-timeline__row--target">
+                  <th scope="row" class="ov-timeline__rowhead">Target</th>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="filesReceived" data-field="target" aria-label="Files Received target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="tickets" data-field="target" aria-label="Tickets target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="initialProofOut" data-field="target" aria-label="Initial Proof Out target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="filesApproved" data-field="target" aria-label="Files Approved target" /></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="printed" data-field="target" aria-label="Printed target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="cut" data-field="target" aria-label="Cut target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="finishing" data-field="target" aria-label="Finishing target" /></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="shipDate" data-field="target" aria-label="Ship Date target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="onProperty" data-field="target" aria-label="On Property target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="goesLive" data-field="target" aria-label="Goes Live target" /></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="billingPrep" data-field="target" aria-label="Billing Prep target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="inBilling" data-field="target" aria-label="In Billing target" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="billingCompleted" data-field="target" aria-label="Billing Done target" /></td>
+                </tr>
+                <tr class="ov-timeline__row ov-timeline__row--actual">
+                  <th scope="row" class="ov-timeline__rowhead">Actual</th>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="filesReceived" data-field="actual" aria-label="Files Received actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="tickets" data-field="actual" aria-label="Tickets actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="initialProofOut" data-field="actual" aria-label="Initial Proof Out actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="filesApproved" data-field="actual" aria-label="Files Approved actual" /></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="printed" data-field="actual" aria-label="Printed actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="cut" data-field="actual" aria-label="Cut actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="finishing" data-field="actual" aria-label="Finishing actual" /></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="shipDate" data-field="actual" aria-label="Ship Date actual" /></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--na" aria-label="On Property: no actual"></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--na" aria-label="Goes Live: no actual"></td>
+                  <td class="ov-timeline__cell group-start"><input class="cell-field" type="date" data-milestone="billingPrep" data-field="actual" aria-label="Billing Prep actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="inBilling" data-field="actual" aria-label="In Billing actual" /></td>
+                  <td class="ov-timeline__cell"><input class="cell-field" type="date" data-milestone="billingCompleted" data-field="actual" aria-label="Billing Done actual" /></td>
+                </tr>
+                <tr class="ov-timeline__row ov-timeline__row--status">
+                  <th scope="row" class="ov-timeline__rowhead">Status</th>
+                  <td class="ov-timeline__status group-start" data-milestone="filesReceived"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="tickets"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="initialProofOut"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="filesApproved"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status group-start" data-milestone="printed"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="cut"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="finishing"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status group-start" data-milestone="shipDate"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__keydate">Key date</td>
+                  <td class="ov-timeline__keydate">Key date</td>
+                  <td class="ov-timeline__status group-start" data-milestone="billingPrep"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="inBilling"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                  <td class="ov-timeline__status" data-milestone="billingCompleted"><span class="status-dot"></span> <span class="ov-timeline__status-text"></span></td>
+                </tr>
+                <tr class="ov-timeline__row ov-timeline__row--note">
+                  <th scope="row" class="ov-timeline__rowhead">Note</th>
+                  <td class="ov-timeline__cell ov-timeline__cell--note group-start"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="filesReceived" data-field="note" aria-label="Files Received note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="tickets" data-field="note" aria-label="Tickets note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="initialProofOut" data-field="note" aria-label="Initial Proof Out note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="filesApproved" data-field="note" aria-label="Files Approved note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note group-start"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="printed" data-field="note" aria-label="Printed note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="cut" data-field="note" aria-label="Cut note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="finishing" data-field="note" aria-label="Finishing note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note group-start"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="shipDate" data-field="note" aria-label="Ship Date note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="onProperty" data-field="note" aria-label="On Property note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="goesLive" data-field="note" aria-label="Goes Live note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note group-start"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="billingPrep" data-field="note" aria-label="Billing Prep note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="inBilling" data-field="note" aria-label="In Billing note"></textarea></td>
+                  <td class="ov-timeline__cell ov-timeline__cell--note"><textarea class="cell-field cell-field--note" rows="1" placeholder="Add note" data-milestone="billingCompleted" data-field="note" aria-label="Billing Done note"></textarea></td>
+                </tr>
+              </tbody>
+            </table>
+            </div>
+          </section>
+          <!-- /OverviewTimeline -->
+
+          <!-- Details stacked on the left, products beside it. -->
+          <div class="overview__split">
+
+          <!-- OverviewDetails — who is on it (CSR, editable; Sales, read
+               from the customer's account), each with their avatar
+               (components/avatar), then the rollup: locations and total
+               quantity across every product. -->
+          <section class="overview-card overview-details" aria-labelledby="ovDetailsTitle">
+            <header class="overview-card__head">
+              <h2 class="overview-card__title" id="ovDetailsTitle">Details</h2>
+            </header>
+            <dl class="detail-list">
+              <div class="detail-list__item">
+                <dt class="detail-list__label"><label for="ovCsr">CSR</label></dt>
+                <dd class="detail-list__value detail-person">
+                  <span class="avatar" data-ov-avatar="csr"></span>
+                  <select class="detail-field detail-field--select" id="ovCsr" data-ov-edit="csr">
+                    <option value="">—</option>
+                    <!-- one <option> per CSR -->
+                  </select>
+                </dd>
+              </div>
+              <div class="detail-list__item">
+                <dt class="detail-list__label">Sales</dt>
+                <dd class="detail-list__value detail-list__value--derived detail-person">
+                  <span class="avatar" data-ov-avatar="sales"></span>
+                  <span data-ov="sales"></span>
+                </dd>
+              </div>
+            </dl>
+
+            <!-- Rollup totals -->
+            <dl class="rollup">
+              <div class="rollup__tile">
+                <dt class="rollup__label">Locations</dt>
+                <dd class="rollup__value" data-ov="locations"></dd>
+              </div>
+              <div class="rollup__tile">
+                <dt class="rollup__label">Total quantity</dt>
+                <dd class="rollup__value" data-ov="total"></dd>
+              </div>
+            </dl>
+          </section>
+          <!-- /OverviewDetails -->
+
+          <!-- OverviewProducts — one card per product (ovProductCardTemplate)
+               in a wrapping grid, collapsed to its summary by default;
+               opening a card lists its versions (ovVersionLineTemplate). The card list scrolls; the timeline
+               and details above and beside it stay put. -->
+          <section class="overview-card overview-products" aria-labelledby="ovProductsTitle">
+            <header class="overview-card__head">
+              <h2 class="overview-card__title" id="ovProductsTitle">Products</h2>
+              <span class="overview-card__sub" data-ov="productSummary"></span>
+            </header>
+            <div class="product-cards" data-ov-products>
+              <!-- ovProductCardTemplate cards go here -->
+            </div>
+          </section>
+          <!-- /OverviewProducts -->
+
+          </div>
+
+        </div>
+      </div>
+      <!-- ══ /Overview ════════════════════════════════════════ -->
+
+      <!-- ══ Grid ═════════════════════════════════════════════
+           A view is a LIST of tables. The master tickets view is the
+           ticket table — where tickets are added, removed and given
+           their job header fields and tiers — followed by one table per
+           detail position, because several parts can go into the one
+           piece that ships and each part has its own specs. Shipping
+           (how each address ships) and Distribution (what each address
+           gets: quantity, and tier where the ticket has tiers) are one
+           table each.
+
+           Each table is built in JS because its rows and columns are
+           the data (tickets × fields, or fields × addresses), but its
+           shell is the template below and its cell markup is one
+           shape, repeated:
+
+             <td class="cell num" data-t="1" data-r="3" data-c="2">
+               <span class="val">400</span>
+             </td>
+
+           data-t is which table; that <td> is the *ngFor body when
+           this becomes Angular.
+           ───────────────────────────────────────────────────── -->
+      <div class="viewhost" id="viewhost"></div>
+
+      <!-- One section per table: heading, then the scroller that holds
+           the table. renderTables() clones this once per table. -->
+      <template id="tableSectionTemplate">
+        <section class="grid-section">
+          <header class="grid-section__head">
+            <h2 class="grid-section__title"></h2>
+            <span class="grid-section__sub"></span>
+          </header>
+          <div class="gridwrap"><div class="page-width grid-host"></div></div>
+        </section>
+      </template>
+
+      <!-- ══ Tier cell ════════════════════════════════════════
+           The Versions column on the master tickets table. Read-only:
+           how many versions the ticket has ("One version" when it has
+           none, "4 versions", "20 versions · one per location"), then
+           the edit button, which opens the Versions flyout. tierCell()
+           clones this.
+           ───────────────────────────────────────────────────── -->
+      <template id="tierCellTemplate">
+        <span class="val tier-cell">
+          <span class="tier-cell__count"></span>
+          <button class="icon-btn tier-edit" type="button" aria-label="Edit versions" title="Edit versions">
+            <i class="fa-regular fa-pen" aria-hidden="true"></i>
+          </button>
+        </span>
+      </template>
+      <!-- ══ Quantity Shipping cell ═════════════════════════════
+           The ticket's total (from Distribution), then its total per
+           version, muted: "3,810 (600 T1 + 3,210 T2)". Filled in
+           buildTable(); in Angular, the total plus an @for over versions.
+           ───────────────────────────────────────────────────── -->
+      <template id="qtySplitTemplate">
+        <span class="val qty-split">
+          <span class="qty-split__total"></span>
+          <span class="qty-split__parts"></span>
+        </span>
+      </template>
+      <!-- ══ Row delete ═══════════════════════════════════════
+           Buttons at the end of a row header, both the shared .icon-btn:
+           edit (address rows on Delivery — opens the Shipping
+           exceptions flyout) and delete (master ticket and address
+           rows). addRowButton() clones them.
+           ───────────────────────────────────────────────────── -->
+      <template id="rowEditTemplate">
+        <button class="icon-btn hd-action" type="button">
+          <i class="fa-regular fa-pen" aria-hidden="true"></i>
+        </button>
+      </template>
+      <template id="rowDeleteTemplate">
+        <button class="icon-btn hd-action hd-delete" type="button">
+          <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+        </button>
+      </template>
+      <!-- ══ /Tier cell ═══════════════════════════════════════ -->
+      <!-- One product: name and job, its totals, then its versions. -->
+      <!-- One product. A native <details>: the summary is the card at
+           rest (name and job on the left, counts and total on the right);
+           opening it shows one line per version. A one-version product
+           has nothing to open (.product-card--single). -->
+      <template id="ovProductCardTemplate">
+        <details class="product-card">
+          <summary class="product-card__summary">
+            <span class="product-card__identity">
+              <span class="product-card__name"></span>
+              <span class="product-card__job"></span>
+            </span>
+            <span class="product-card__figures">
+              <span class="product-card__meta"></span>
+              <span class="product-card__qty"></span>
+              <i class="fa-regular fa-chevron-down product-card__chevron" aria-hidden="true"></i>
+            </span>
+          </summary>
+          <ul class="product-card__versions">
+            <!-- ovVersionLineTemplate lines go here -->
+          </ul>
+        </details>
+      </template>
+
+      <!-- One version of a product: name, job, locations, quantity. -->
+      <template id="ovVersionLineTemplate">
+        <li class="version-line">
+          <span class="version-line__name"></span>
+          <span class="version-line__job"></span>
+          <span class="version-line__locs"></span>
+          <span class="version-line__qty"></span>
+        </li>
+      </template>
+      <!-- ══ /Grid ════════════════════════════════════════════ -->
+
+    </div>
+    <!-- /.main-content -->
+
+    <!-- ══ Versions flyout ═══════════════════════════════════
+         Opened from the Versions cell on the master tickets table
+         (edit button, any chip, or the warning pill; Enter or Space on
+         the selected cell). The shared flyout
+         (components/flyout/flyout.css) at the standard aside width.
+
+         Works on a draft: nothing touches the rollout until Save, and
+         Save is one undo step. Cancel, the close button, the overlay
+         and Esc discard.
+
+         Two modes, set by the switch:
+           Shared versions   → VersionList: add / rename / remove the
+                               ticket's versions. Which location gets
+                               which is set on Distribution (the
+                               Version column), not here.
+           Each location     → no list; every location with a quantity
+                               on the ticket gets a version of its own,
+                               named for the location.
+         ──────────────────────────────────────────────────────── -->
+    <div class="flyout-overlay" id="versionsFlyout">
+      <div class="flyout-panel" role="dialog" aria-modal="true" aria-labelledby="versionsFlyoutTitle">
+
+        <div class="flyout-header">
+          <div class="flyout-heading">
+            <span class="flyout-title" id="versionsFlyoutTitle">Versions</span>
+            <span class="flyout-context" id="versionsFlyoutContext"></span>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Close">
+            <i class="fa-regular fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flyout-body">
+
+          <!-- VersionMode -->
+          <section class="versions-flyout__section versions-flyout__mode">
+            <label class="switch versions-flyout__switch">
+              <input type="checkbox" id="versionsPerLocation" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Every location gets its own version</span>
+            </label>
+            <!-- Shown only while the switch is on. -->
+            <p class="flyout-help" id="versionsModeHelp" hidden></p>
+          </section>
+          <!-- /VersionMode -->
+
+          <!-- VersionList — shared mode only -->
+          <section class="versions-flyout__section" id="versionListSection">
+            <header class="versions-flyout__section-head">
+              <h3 class="versions-flyout__section-title">Versions</h3>
+              <button class="btn-secondary" type="button" id="versionAdd">
+                <i class="fa-regular fa-plus" aria-hidden="true"></i> Add version
+              </button>
+            </header>
+            <p class="flyout-help">
+              Versions are different variations of a product. Each version can have its own production ticket while remaining connected to the same master ticket. This helps ensure the correct content is produced and shipped to the right place.
+            </p>
+            <p class="flyout-empty" id="versionListEmpty">
+              Every location receives the same version
+            </p>
+            <ul class="version-list" id="versionList">
+              <!-- versionRowTemplate rows go here -->
+            </ul>
+            <!-- Shown after a Save attempt with exactly one version. -->
+            <p class="field-error" id="versionListError" hidden>
+              A ticket needs at least two versions. Add another, or remove this one so every location receives the same version.
+            </p>
+          </section>
+          <!-- /VersionList -->
+
+
+        </div>
+
+        <div class="flyout-footer">
+          <span class="flyout-hint">Enter saves · Esc cancels</span>
+          <div class="flyout-actions">
+            <button class="btn-secondary" type="button" data-close>Cancel</button>
+            <button class="btn-primary" type="button" id="versionsSave">Save</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- One version in VersionList: its name (editable), how many
+         locations are on it (and its own job number, if it has one),
+         and remove. In Angular, an @for over the draft's versions. -->
+    <template id="versionRowTemplate">
+      <li class="version-row">
+        <input class="input version-row__name" type="text" aria-label="Version name" />
+        <span class="version-row__meta"></span>
+        <button class="icon-btn version-row__remove" type="button" aria-label="Remove version" title="Remove version">
+          <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+        </button>
+        <p class="field-error version-row__error" hidden></p>
+      </li>
+    </template>
+
+    <!-- ══ /Versions flyout ══════════════════════════════════ -->
+
+    <!-- ══ Shipping exceptions flyout ═════════════════════════
+         Opened from the edit button on an address row on Delivery.
+         One checkbox row per master ticket the address receives
+         (JM's .checkbox-row, from the create-customer modal). A
+         checked one becomes a child row under the address on
+         Shipping, where its fields can differ from the address's.
+         Works on a draft; Save is one undo step. Unchecking one that
+         has changes drops those changes.
+         ──────────────────────────────────────────────────────── -->
+    <div class="flyout-overlay" id="shipExcFlyout">
+      <div class="flyout-panel" role="dialog" aria-modal="true" aria-labelledby="shipExcTitle">
+
+        <div class="flyout-header">
+          <div class="flyout-heading">
+            <span class="flyout-title" id="shipExcTitle">Shipping exceptions</span>
+            <span class="flyout-context" id="shipExcContext"></span>
+          </div>
+          <button class="icon-btn" type="button" data-close aria-label="Close">
+            <i class="fa-regular fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flyout-body">
+          <p class="flyout-help">
+            Check a version to give it its own shipping details. It gets its own row under this address, and any field you leave alone follows the address.
+          </p>
+          <p class="flyout-empty" id="shipExcEmpty" hidden>
+            This address isn't receiving anything yet. Enter quantities on Distribution.
+          </p>
+          <div class="checkbox-list" id="shipExcList">
+            <!-- shipExcRowTemplate rows go here -->
+          </div>
+        </div>
+
+        <div class="flyout-footer">
+          <span class="flyout-hint">Esc cancels</span>
+          <div class="flyout-actions">
+            <button class="btn-secondary" type="button" data-close>Cancel</button>
+            <button class="btn-primary" type="button" id="shipExcSave">Save</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- One ticket the address receives. Title is the ticket and its
+         version; sub is quantity and job, plus how many fields differ
+         once it is an exception. In Angular, an @for over versionsFor(). -->
+    <template id="shipExcRowTemplate">
+      <label class="checkbox-row">
+        <input type="checkbox" />
+        <span class="checkbox-desc">
+          <span class="checkbox-title"></span>
+          <span class="checkbox-sub"></span>
+        </span>
+      </label>
+    </template>
+    <!-- ══ /Shipping exceptions flyout ════════════════════════ -->
+
+<script>
+"use strict";
+
+/* ============================ DATA ============================ */
+
+/* ── Address fields ────────────────────────────────────────────
+   How an address ships, from the job maintenance shipping tab and its
+   ship-edit modal. One value per address: a property ships the same way
+   whichever version it is getting, so none of this varies by version.
+   ------------------------------------------------------------- */
+let FIELDS = [
+  {id:"carrier", name:"Carrier",                num:false},
+  {id:"account", name:"Account",                num:false},
+  {id:"method",  name:"Method",                 num:false},
+  {id:"attn",    name:"Attn",                   num:false},
+  {id:"notes",   name:"Additional information", num:false},
+];
+let FIELD = {};
+function reindexFields(){ FIELD = Object.fromEntries(FIELDS.map(f=>[f.id,f])); }
+reindexFields();
+
+/* The shipping fields a rollout can carry, so "+ Add field" offers the
+   same set job maintenance does. */
+const SHIP_CATALOG = [
+  {id:"carrier", name:"Carrier",                num:false},
+  {id:"account", name:"Account",                num:false},
+  {id:"method",  name:"Method",                 num:false},
+  {id:"attn",    name:"Attn",                   num:false},
+  {id:"notes",   name:"Additional information", num:false},
+];
+
+/* ── Job-level fields (the master tickets table) ────────────────
+   The job ticket header: one value per master ticket, nothing to do
+   with any detail. These are the only columns the master tickets table
+   carries, because a spec belongs to a part and a ticket can have
+   several parts — those live in the detail tables below it.
+
+   The catalog is the JM "Edit job information" modal
+   (PL-JM-1.25/modals/edit-job-modal), in its order, with its labels and
+   its select options. Two notes from that modal:
+     - it labels the job name field "Job Name" while the job header and
+       the duplicate-job modal both call it "Job Description". Using the
+       latter, since that is what the header shows and what this grid's
+       data calls it (version.desc).
+     - the three fields it offers a fixed list for (Job Type, Production
+       Type) edit here as a type-ahead rather than a dropdown: type,
+       take the completion, and a value that is not on the list is
+       refused. For Distribution is a checkbox, as it is there.
+   ------------------------------------------------------------- */
+const JOB_CATALOG = [
+  {id:"forDist",  name:"For Distribution", w:150, bool:true},
+  {id:"po",       name:"PO Number",        w:150},
+  {id:"poName",   name:"PO Name",          w:170},
+  {id:"desc",     name:"Job Description",  w:230},
+  {id:"jobType",  name:"Job Type",         w:200, options:["New Job","Re-run with Changes","Pull-Plate"]},
+  {id:"oldJob",   name:"Old Job Num",      w:150},
+  {id:"prodType", name:"Production Type",  w:180, options:["Printing","Digital","Embroidery"]},
+  {id:"menuCode", name:"Menu Code",        w:150},
+];
+/* The three the rollout is usually read by. The rest are a click away
+   under "+ Add field". */
+let JOBFIELDS = ["desc","jobType","prodType"].map(id=>({...JOB_CATALOG.find(f=>f.id===id)}));
+let JOBFIELD = {};
+function reindexJobFields(){ JOBFIELD = Object.fromEntries(JOBFIELDS.map(f=>[f.id,f])); }
+reindexJobFields();
+
+/* Old Job Num only applies to a re-run or a pull-plate — the modal
+   collapses the field when Job Type is New Job, so the column greys out
+   on those rows rather than accepting a value that means nothing. */
+/* A checkbox field stores "Yes" or nothing, so it survives a copy to
+   TSV and back, and a pasted "true"/"1"/"x" still lands as checked. */
+const isOn = v => /^(yes|y|true|1|x|checked|on)$/i.test(String(v??"").trim());
+
+const JOB_TYPE_DEFAULT = "New Job";
+function oldJobApplies(vId){
+  const t = jobVal(vId, "jobType") || JOB_TYPE_DEFAULT;
+  return t !== JOB_TYPE_DEFAULT;
+}
+
+/* Job Description is stored on the version itself because everything
+   else refers to it; the rest live in a bag on the version. */
+function jobVal(vId, fId){
+  const v=VER(vId); if(!v) return "";
+  return fId==="desc" ? (v.desc||"") : ((v.fields&&v.fields[fId]) ?? "");
+}
+function setJobValue(vId, fId, raw){
+  const v=VER(vId); if(!v) return;
+  const val=String(raw).trim();
+  if(fId==="desc"){ v.desc=val; return; }
+  if(!v.fields) v.fields={};
+  if(val==="") delete v.fields[fId];
+  else v.fields[fId]=val;
+}
+
+/* ── Detail specs ──────────────────────────────────────────────
+   A master ticket is a job ticket, so its specs live on that ticket's
+   details, exactly as they do in job maintenance: each detail has its
+   own General / Paper / Print Finishing / Bindery sections. A detail is
+   one of the parts that go into the piece being shipped, so each detail
+   position gets its own table and a spec column belongs to exactly one
+   of them — the column no longer has to name its detail.
+
+   Details are added and removed on the job ticket itself, not here. The
+   rollout manager renders a table for each detail position its tickets
+   already have, and lists only the tickets that have it.
+   ------------------------------------------------------------- */
+const SPEC_CATALOG = {
+  "General":         ["Quantity","Number of Panels","Number of Sides","Size Desc","Menu Size","Insert Size"],
+  "Paper":           ["Size","Type","Weight","Color","Other"],
+  "Print Finishing": ["Lamination Thickness","Lamination Type","UV"],
+  "Bindery":         ["Corner Size","Clip Color","Binding Description"],
+};
+const specKey   = sp => sp.section+"|"+sp.field;
+const specLabel = sp => sp.section==="General" ? sp.field : sp.section+" "+sp.field;
+
+let SPECS = (window.ROLLOUT_DATA?.specs || []).map(sp=>({...sp}));
+
+const SPEC = id => SPECS.find(x=>x.id===id);
+const specsFor = d => SPECS.filter(sp=>sp.detail===d);
+
+/* Which detail positions exist anywhere in the rollout, and who has
+   each one. A position with no tickets on it has no table. */
+function detailCount(){
+  return state.versions.reduce((n,v)=>Math.max(n, v.details.length), 0);
+}
+function detailPositions(){
+  const out=[];
+  for(let i=0;i<detailCount();i++) if(versionsWithDetail(i).length) out.push(i);
+  return out;
+}
+function versionsWithDetail(d){ return state.versions.filter(v=>v.details[d]); }
+/* The name a detail position goes by, when every ticket agrees on one. */
+function detailName(d){
+  const names=[...new Set(versionsWithDetail(d).map(v=>v.details[d].name).filter(Boolean))];
+  return names.length===1 ? names[0] : "";
+}
+
+
+/* The drag affordance on a movable column header. Six dots, the usual
+   grip, held at a fixed width so hovering does not shift the label. */
+const GRIP = `<span class="grip" aria-hidden="true"><svg width="6" height="12" viewBox="0 0 6 12"><circle cx="1.5" cy="2" r="1"/><circle cx="4.5" cy="2" r="1"/><circle cx="1.5" cy="6" r="1"/><circle cx="4.5" cy="6" r="1"/><circle cx="1.5" cy="10" r="1"/><circle cx="4.5" cy="10" r="1"/></svg></span>`;
+
+/* Seed data lives in rollout-data.js — a real rollout, so the prototype
+   can be judged at the size the job actually is. */
+const SEED = window.ROLLOUT_DATA || {rollout:{}, versions:[], addresses:[], qtys:{}, addrValues:{}};
+
+let state = {
+  /* Every version carries a tiers array, empty when it has none. */
+  versions: JSON.parse(JSON.stringify(SEED.versions)).map(v=>({tiers:[], ...v})),
+  addresses: JSON.parse(JSON.stringify(SEED.addresses)),
+
+  /* The distribution list itself: a quantity per version per address,
+     keyed "vId::aId". A quantity is also the membership record — an
+     address with no quantity for a version is not receiving it, so
+     there is no separate list of who gets what to keep in step. */
+  qtys: {...SEED.qtys},
+
+  /* Which tier an address gets on a tiered ticket, keyed "vId::aId"
+     like qtys, valued with a tier id from that version's tiers. */
+  tierOf: {...(SEED.tierOf||{})},
+
+  /* Address-scoped values, keyed "aId::fId". */
+  addrValues: {...SEED.addrValues},
+
+  /* Shipping exceptions: a master ticket an address receives that ships
+     differently from the rest of that address. Keyed "aId::vId"; the
+     value holds only the fields changed for it ({fId: value}). A field
+     not in it follows the address. Presence of the key IS the exception. */
+  shipExc: JSON.parse(JSON.stringify(SEED.shipExc || {})),
+
+  /* Milestone dates for the Overview timeline, {key: {target, actual,
+     note}}. Read-only here; edited on the dashboard. */
+  milestones: JSON.parse(JSON.stringify((SEED.rollout && SEED.rollout.milestones) || {})),
+
+  /* Rollout identity — name, customer, CSR — editable on the Overview.
+     Sales is not stored: salesFor() reads it from the customer. */
+  rollout: {name:(SEED.rollout||{}).name||"", customer:(SEED.rollout||{}).customer||"",
+            csr:(SEED.rollout||{}).csr||""},
+
+  view:"overview",
+};
+
+const nextId = (p, arr)=>{let n=1; const ids=new Set(arr.map(x=>x.id)); while(ids.has(p+n)) n++; return p+n;};
+const VER = id => state.versions.find(v=>v.id===id);
+const ADDR = id => state.addresses.find(a=>a.id===id);
+/* A version IS a job, so it goes by its six-digit job number everywhere;
+   the description is supporting detail. */
+const verName = v => (typeof v==="string" ? VER(v) : v).job;
+const verFull = v => { const x = typeof v==="string" ? VER(v) : v; return x.job + (x.desc?" · "+x.desc:""); };
+const nextJob = () => String(Math.max(204000, ...state.versions.map(v=>+v.job||0)) + 1);
+
+const qtyKey = (vId,aId) => vId+"::"+aId;
+const getQty = (vId,aId) => state.qtys[qtyKey(vId,aId)] ?? "";
+const addrVal = (aId,fId) => state.addrValues[aId+"::"+fId] ?? "";
+/* Receiving a version IS having a quantity for it. */
+const receives = (vId,aId) => String(getQty(vId,aId)).trim()!=="";
+const versionsFor = aId => state.versions.filter(v=>receives(v.id, aId));
+const addressesOn = vId => state.addresses.filter(a=>receives(vId, a.id));
+
+function setQty(vId, aId, raw){
+  const val=String(raw).trim();
+  if(val==="") delete state.qtys[qtyKey(vId,aId)];
+  else state.qtys[qtyKey(vId,aId)]=val;
+}
+function setAddrValue(aId, fId, raw){
+  const val=String(raw).trim();
+  if(val==="") delete state.addrValues[aId+"::"+fId];
+  else state.addrValues[aId+"::"+fId]=val;
+}
+
+/* What a version is printing: the sum of its addresses' quantities. */
+function versionTotal(vId){
+  return state.addresses.reduce((n,a)=>{
+    const v = parseFloat(String(getQty(vId, a.id)).replace(/[^0-9.\-]/g,""));
+    return n + (isNaN(v) ? 0 : v);
+  }, 0);
+}
+
+/* What a master ticket ships per version: "(600 T1 + 3,210 T2)", plus
+   "200 no version" while some locations have none. Empty for a ticket
+   with no versions. Shown beside the total in Quantity Shipping. */
+function versionSplit(vId){
+  if(!hasTiers(vId)) return "";
+  const sum = list => list.reduce((n,a)=>{ const q=parseFloat(String(getQty(vId, a.id)).replace(/[^0-9.\-]/g,"")); return n+(isNaN(q)?0:q); }, 0);
+  const parts = tiersOf(vId).map(t=>`${sum(addressesOnTier(vId, t.id)).toLocaleString()} ${t.name}`);
+  const none = untiered(vId);
+  if(none.length) parts.push(`${sum(none).toLocaleString()} no version`);
+  return `(${parts.join(" + ")})`;
+}
+
+/* ── Tiers ─────────────────────────────────────────────────────
+   A tier is a content variant of a master ticket: T1 and T2 of the
+   Main Menu Card share every spec and differ only in what is printed
+   on them, so a tier has a name and nothing else. Specs stay on the
+   master ticket's details.
+
+   A ticket with no tiers has no versions and gets no Tier column on
+   the distribution. Membership is still the quantity; the tier only
+   says WHICH version an address that receives it gets.
+   ------------------------------------------------------------- */
+const tiersOf  = vId => (VER(vId) && VER(vId).tiers) || [];
+const hasTiers = vId => tiersOf(vId).length > 0;
+const TIER     = (vId,tId) => tiersOf(vId).find(t=>t.id===tId);
+const getTier  = (vId,aId) => state.tierOf[qtyKey(vId,aId)] ?? "";
+const tierName = (vId,aId) => (TIER(vId, getTier(vId,aId)) || {}).name || "";
+function setTier(vId, aId, tId){
+  if(!tId) delete state.tierOf[qtyKey(vId,aId)];
+  else state.tierOf[qtyKey(vId,aId)] = tId;
+}
+const addressesOnTier = (vId,tId) => addressesOn(vId).filter(a=>getTier(vId,a.id)===tId);
+/* Receiving a tiered ticket with no tier is half an entry — it cannot
+   become a ticket until someone says which version it gets. */
+const needsTier = (vId,aId) => hasTiers(vId) && receives(vId,aId) && !TIER(vId, getTier(vId,aId));
+const untiered  = vId => addressesOn(vId).filter(a=>needsTier(vId, a.id));
+const findTierByName = (vId, name) => {
+  const n=String(name??"").trim().toLowerCase();
+  return tiersOf(vId).find(t=>t.name.toLowerCase()===n) || null;
+};
+/* What a production ticket is called: master, then version if any —
+   "Main Menu Card - T1", "Dessert Menu Card". One per version. */
+const ticketName = (vId, tier) =>
+  [VER(vId).desc || VER(vId).job, tier ? tier.name : ""].filter(Boolean).join(" - ");
+
+/* ── Shipping exceptions ───────────────────────────────────────
+   See state.shipExc. An exception is listed only while the address
+   still receives that ticket; its data is kept (and comes back) if the
+   quantity is cleared and re-entered.
+   ------------------------------------------------------------- */
+const excKey  = (aId,vId) => aId+"::"+vId;
+const hasExc  = (aId,vId) => !!state.shipExc[excKey(aId,vId)];
+const excsFor = aId => versionsFor(aId).filter(v=>hasExc(aId, v.id));
+/* The exception's own value, or undefined where it follows the address. */
+function excVal(aId, vId, fId){
+  const o=state.shipExc[excKey(aId,vId)];
+  return o && Object.prototype.hasOwnProperty.call(o, fId) ? o[fId] : undefined;
+}
+/* Clearing a field puts it back to following the address. */
+function setExcValue(aId, vId, fId, raw){
+  const o=state.shipExc[excKey(aId,vId)]; if(!o) return;
+  const val=String(raw).trim();
+  if(val==="") delete o[fId]; else o[fId]=val;
+}
+/* What an address receives, as the Receives column and the flyout say
+   it: "Main Menu Card — T1", and with its quantity "200 Main Menu Card — T1". */
+const fmtQty = q => isNaN(+q) || String(q).trim()==="" ? String(q) : (+q).toLocaleString();
+const lineName = (aId, v) => { const t=tierName(v.id, aId); return (v.desc || v.job) + (t ? " — "+t : ""); };
+const lineFor  = (aId, v) => `${fmtQty(getQty(v.id, aId))} ${lineName(aId, v)}`;
+/* The address row lists only what ships with it: a ticket that is an
+   exception is on its own child row instead. */
+const receivesText = aId => versionsFor(aId).filter(v=>!hasExc(aId, v.id)).map(v=>lineFor(aId, v)).join(", ");
+
+/* Production tickets: one per version, and one for a master ticket with
+   no versions. Each-location tickets count one per location. */
+const productionCount = () => state.versions.reduce((n,v)=>n + Math.max(1, tiersOf(v.id).length), 0);
+
+/* ============================ HISTORY ============================ */
+const snap = ()=>JSON.stringify({v:state.versions,a:state.addresses,
+  q:state.qtys,t:state.tierOf,av:state.addrValues,x:state.shipExc,ms:state.milestones,ro:state.rollout,f:FIELDS,jf:JOBFIELDS,s:SPECS});
+let past=[], future=[], pending=null;
+function begin(){ pending = snap(); }
+function commit(){
+  if(pending==null) return;
+  /* Part of the same step, so undo takes it back with the edit. */
+  state.versions.forEach(v=>{ if(v.perLocation) syncPerLocation(v); });
+  if(pending!==snap()){ past.push(pending); if(past.length>80) past.shift(); future=[]; }
+  pending=null; render();
+}
+function restore(js){
+  const o=JSON.parse(js);
+  state.versions=o.v; state.addresses=o.a; state.qtys=o.q; state.tierOf=o.t||{}; state.addrValues=o.av; state.shipExc=o.x||{};
+  state.milestones=o.ms||{}; state.rollout=o.ro||state.rollout;
+  FIELDS=o.f; reindexFields();
+  JOBFIELDS=o.jf||JOBFIELDS; reindexJobFields();
+  SPECS=o.s;
+}
+function undo(){ if(!past.length) return; const cur=snap(); restore(past.pop()); future.push(cur); sel=null; render(); }
+function redo(){ if(!future.length) return; const cur=snap(); restore(future.pop()); past.push(cur); sel=null; render(); }
+
+/* ============================ GRID MODEL ============================ */
+/* A view compiles to a LIST of tables, each {id, kind, title, sub, note,
+   rowHead, rows, cols, cellAt}. Rows and cols carry a `kind` so the
+   renderer knows what it is drawing, `movable` to make a header a drag
+   handle, and `pinned` to keep a column where it is.
+
+     master view → the master tickets table, then one table per detail
+                   position. Adding and removing tickets, and the job
+                   header fields, happen on the first table; everything
+                   about a part happens on that part's table.
+     ship view   → shipping: addresses × shipping fields, one table.
+     dist view   → distribution: addresses × (quantity, tier) per
+                   master ticket, one table.
+   ------------------------------------------------------------------ */
+
+function masterTable(){
+  return {
+    id:"master", kind:"master",
+    title:"Master tickets",
+    sub:`${plural(state.versions.length, "master ticket")} · ${plural(productionCount(), "production ticket")}`,
+    rowHead:"Master Ticket",
+    rows: state.versions.map(v=>({key:v.id, kind:"version", label:v.job}))
+           .concat([{key:"__add", kind:"addrow", label:"+ Add Master Ticket"}]),
+    /* Job Description first, beside the ticket number: it says what
+       the ticket is. Pinned, and still an editable job field. Then
+       Quantity, a read-only roll-up of the distribution list, pinned:
+       it is what the rest of the row is read against. */
+    cols: JOBFIELDS.filter(f=>f.id==="desc").map(f=>({key:f.id, kind:"jobfield", label:f.name,
+                     w:f.w||230, pinned:true}))
+           .concat([{key:"__qtytotal", kind:"derived", label:"Quantity Shipping", w:300, pinned:true},
+           /* Tiers are the ticket's own, so they sit with the ticket
+              rather than on a table of their own. Pinned beside the
+              quantity: they are how that quantity splits. */
+           {key:"__tiers", kind:"tiers", label:"Versions", w:260, pinned:true}])
+           .concat(JOBFIELDS.filter(f=>f.id!=="desc").map(f=>({key:f.id, kind:"jobfield", label:f.name, num:f.num,
+                     w:f.w||180, movable:true, options:f.options, bool:f.bool})))
+           .concat([{key:"__addfield", kind:"addcol", label:"+ Add field", w:118}]),
+    cellAt(rk, ck){
+      if(rk==="__add"||ck==="__addfield") return {kind:"blank"};
+      if(ck==="__qtytotal"){
+        /* The ticket's total, then its total per version. */
+        const total = versionTotal(rk);
+        return {kind:"data", value:String(total), display:total.toLocaleString(),
+                editable:false, derived:true, split:versionSplit(rk)};
+      }
+      if(ck==="__tiers"){
+        const names = tiersOf(rk).map(t=>t.name).join(", ");
+        return {kind:"data", value:names, display:names, editable:false, tiers:true, version:rk};
+      }
+      if(ck==="oldJob" && !oldJobApplies(rk)){
+        return {kind:"data", value:"", display:"n/a", editable:false, na:true};
+      }
+      const f = JOBFIELD[ck] || {};
+      const val = jobVal(rk, ck);
+      if(f.bool) return {kind:"data", value:val, display:val, editable:true,
+                         bool:true, checked:isOn(val)};
+      return {kind:"data", value:val, display:val, editable:true, options:f.options};
+    }
+  };
+}
+
+function detailTable(d){
+  const vs = versionsWithDetail(d);
+  const nm = detailName(d);
+  return {
+    id:"d"+d, kind:"detail", detail:d,
+    title:`Detail ${d+1}${nm?" · "+nm:""}`,
+    sub:`${vs.length} of ${state.versions.length} master ticket${state.versions.length===1?"":"s"}`,
+    rowHead:"Master Ticket",
+    rows: vs.map(v=>({key:v.id, kind:"version", label:v.job})),
+    /* The two identifying columns are read-only context carried over
+       from the master ticket, so they are pinned and not selectable —
+       there is nothing on them to edit, copy or clear. Detail
+       Description is this ticket's own name for the part, so it IS
+       editable, but it stays pinned in front of the specs. */
+    cols: [{key:"__jobdesc",    kind:"context",    label:"Job Description",    w:230, pinned:true},
+           {key:"__detailname", kind:"detailname", label:"Detail Description", w:180, pinned:true}]
+          .concat(specsFor(d).map(sp=>({key:sp.id, kind:"spec", label:specLabel(sp),
+                    w:180, movable:true})))
+          .concat([{key:"__addfield", kind:"addcol", label:"+ Add field", w:118}]),
+    cellAt(rk, ck){
+      if(ck==="__addfield") return {kind:"blank"};
+      const v=VER(rk), det=v && v.details[d];
+      if(!det) return {kind:"blank"};
+      if(ck==="__jobdesc"){
+        return {kind:"data", value:v.desc||"", display:v.desc||"", editable:false, context:true};
+      }
+      if(ck==="__detailname"){
+        return {kind:"data", value:det.name||"", display:det.name||"", editable:true};
+      }
+      const sp=SPEC(ck);
+      const val = sp ? (det.specs[specKey(sp)] ?? "") : "";
+      return {kind:"data", value:val, display:val, editable:true};
+    }
+  };
+}
+
+/* ── Shipping ──────────────────────────────────────────────────
+   How each address ships. One row per address, then one child row per
+   shipping exception under it (a ticket that address receives which
+   ships differently). First column is Receives — read-only, what the
+   address gets, from Distribution. The shipping fields are fixed: no
+   "+ Add field" and no column reordering on this tab.
+   ------------------------------------------------------------- */
+function shipTable(){
+  return {
+    id:"ship", kind:"ship",
+    title:"Delivery",
+    sub:`${state.addresses.length} address${state.addresses.length===1?"":"es"}`,
+    rowHead:"Address",
+    rows: shipRows(),
+    cols: [{key:"__receives", kind:"receives", label:"Receives", w:340, pinned:true}]
+          .concat(FIELDS.map(f=>({key:f.id, kind:"field", label:f.name, num:f.num,
+              w:f.id==="notes"?230:160, pinned:true}))),
+    cellAt(rk, ck){
+      if(rk==="__add") return {kind:"blank"};
+      const [aId, vId] = rk.split("::");
+      if(ck==="__receives"){
+        const txt = vId ? lineFor(aId, VER(vId)) : receivesText(aId);
+        return {kind:"data", value:txt, display:txt, editable:false, receives:true};
+      }
+      if(vId){
+        /* An exception row shows the address's value until it has its
+           own; "inherited" greys it so the difference reads at a glance. */
+        const own = excVal(aId, vId, ck);
+        const val = own ?? addrVal(aId, ck);
+        return {kind:"data", value:val, display:val, num:FIELD[ck].num, editable:true,
+                inherited: own===undefined && val!==""};
+      }
+      const val=addrVal(rk, ck);
+      return {kind:"data", value:val, display:val, num:FIELD[ck].num, editable:true};
+    }
+  };
+}
+
+/* Addresses, each followed by its exception rows. */
+function shipRows(){
+  const rows=[];
+  state.addresses.forEach(a=>{
+    rows.push({key:a.id, kind:"address", label:a.name, sub:[a.code, a.city].filter(Boolean).join(" · ")});
+    /* A child row's Address cell is blank: its Receives cell says what it is. */
+    excsFor(a.id).forEach(v=>rows.push({key:excKey(a.id, v.id), kind:"exception",
+      address:a.id, version:v.id, label:""}));
+  });
+  return rows.concat([{key:"__add", kind:"addrow", label:"+ New address"}]);
+}
+
+/* ── Distribution ──────────────────────────────────────────────
+   What each address gets. One column group per master ticket, headed
+   by what the ticket IS: Quantity, then Tier when the ticket has
+   tiers. Every column is pinned — the order is the order of the
+   master tickets, and there are no fields to add here.
+   ------------------------------------------------------------- */
+function distTable(){
+  const cols=[];
+  state.versions.forEach(v=>{
+    const group = v.desc || v.job;
+    const tiered = hasTiers(v.id);
+    cols.push({key:"q:"+v.id, kind:"qty", version:v.id, group, groupKey:v.id,
+               label:"Quantity", num:true, w:96, pinned:true, groupEnd:!tiered});
+    if(tiered) cols.push({key:"t:"+v.id, kind:"tier", version:v.id, group, groupKey:v.id,
+               label:"Version", w:120, pinned:true, groupEnd:true});
+  });
+  return {
+    id:"dist", kind:"dist",
+    title:"Distribution",
+    sub:`${state.addresses.length} address${state.addresses.length===1?"":"es"}`,
+    rowHead:"Address",
+    rows: addressRows(),
+    cols,
+    cellAt(rk, ck){
+      if(rk==="__add") return {kind:"blank"};
+      const vId=ck.slice(2);
+      if(ck.startsWith("q:")){
+        const val=getQty(vId, rk);
+        return {kind:"data", value:val, display:val, num:true, editable:true, qty:true};
+      }
+      /* Tier: typed like Job Type — completes from this ticket's
+         tiers and refuses anything else. */
+      const val=tierName(vId, rk);
+      /* Each location has its own: nothing to choose, so not typed. */
+      if(VER(vId).perLocation)
+        return {kind:"data", value:val, display:val, editable:false, tier:true, perLoc:true};
+      return {kind:"data", value:val, display:val, editable:true, tier:true,
+              options:tiersOf(vId).map(t=>t.name), flag:needsTier(vId, rk)};
+    }
+  };
+}
+
+/* The distribution's rows: every address, and the add row. */
+function addressRows(){
+  return state.addresses.map(a=>({key:a.id, kind:"address", label:a.name,
+           sub:[a.code, a.city].filter(Boolean).join(" · ")}))
+         .concat([{key:"__add", kind:"addrow", label:"+ New address"}]);
+}
+
+function model(){
+  if(state.view==="overview") return [];
+  if(state.view==="master") return [masterTable()].concat(detailPositions().map(detailTable));
+  if(state.view==="ship")   return [shipTable()];
+  return [distTable()];
+}
+
+/* ============================ SELECTION ============================ */
+/* Selection belongs to one table: {t, r0,c0,r1,c1} where t indexes M.
+   A range never spans two tables. */
+let sel=null;
+let editing=null;        // {t,r,c,seed}
+let M=model();
+
+const TM = t => M[t] || null;
+const norm = s => s && {t:s.t, r0:Math.min(s.r0,s.r1), r1:Math.max(s.r0,s.r1),
+                        c0:Math.min(s.c0,s.c1), c1:Math.max(s.c0,s.c1)};
+
+/* A derived or context column is read-only chrome, so its cells are not
+   selectable at all — nothing to edit, copy out of or clear. The
+   Versions column is the same: its buttons are its controls. */
+const colSelectable = (t,c)=>{
+  const T=TM(t); const C=T&&T.cols[c];
+  return !!C && C.kind!=="addcol" && C.kind!=="derived" && C.kind!=="context" && C.kind!=="tiers" && C.kind!=="receives";
+};
+const selectable = (t,r,c)=>{
+  const T=TM(t); const R=T&&T.rows[r];
+  return !!R && R.kind!=="addrow" && colSelectable(t,c);
+};
+
+function setSel(t,r,c,extend){
+  if(!selectable(t,r,c)) return;
+  if(extend && sel && sel.t===t){ sel.r1=r; sel.c1=c; }
+  else sel={t,r0:r,c0:c,r1:r,c1:c};
+  render();
+}
+function moveSel(dr,dc,extend){
+  if(!sel) return;
+  const t=sel.t, T=TM(t); if(!T) return;
+  let r=Math.max(0,Math.min(T.rows.length-1, (extend?sel.r1:sel.r0)+dr));
+  let c=Math.max(0,Math.min(T.cols.length-1, (extend?sel.c1:sel.c0)+dc));
+  let guard=0;
+  while(!selectable(t,r,c) && guard++<200){
+    if(dr>0&&r>0) r--; else if(dr<0&&r<T.rows.length-1) r++;
+    else if(dc>0&&c>0) c--; else if(dc<0&&c<T.cols.length-1) c++;
+    else return;
+  }
+  if(!selectable(t,r,c)) return;
+  setSel(t,r,c,extend);
+  const el=cellEl(t,r,c);
+  el && el.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+function clampSel(){
+  if(!sel) return;
+  const s=norm(sel), T=TM(s.t);
+  if(!T){ sel=null; return; }
+  let {r0,r1,c0,c1}=s;
+  r1=Math.min(r1, T.rows.length-1); r0=Math.min(r0, r1);
+  c1=Math.min(c1, T.cols.length-1); c0=Math.min(c0, c1);
+  while(r1>r0 && T.rows[r1].kind==="addrow") r1--;
+  while(c1>c0 && !colSelectable(s.t,c1)) c1--;
+  while(c0<c1 && !colSelectable(s.t,c0)) c0++;
+  sel={t:s.t,r0,c0,r1,c1};
+  if(!selectable(s.t,r0,c0)) sel=null;
+}
+
+/* ============================ RENDER ============================ */
+const viewhost = document.getElementById("viewhost");
+const cellEl = (t,r,c)=>document.querySelector(`td[data-t="${t}"][data-r="${r}"][data-c="${c}"]`);
+
+function render(){
+  M = model();
+  if(sel) clampSel();
+  renderChrome();
+  renderIdentity();
+  renderTables();
+  /* The Overview is markup, not a grid: show one or the other. */
+  const ov = state.view==="overview";
+  document.getElementById("overview").hidden = !ov;
+  viewhost.hidden = ov;
+  if(ov) renderOverview();
+}
+
+/* ============================ OVERVIEW ============================ */
+/* Fills the static Overview markup from `state`. Called on every
+   render while the tab is open, so it follows edits made elsewhere. */
+const ovSet = (key, text)=>{ const el=document.querySelector(`[data-ov="${key}"]`); if(el) el.textContent=text; };
+const plural = (n, w)=>`${n.toLocaleString()} ${w}${n===1?"":"s"}`;
+
+/* Which product cards are expanded on the Overview (by version id). */
+const openProducts = new Set();
+
+/* Sales comes with the customer's account. */
+const CUSTOMERS = window.ROLLOUT_CUSTOMERS || [];
+const findCustomer = name => CUSTOMERS.find(c=>c.name.toLowerCase()===String(name??"").trim().toLowerCase()) || null;
+const salesFor = name => (findCustomer(name) || {}).sales || "";
+
+/* One-time setup: fill the customer / CSR option lists, and wire the
+   editable fields. Each change is one undoable step. */
+(function wireOverview(){
+  const dl = document.getElementById("ovCustomerOptions");
+  CUSTOMERS.forEach(c=>{ const o=document.createElement("option"); o.value=c.name; dl.appendChild(o); });
+  const csr = document.getElementById("ovCsr");
+  (window.ROLLOUT_CSRS||[]).forEach(n=>{ const o=document.createElement("option"); o.value=n; o.textContent=n; csr.appendChild(o); });
+
+  document.querySelectorAll("[data-ov-edit]").forEach(el=>{
+    el.addEventListener("change", ()=>{
+      const key=el.dataset.ovEdit, val=el.value.trim();
+      if(key==="name" && !val){ el.value=state.rollout.name; toast("A rollout needs a name."); return; }
+      if(key==="customer"){
+        const c=findCustomer(val);
+        if(!c){ el.value=state.rollout.customer; toast(`"${val}" is not a customer. Pick one from the list.`); return; }
+        begin(); state.rollout.customer=c.name; commit();
+        toast(`Customer set to ${c.name}. Sales: ${c.sales || "not on file"}.`, "Undo", undo);
+        return;
+      }
+      begin(); state.rollout[key]=val; commit();
+    });
+    /* Enter commits a text field the way Tab does. */
+    if(el.tagName==="INPUT") el.addEventListener("keydown", e=>{
+      if(e.key==="Enter"){ e.preventDefault(); el.blur(); }
+      if(e.key==="Escape"){ el.value=state.rollout[el.dataset.ovEdit]||""; el.blur(); }
+    });
+  });
+
+  document.querySelectorAll(".ov-timeline .cell-field").forEach(inp=>{
+    /* Enter commits a note the way Tab does (Shift+Enter is a new
+       line); Esc puts it back. */
+    if(inp.dataset.field==="note") inp.addEventListener("keydown", e=>{
+      if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); inp.blur(); }
+      if(e.key==="Escape"){ inp.value=(state.milestones[inp.dataset.milestone]||{}).note||""; inp.blur(); }
+    });
+    inp.addEventListener("change", ()=>{
+      const k=inp.dataset.milestone;
+      begin();
+      const m={...(state.milestones[k]||{}), [inp.dataset.field]: inp.value.trim()};
+      if(!m[inp.dataset.field]) delete m[inp.dataset.field];
+      if(Object.keys(m).length) state.milestones[k]=m; else delete state.milestones[k];
+      commit();
+    });
+  });
+})();
+
+function renderOverview(){
+  const r = state.rollout;
+  const locs = new Set(Object.keys(state.qtys).filter(k=>String(state.qtys[k]).trim()!=="")
+                 .map(k=>k.split("::")[1])).size;
+  const total = state.versions.reduce((n,v)=>n+versionTotal(v.id), 0);
+  /* Editable fields: only overwrite one that is not being typed in. */
+  document.querySelectorAll("[data-ov-edit]").forEach(el=>{
+    if(el !== document.activeElement) el.value = r[el.dataset.ovEdit] || "";
+  });
+  const sales = salesFor(r.customer);
+  ovSet("sales", sales || "Not on file");
+  document.querySelector('[data-ov="sales"]').classList.toggle("is-missing", !sales);
+  ovSet("locations", locs.toLocaleString());
+  /* CSR / Sales avatars: initials and data color from the people
+     directory (rollout-customers.js); nobody → dashed circle. */
+  const people = window.ROLLOUT_PEOPLE || {};
+  document.querySelectorAll("[data-ov-avatar]").forEach(av=>{
+    const role = av.dataset.ovAvatar;
+    const first = role==="csr" ? r.csr : sales;
+    const p = people[first] || {name: first || "", color: ""};
+    av.textContent = p.name ? p.name.split(/\s+/).map(w=>w[0]).join("").toUpperCase() : "";
+    av.classList.toggle("is-unassigned", !p.name);
+    if(p.color){ av.dataset.color = p.color; av.dataset.shade = p.shade || "02"; }
+    else { delete av.dataset.color; delete av.dataset.shade; }
+    av.title = `${role==="csr"?"CSR":"Sales"}: ${p.name || "none"}`;
+    av.setAttribute("aria-hidden", "true");
+  });
+  ovSet("total", total.toLocaleString());
+
+  /* Timeline sheet. */
+  const RS = window.RolloutStatus;
+  document.querySelectorAll(".ov-timeline .cell-field").forEach(inp=>{
+    const m = state.milestones[inp.dataset.milestone] || {};
+    if(inp !== document.activeElement) inp.value = m[inp.dataset.field] || "";
+    inp.classList.toggle("is-empty", !inp.value);
+  });
+  const counts = {done:0, late:0, due:0};
+  const statusCells = document.querySelectorAll(".ov-timeline__status");
+  statusCells.forEach(td=>{
+    const st = RS.milestoneStatus(state.milestones[td.dataset.milestone]);
+    if(st.state in counts) counts[st.state]++;
+    RS.STATES.forEach(x=>td.classList.toggle("is-"+x, st.state===x));
+    td.querySelector(".status-dot").className = "status-dot status-dot--"+st.state;
+    td.querySelector(".ov-timeline__status-text").textContent =
+      st.state==="upcoming" ? "Upcoming" : st.state==="empty" ? "—" : st.sub;
+  });
+  ovSet("timelineSummary", [`${counts.done} of ${statusCells.length} done`,
+    counts.late && `${counts.late} late`, counts.due && `${counts.due} due soon`].filter(Boolean).join(" · "));
+
+  /* Products → versions, one card each. A product with no versions is
+     one version for every location it ships to, so it has no lines. */
+  const host = document.querySelector("[data-ov-products]");
+  host.replaceChildren();
+  const qtyOf = (vId, list)=>list.reduce((n,a)=>{
+    const q=parseFloat(String(getQty(vId,a.id)).replace(/[^0-9.\-]/g,"")); return n+(isNaN(q)?0:q); }, 0);
+  const line = (name, job, locs, qty, missing)=>{
+    const li = document.getElementById("ovVersionLineTemplate").content.firstElementChild.cloneNode(true);
+    if(missing) li.classList.add("version-line--missing");
+    li.querySelector(".version-line__name").textContent = name;
+    li.querySelector(".version-line__job").textContent = job;
+    li.querySelector(".version-line__locs").textContent = plural(locs, "location");
+    li.querySelector(".version-line__qty").textContent = qty.toLocaleString();
+    return li;
+  };
+  let versionCount = 0;
+  state.versions.forEach(v=>{
+    const card = document.getElementById("ovProductCardTemplate").content.firstElementChild.cloneNode(true);
+    const tiers = tiersOf(v.id);
+    versionCount += tiers.length || 1;
+    card.querySelector(".product-card__name").textContent = v.desc || v.job;
+    card.querySelector(".product-card__job").textContent = v.job;
+    card.querySelector(".product-card__qty").textContent = versionTotal(v.id).toLocaleString();
+    card.querySelector(".product-card__meta").textContent =
+      `${plural(tiers.length || 1, "version")} · ${plural(addressesOn(v.id).length, "location")}`;
+    const list = card.querySelector(".product-card__versions");
+    tiers.forEach(t=>{
+      const on = addressesOnTier(v.id, t.id);
+      list.appendChild(line(t.name, t.job || "", on.length, qtyOf(v.id, on)));
+    });
+    /* Addresses receiving a multi-version ticket with no version yet. */
+    const missing = untiered(v.id);
+    if(missing.length) list.appendChild(line("No version yet", "", missing.length, qtyOf(v.id, missing), true));
+    /* Open state survives re-renders: it is kept per product. */
+    if(!list.children.length){
+      list.remove();
+      card.classList.add("product-card--single");
+      card.querySelector("summary").addEventListener("click", e=>e.preventDefault());
+    } else {
+      card.open = openProducts.has(v.id);
+      card.addEventListener("toggle", ()=>{ card.open ? openProducts.add(v.id) : openProducts.delete(v.id); });
+    }
+    host.appendChild(card);
+  });
+  ovSet("productSummary", `${plural(state.versions.length, "product")} · ${plural(versionCount, "version")}`);
+}
+
+/* Rollout identity in the topbar and breadcrumb — from state, so a
+   rename on the Overview shows up here. */
+function renderIdentity(){
+  const r=state.rollout;
+  const label=[r.customer, r.name].filter(Boolean).join(" · ");
+  const n=document.getElementById("rolloutName"), c=document.getElementById("rolloutCrumb");
+  if(n) n.textContent = label ? "/ "+label : "";
+  if(c) c.textContent = r.name || "Rollout";
+}
+
+function setTab(btn, on){
+  btn.classList.toggle("active", on);
+  btn.setAttribute("aria-pressed", on);
+}
+function renderChrome(){
+  setTab(document.getElementById("tabOverview"), state.view==="overview");
+  setTab(document.getElementById("tabMaster"), state.view==="master");
+  setTab(document.getElementById("tabShip"),   state.view==="ship");
+  setTab(document.getElementById("tabDist"),   state.view==="dist");
+}
+
+/* Each table gets its own <section> from the template in the markup —
+   heading, then a scroller holding the table. The master view stacks
+   several; shipping and distribution are one each, and fill the height. */
+function renderTables(){
+  viewhost.className = "viewhost " + (M.length>1 ? "viewhost--stack" : "viewhost--single");
+  viewhost.innerHTML = "";
+  M.forEach((T,t)=>{
+    const sec = document.getElementById("tableSectionTemplate").content.firstElementChild.cloneNode(true);
+    sec.dataset.table = T.id;
+    sec.querySelector(".grid-section__title").textContent = T.title;
+    const sub = sec.querySelector(".grid-section__sub");
+    if(T.sub) sub.textContent = T.sub; else sub.remove();
+    sec.querySelector(".grid-host").appendChild(buildTable(T,t));
+    viewhost.appendChild(sec);
+  });
+  if(editing) mountEditor();
+}
+
+function buildTable(T,t){
+  const tbl=document.createElement("table");
+  const colg=document.createElement("colgroup");
+  const addrTable = T.kind==="ship" || T.kind==="dist";
+  colg.innerHTML = `<col style="width:${addrTable?"var(--rm-rowhead-width-dist)":"var(--rm-rowhead-width)"}">` +
+    T.cols.map(c=>`<col style="width:${c.w||150}px">`).join("");
+  tbl.appendChild(colg);
+
+  /* Head. Columns may declare a `group` (the label) and a `groupKey`
+     (what makes them one group — two tickets can share a name);
+     consecutive columns sharing one get a spanning header above them
+     and their own label below. Ungrouped columns span both rows. */
+  const thead=document.createElement("thead");
+  const grouped = T.cols.some(c=>c.group);
+  const hr=document.createElement("tr");
+  const hr2=grouped ? document.createElement("tr") : null;
+
+  const corner=document.createElement("th");
+  corner.innerHTML=`<span class="cellpad">${esc(T.rowHead)}</span>`;
+  if(grouped) corner.rowSpan=2;
+  hr.appendChild(corner);
+
+  function headerCell(c, ci){
+    const th=document.createElement("th");
+    if(c.kind==="addcol"){
+      th.className="add"; th.innerHTML=`<span class="cellpad">${esc(c.label)}</span>`;
+      th.onclick=e=>addColumnMenu(T, e.currentTarget);
+      return th;
+    }
+    const s=sel&&norm(sel);
+    th.className="hd" + (c.kind==="qty"||c.kind==="tier" ? " hd-qty":"") +
+      (c.num ? " hd-num":"") + (c.groupEnd ? " group-end":"") +
+      (c.movable ? " hd-move" : " hd-pinned") +
+      (s&&s.t===t&&ci>=s.c0&&ci<=s.c1 ? " hd-sel":"");
+    th.dataset.col=ci;
+    if(c.version) th.title = verFull(c.version) + " · " + c.label;
+    th.innerHTML = `<span class="cellpad">${c.movable?GRIP:""}<span class="hd-label">${esc(c.label)}${
+          c.sub?`<span class="sub"> · ${esc(c.sub)}</span>`:""}</span></span>`;
+    if(c.movable) wireColumnDrag(th, T, c);
+    else if(!th.title) th.title = c.label + " — fixed column";
+    if(c.kind==="spec")     th.oncontextmenu=e=>{e.preventDefault(); specMenu(e, c.key);};
+    if(c.kind==="jobfield") th.oncontextmenu=e=>{e.preventDefault(); jobFieldMenu(e, c.key);};
+    if(c.version)           th.oncontextmenu=e=>{e.preventDefault(); versionMenu(e, c.version);};
+    return th;
+  }
+
+  for(let ci=0; ci<T.cols.length; ci++){
+    const c=T.cols[ci];
+    if(grouped && c.group){
+      const gk = x => x.groupKey ?? x.group;
+      let span=1;
+      while(ci+span<T.cols.length && gk(T.cols[ci+span])===gk(c)) span++;
+      const gth=document.createElement("th");
+      gth.className="hd-group group-end";
+      gth.colSpan=span;
+      gth.title=c.version ? verFull(c.version) : c.group;
+      gth.innerHTML=`<span class="cellpad">${esc(c.group)}</span>`;
+      if(c.version) gth.oncontextmenu=e=>{e.preventDefault(); versionMenu(e, c.version);};
+      hr.appendChild(gth);
+      for(let k=0;k<span;k++) hr2.appendChild(headerCell(T.cols[ci+k], ci+k));
+      ci += span-1;
+      continue;
+    }
+    const th=headerCell(c, ci);
+    if(grouped) th.rowSpan=2;
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  if(grouped) thead.appendChild(hr2);
+  tbl.appendChild(thead);
+
+  // body
+  const tbody=document.createElement("tbody");
+  const s=sel&&norm(sel);
+  T.rows.forEach((R,ri)=>{
+    const tr=document.createElement("tr");
+    const th=document.createElement("th");
+    if(R.kind==="addrow"){
+      th.className="add"; th.innerHTML=`<span class="cellpad">${esc(R.label)}</span>`;
+      th.onclick=()=>{
+        if(th.querySelector(".editor")) return;
+        T.kind==="master" ? addVersion(th) : newAddress(th);
+      };
+    } else {
+      th.className="hd" + (s&&s.t===t&&ri>=s.r0&&ri<=s.r1 ? " hd-sel":"");
+      th.dataset.row=R.key;
+      const sub = R.sub || "";
+      /* Deleting happens where the thing is owned: a master ticket on
+         the master tickets table, an address on the address tables. The
+         detail tables carry the job number as read-only context. */
+      const own = T.kind==="master" ? R.kind==="version" : R.kind==="address";
+      th.innerHTML=`<span class="cellpad"><span class="hd-label">${esc(R.label)}${
+        sub?`<span class="sub"> · ${esc(sub)}</span>`:""}</span></span>`;
+      if(R.kind==="version" && T.kind==="master"){
+        th.oncontextmenu=e=>{e.preventDefault(); versionMenu(e,R.key);};
+        if(own) addRowDelete(th, "Delete master ticket", ()=>deleteVersion(R.key));
+      }
+      if(R.kind==="address"){
+        th.oncontextmenu=e=>{e.preventDefault(); addressMenu(e, R.key);};
+        if(T.kind==="ship") addRowButton(th, "rowEditTemplate", "Shipping exceptions", ()=>openShipExc(R.key));
+        if(own) addRowDelete(th, "Remove address from rollout", ()=>removeAddress(R.key));
+      }
+      if(R.kind==="exception"){ th.classList.add("hd-exception"); tr.classList.add("row-exception"); }
+    }
+    tr.appendChild(th);
+
+    T.cols.forEach((C,ci)=>{
+      const td=document.createElement("td");
+      td.dataset.t=t; td.dataset.r=ri; td.dataset.c=ci;
+      const cell=T.cellAt(R.key,C.key);
+
+      if(cell.kind==="blank"){ td.className="blank"; tr.appendChild(td); return; }
+
+      const cls=["cell"];
+      if(cell.derived) cls.push("derived");
+      if(cell.context) cls.push("context");
+      if(cell.na) cls.push("na");
+      if(cell.qty) cls.push("qty");
+      if(cell.tier) cls.push("tier");
+      if(cell.flag) cls.push("flag");
+      if(cell.num) cls.push("num");
+      if(C.groupEnd) cls.push("group-end");
+      if(!cell.tiers && !String(cell.display||"").length) cls.push("empty");
+      if(cell.bool) cls.push("bool");
+      if(cell.tiers) cls.push("tiers");
+      if(cell.receives) cls.push("receives");
+      if(cell.inherited) cls.push("inherited");
+      td.className=cls.join(" ");
+      /* A checkbox cell renders the control itself — there is nothing to
+         type into it, so it has no editor. The tiers cell is chips from
+         its template. */
+      if(cell.tiers){ td.dataset.tiers=cell.version; td.appendChild(tierCell(cell.version)); }
+      else if(cell.derived){
+        /* Quantity Shipping: total, then the per-version split. */
+        const v=document.getElementById("qtySplitTemplate").content.firstElementChild.cloneNode(true);
+        v.querySelector(".qty-split__total").textContent = cell.display;
+        v.querySelector(".qty-split__parts").textContent = cell.split || "";
+        v.title = cell.split ? `${cell.display} ${cell.split}` : cell.display;
+        td.appendChild(v);
+      }
+      else td.innerHTML = cell.bool
+        ? `<span class="val"><input type="checkbox" class="cell-check"${cell.checked?" checked":""} aria-label="${esc(C.label)}"></span>`
+        : `<span class="val">${esc(cell.display||"")}</span>`;
+      applySel(td,t,ri,ci);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  return tbl;
+}
+
+/* The Versions cell: the ticket's version count and the edit button,
+   which opens the Versions flyout. Markup is tierCellTemplate. */
+function tierCell(vId){
+  const v = VER(vId), n = tiersOf(vId).length;
+  const cell = document.getElementById("tierCellTemplate").content.firstElementChild.cloneNode(true);
+  cell.querySelector(".tier-cell__count").textContent =
+    !n ? "One version" : plural(n, "version") + (v.perLocation ? " · one per location" : "");
+  cell.querySelector(".tier-edit").onclick = e=>openVersions(vId, e.currentTarget);
+  return cell;
+}
+
+function applySel(td,t,ri,ci){
+  if(!sel) return;
+  const s=norm(sel);
+  if(s.t!==t || ri<s.r0||ri>s.r1||ci<s.c0||ci>s.c1) return;
+  td.classList.add("sel");
+  if(ri===sel.r0&&ci===sel.c0) td.classList.add("anchor");
+  if(ri===s.r0) td.classList.add("e-t");
+  if(ri===s.r1) td.classList.add("e-b");
+  if(ci===s.c0) td.classList.add("e-l");
+  if(ci===s.c1) td.classList.add("e-r");
+  if(ri===s.r1&&ci===s.c1 && !editing){
+    const h=document.createElement("div"); h.className="handle"; h.dataset.handle="1";
+    td.appendChild(h);
+  }
+}
+
+/* ── Column reordering ─────────────────────────────────────────
+   A movable column header IS the drag handle — there is no separate
+   grabber element, and clicking a header does nothing else. Only
+   movable headers are drop targets, which is what keeps the pinned
+   columns first: there is no gap in front of them to drop into, and a
+   column cannot be dragged out of its own table. Order lives in
+   JOBFIELDS / SPECS / FIELDS, so a move is a splice on that array and
+   undo/redo covers it for free.
+   ------------------------------------------------------------- */
+let dragCol=null;   // {table:T, key}
+
+function clearDropMarks(){
+  document.querySelectorAll("th.drop-before, th.drop-after")
+    .forEach(x=>x.classList.remove("drop-before","drop-after"));
+}
+
+function wireColumnDrag(th, T, c){
+  th.draggable = true;
+  th.dataset.colkey = c.key;
+  th.title = c.label + " — drag to reorder";
+
+  th.ondragstart = e=>{
+    dragCol = {table:T, key:c.key};
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", c.key);
+    th.classList.add("is-dragging");
+  };
+  th.ondragend = ()=>{ dragCol=null; clearDropMarks(); render(); };
+  th.ondragover = e=>{
+    if(!dragCol || dragCol.table!==T || dragCol.key===c.key) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    const r = th.getBoundingClientRect();
+    const before = (e.clientX - r.left) < r.width/2;
+    clearDropMarks();
+    th.classList.add(before ? "drop-before" : "drop-after");
+  };
+  th.ondragleave = ()=> th.classList.remove("drop-before","drop-after");
+  th.ondrop = e=>{
+    if(!dragCol || dragCol.table!==T) return;
+    e.preventDefault();
+    const before = th.classList.contains("drop-before");
+    clearDropMarks();
+    moveColumn(T, dragCol.key, c.key, before);
+    dragCol = null;
+  };
+}
+
+/* Which array holds a table's movable columns, and what a column is
+   called in a toast. */
+function orderList(T){
+  return T.kind==="master" ? JOBFIELDS : T.kind==="ship" ? FIELDS : SPECS;
+}
+const colName = x => x.name || specLabel(x);
+
+function moveColumn(T, fromKey, toKey, before){
+  if(!fromKey || fromKey===toKey) return;
+  const list = orderList(T);
+  const from = list.findIndex(x=>x.id===fromKey);
+  if(from<0 || !list.some(x=>x.id===toKey)) return;
+  begin();
+  const [item] = list.splice(from,1);
+  const to = list.findIndex(x=>x.id===toKey);
+  list.splice(before ? to : to+1, 0, item);
+  if(T.kind==="ship") reindexFields();
+  if(T.kind==="master") reindexJobFields();
+  sel=null;
+  commit();
+  toast(`${colName(item)} moved.`, "Undo", undo);
+}
+
+/* ============================ EDITING ============================ */
+function startEdit(t,r,c,seed){
+  const T=TM(t); if(!T) return;
+  const R=T.rows[r], C=T.cols[c];
+  if(!R||!C) return;
+  const cell=T.cellAt(R.key,C.key);
+  if(cell.kind!=="data" || !cell.editable){
+    if(cell.derived) toast("This is the total of its addresses' quantities.", "Open distribution", ()=>{
+      state.view="dist"; sel=null; render();
+    });
+    else if(cell.context) toast("Set on the master ticket.", "Open tickets", ()=>{
+      state.view="master"; sel=null; render();
+    });
+    else if(cell.receives) toast("What each address receives is set on Distribution.", "Open distribution", ()=>{
+      state.view="dist"; sel=null; render();
+    });
+    else if(cell.tiers){ const td=tierCellEl(cell.version); openVersions(cell.version, td && td.querySelector(".tier-edit")); }
+    else if(cell.perLoc) toast("Every location has its own version on this ticket, named for the location.", "Open tickets", ()=>{
+      state.view="master"; sel=null; render();
+    });
+    else if(cell.na) toast("Old Job Num applies to a re-run or a pull-plate. Set Job Type first.");
+    return;
+  }
+  if(cell.bool){ toggleBool(t,r,c); return; }
+  editing={t,r,c,seed};
+  render();
+}
+
+/* Toggling is a whole edit of its own — one begin/commit, so undo takes
+   it back in one step. */
+function toggleBool(t,r,c,force){
+  const T=TM(t); if(!T) return;
+  const cell=T.cellAt(T.rows[r].key, T.cols[c].key);
+  if(!cell.bool || !cell.editable) return;
+  const next = (force==null ? !cell.checked : !!force) ? "Yes" : "";
+  begin(); applyValue(t,r,c,next); commit();
+}
+function mountEditor(){
+  const td=cellEl(editing.t, editing.r, editing.c);
+  if(!td){ editing=null; return; }
+  const T=TM(editing.t);
+  const R=T.rows[editing.r], C=T.cols[editing.c];
+  const cell=T.cellAt(R.key,C.key);
+  /* A field with a fixed set of values is still typed into — it
+     completes as you type, lists what matches, and refuses anything that
+     is not on the list. Not a dropdown: these are fields people already
+     know the values of, and typing three characters beats picking. */
+  const opts = cell.options;
+  const inp=document.createElement("input");
+  inp.className="editor";
+  inp.value = editing.seed!=null ? editing.seed : (cell.value||"");
+  td.appendChild(inp);
+  inp.focus();
+  if(editing.seed!=null) inp.setSelectionRange(inp.value.length,inp.value.length); else inp.select();
+
+  const ac = opts ? autocomplete(inp, td, opts) : null;
+  if(ac && editing.seed!=null) ac.complete();
+
+  const finish=(save, move)=>{
+    let val=inp.value;
+    if(save && opts){
+      const m=matchOption(opts, val);
+      if(val.trim()!=="" && !m){
+        /* Refused: the cell keeps what it had. */
+        ac && ac.close();
+        editing=null; render();
+        toast(`"${val.trim()}" is not a ${C.label.toLowerCase()}. Choose one of: ${opts.join(", ")}.`);
+        return;
+      }
+      val = m || "";
+    }
+    const at={t:editing.t,r:editing.r,c:editing.c};
+    ac && ac.close();
+    editing=null;
+    if(save){ begin(); applyValue(at.t,at.r,at.c,val); commit(); } else render();
+    if(move){ sel={t:at.t,r0:at.r,c0:at.c,r1:at.r,c1:at.c}; moveSel(move[0],move[1],false); }
+  };
+  inp.onblur=()=>{ if(editing) finish(true,null); };
+  inp.onkeydown=e=>{
+    e.stopPropagation();
+    if(ac && ac.onkeydown(e)) return;
+    if(e.key==="Enter"){ e.preventDefault(); finish(true,[1,0]); }
+    else if(e.key==="Escape"){ e.preventDefault(); finish(false,null); }
+    else if(e.key==="Tab"){ e.preventDefault(); finish(true,[0,e.shiftKey?-1:1]); }
+  };
+  if(ac) ac.onpick = ()=> finish(true,[1,0]);
+}
+/* ── Type-ahead ────────────────────────────────────────────────
+   Attached to the cell editor when the column has a fixed set of
+   values. It completes the rest of the first match inline and leaves it
+   selected, so typing "re" gives "Re-run with Changes" with "-run with
+   Changes" highlighted — carry on typing and it recomputes, press
+   Delete and you keep just what you typed. The matches are listed under
+   the cell; arrow keys walk them. Nothing off the list can be saved —
+   finish() refuses it.
+   ------------------------------------------------------------- */
+const matchOption = (opts, val)=>{
+  const v=String(val??"").trim().toLowerCase();
+  return opts.find(o=>o.toLowerCase()===v) || null;
+};
+
+function autocomplete(inp, td, opts){
+  /* The list is on <body> because a cell clips its own overflow. */
+  const list=document.createElement("div");
+  list.className="ac";
+  document.body.appendChild(list);
+  /* `query` is what was TYPED. Walking the list writes a whole value
+     into the input, and filtering on that would collapse the list to
+     the one item just landed on — so the filter always reads the
+     query, never the input. */
+  let items=[], active=-1, query=inp.value, api;
+
+  const starts = v => opts.filter(o=>o.toLowerCase().startsWith(v.toLowerCase()));
+  const holds  = v => opts.filter(o=>o.toLowerCase().includes(v.toLowerCase()));
+
+  function place(){
+    const r=td.getBoundingClientRect();
+    list.style.left=r.left+"px";
+    list.style.top=r.bottom+"px";
+    list.style.minWidth=r.width+"px";
+  }
+  function paint(){
+    const v=query.trim();
+    items = v==="" ? opts.slice() : (starts(v).length ? starts(v) : holds(v));
+    list.innerHTML="";
+    items.forEach((o,i)=>{
+      const b=document.createElement("button");
+      b.type="button"; b.textContent=o;
+      b.className = i===active ? "is-active" : "";
+      b.onmousedown=e=>{ e.preventDefault(); inp.value=o; query=o; api.close(); api.onpick&&api.onpick(); };
+      list.appendChild(b);
+    });
+    list.classList.toggle("open", items.length>0);
+    inp.classList.toggle("editor--invalid", v!=="" && items.length===0);
+    place();
+  }
+  /* Inline completion: only when adding characters, never when deleting,
+     or a value can never be shortened. */
+  function complete(){
+    const v=query;
+    if(!v) return;
+    const hit=starts(v)[0];
+    if(hit && hit.length>v.length){
+      inp.value=hit;
+      inp.setSelectionRange(v.length, hit.length);
+    }
+  }
+  function move(d){
+    if(!items.length) return;
+    active = (active + d + items.length) % items.length;
+    inp.value = items[active];
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+    paint();
+  }
+
+  inp.addEventListener("input", e=>{
+    active=-1;
+    query=inp.value;
+    if(!/^delete/i.test(e.inputType||"")) complete();
+    paint();
+  });
+  paint();
+
+  api = {
+    complete(){ complete(); paint(); },
+    close(){ list.remove(); },
+    onpick:null,
+    onkeydown(e){
+      if(e.key==="ArrowDown"){ e.preventDefault(); move(1); return true; }
+      if(e.key==="ArrowUp"){   e.preventDefault(); move(-1); return true; }
+      return false;
+    }
+  };
+  return api;
+}
+
+function applyValue(t,r,c,val){
+  const T=TM(t); if(!T) return;
+  const R=T.rows[r], C=T.cols[c];
+  if(!R||!C) return;
+  if(T.kind==="master"){
+    if(C.kind!=="jobfield") return;
+    /* A pasted or filled "true"/"1"/"x" lands as checked; anything else
+       clears it. */
+    setJobValue(R.key, C.key, C.bool ? (isOn(val) ? "Yes" : "") : val);
+  } else if(T.kind==="detail"){
+    const det=VER(R.key) && VER(R.key).details[T.detail];
+    if(!det) return;
+    if(C.kind==="detailname"){ det.name=String(val).trim(); return; }
+    const sp=SPEC(C.key); if(!sp) return;
+    det.specs[specKey(sp)]=String(val).trim();
+  } else if(C.kind==="qty"){
+    setQty(C.version, R.key, val);
+  } else if(C.kind==="tier"){
+    if(VER(C.version).perLocation) return;
+    /* Stored by id, typed by name. A pasted name that is not one of
+       this ticket's tiers leaves the cell as it was. */
+    if(String(val).trim()===""){ setTier(C.version, R.key, ""); return; }
+    const tier=findTierByName(C.version, val);
+    if(tier) setTier(C.version, R.key, tier.id);
+  } else if(C.kind==="field"){
+    if(R.kind==="exception") setExcValue(R.address, R.version, C.key, val);
+    else setAddrValue(R.key, C.key, val);
+  }
+}
+function clearRange(){
+  if(!sel) return;
+  const s=norm(sel), T=TM(s.t); if(!T) return;
+  let touched=0;
+  begin();
+  for(let r=s.r0;r<=s.r1;r++) for(let c=s.c0;c<=s.c1;c++){
+    if(!selectable(s.t,r,c)) continue;
+    const cell=T.cellAt(T.rows[r].key, T.cols[c].key);
+    if(cell.kind!=="data" || !cell.editable) continue;
+    applyValue(s.t,r,c,""); touched++;
+  }
+  commit();
+  if(touched) toast(`Cleared ${touched} cell${touched===1?"":"s"}.`, "Undo", undo);
+}
+
+/* ---------- fill ---------- */
+let fill=null;
+function beginFill(e){
+  if(!sel) return;
+  const s=norm(sel);
+  fill={t:s.t, src:s, r1:s.r1, c1:s.c1};
+  e.preventDefault();
+}
+function fillPreview(t,r,c){
+  if(t!==fill.t) return;
+  const s=fill.src, T=TM(fill.t);
+  const vert = Math.abs(r-s.r1) >= Math.abs(c-s.c1);
+  fill.r1 = vert ? Math.max(s.r1, Math.min(r, T.rows.length-1)) : s.r1;
+  fill.c1 = vert ? s.c1 : Math.max(s.c1, Math.min(c, T.cols.length-1));
+  document.querySelectorAll("td.fillpreview").forEach(x=>x.classList.remove("fillpreview"));
+  for(let rr=s.r0; rr<=fill.r1; rr++) for(let cc=s.c0; cc<=fill.c1; cc++){
+    if(rr<=s.r1 && cc<=s.c1) continue;
+    const td=cellEl(fill.t,rr,cc);
+    td && td.classList.add("fillpreview");
+  }
+}
+function endFill(){
+  if(!fill) return;
+  const t=fill.t, s=fill.src, {r1,c1}=fill; fill=null;
+  document.querySelectorAll("td.fillpreview").forEach(x=>x.classList.remove("fillpreview"));
+  if(r1===s.r1 && c1===s.c1) return;
+  const T=TM(t); if(!T) return;
+  const h=s.r1-s.r0+1, w=s.c1-s.c0+1; let n=0;
+  begin();
+  for(let rr=s.r0; rr<=r1; rr++) for(let cc=s.c0; cc<=c1; cc++){
+    if(rr<=s.r1 && cc<=s.c1) continue;
+    if(!selectable(t,rr,cc)) continue;
+    const src=T.cellAt(T.rows[s.r0+((rr-s.r0)%h)].key, T.cols[s.c0+((cc-s.c0)%w)].key);
+    const tgt=T.cellAt(T.rows[rr].key, T.cols[cc].key);
+    if(tgt.kind!=="data"||!tgt.editable) continue;
+    applyValue(t,rr,cc, src.value ?? ""); n++;
+  }
+  commit();
+  sel={t,r0:s.r0,c0:s.c0,r1:r1,c1:c1}; clampSel(); render();
+  if(n) toast(`Filled ${n} cell${n===1?"":"s"}.`, "Undo", undo);
+}
+
+/* ---------- copy / paste ---------- */
+function selTSV(){
+  if(!sel) return "";
+  const s=norm(sel), T=TM(s.t); if(!T) return "";
+  const out=[];
+  for(let r=s.r0;r<=s.r1;r++){
+    const row=[];
+    for(let c=s.c0;c<=s.c1;c++){
+      const R=T.rows[r],C=T.cols[c];
+      const cell=(R&&C)?T.cellAt(R.key,C.key):null;
+      row.push(cell&&cell.kind==="data" ? (cell.value??"") : "");
+    }
+    out.push(row.join("\t"));
+  }
+  return out.join("\n");
+}
+document.addEventListener("copy", e=>{
+  if(editing || vDraft || excDraft || !sel) return;
+  e.clipboardData.setData("text/plain", selTSV());
+  e.preventDefault();
+  toast("Copied.");
+});
+document.addEventListener("paste", e=>{
+  if(editing || vDraft || excDraft || !sel) return;
+  const txt=(e.clipboardData||window.clipboardData).getData("text/plain");
+  if(!txt) return;
+  e.preventDefault();
+  const grid=txt.replace(/\r/g,"").replace(/\n$/,"").split("\n").map(l=>l.split("\t"));
+  const s=norm(sel), t=s.t, T=TM(t); if(!T) return;
+  let n=0, skipped=0;
+  begin();
+  for(let i=0;i<grid.length;i++) for(let j=0;j<grid[i].length;j++){
+    const r=s.r0+i, c=s.c0+j;
+    if(!selectable(t,r,c)) continue;
+    const tgt=T.cellAt(T.rows[r].key, T.cols[c].key);
+    if(tgt.kind!=="data"){ continue; }
+    if(!tgt.editable){ skipped++; continue; }
+    applyValue(t,r,c,grid[i][j]); n++;
+  }
+  commit();
+  sel={t,r0:s.r0,c0:s.c0,r1:Math.min(s.r0+grid.length-1,T.rows.length-1),
+       c1:Math.min(s.c0+Math.max(...grid.map(g=>g.length))-1,T.cols.length-1)};
+  clampSel(); render();
+  toast(`Pasted ${n} cell${n===1?"":"s"}.` + (skipped?` ${skipped} skipped — read-only.`:""), "Undo", undo);
+});
+
+/* ============================ MOUSE ============================ */
+let dragging=false;
+viewhost.addEventListener("mousedown", e=>{
+  /* The tier controls are buttons with their own click. Selecting the
+     cell would re-render and detach them before the click lands. */
+  if(e.target.closest(".tier-edit, .hd-action")) return;
+  if(e.target.dataset.handle){ beginFill(e); return; }
+  const td=e.target.closest("td[data-r]");
+  if(!td) return;
+  const t=+td.dataset.t, r=+td.dataset.r, c=+td.dataset.c;
+  /* The checkbox is the control — clicking it toggles, and takes the
+     selection with it so the keyboard carries on from there. */
+  if(e.target.classList.contains("cell-check")){
+    e.preventDefault();
+    if(selectable(t,r,c)) setSel(t,r,c,false);
+    toggleBool(t,r,c);
+    return;
+  }
+  /* Double-click opens the editor. It is read off mousedown rather than
+     a dblclick listener because the first click re-renders the table,
+     which detaches the <td> the dblclick would have been delivered to.
+     A read-only cell gets here too, so that startEdit() can say where
+     its value is set instead. */
+  if(e.detail>=2){
+    e.preventDefault();
+    if(editing){ const inp=document.querySelector(".editor"); inp&&inp.blur(); }
+    if(selectable(t,r,c)) setSel(t,r,c,false);
+    startEdit(t,r,c,null);
+    return;
+  }
+  if(!selectable(t,r,c)) return;
+  if(e.button===2) { // right-click keeps existing selection if inside
+    const s=sel&&norm(sel);
+    if(!(s&&s.t===t&&r>=s.r0&&r<=s.r1&&c>=s.c0&&c<=s.c1)) setSel(t,r,c,false);
+    return;
+  }
+  if(editing) { const inp=document.querySelector(".editor"); inp&&inp.blur(); }
+  setSel(t,r,c,e.shiftKey);
+  dragging=true;
+  e.preventDefault();
+});
+document.addEventListener("mousemove", e=>{
+  const td=e.target.closest && e.target.closest("td[data-r]");
+  if(fill){ if(td) fillPreview(+td.dataset.t, +td.dataset.r, +td.dataset.c); return; }
+  if(!dragging||!td) return;
+  const t=+td.dataset.t, r=+td.dataset.r, c=+td.dataset.c;
+  /* A range lives in one table, so a drag that wanders into another is
+     ignored rather than jumping. */
+  if(!sel || t!==sel.t || !selectable(t,r,c)) return;
+  if(sel.r1!==r||sel.c1!==c){ sel.r1=r; sel.c1=c; render(); }
+});
+document.addEventListener("mouseup", ()=>{ dragging=false; if(fill) endFill(); });
+viewhost.addEventListener("contextmenu", e=>{
+  const td=e.target.closest("td[data-r]"); if(!td) return;
+  e.preventDefault();
+  /* No menu on a cell that cannot be selected — nothing on it to copy
+     or clear. */
+  if(!selectable(+td.dataset.t, +td.dataset.r, +td.dataset.c) || !sel) return;
+  cellMenu(e);
+});
+
+/* ============================ KEYBOARD ============================ */
+document.addEventListener("keydown", e=>{
+  /* The flyout owns the keyboard while it is open. */
+  if(editing || vDraft || excDraft) return;
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod && e.key.toLowerCase()==="z"){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
+  if(mod && e.key.toLowerCase()==="y"){ e.preventDefault(); redo(); return; }
+  if(mod && e.key.toLowerCase()==="a" && sel){
+    const T=TM(sel.t); if(!T) return;
+    e.preventDefault(); sel={t:sel.t,r0:0,c0:0,r1:T.rows.length-1,c1:T.cols.length-1};
+    clampSel(); render(); return;
+  }
+  if(!sel) return;
+  switch(e.key){
+    case "ArrowUp":    e.preventDefault(); moveSel(-1,0,e.shiftKey); return;
+    case "ArrowDown":  e.preventDefault(); moveSel(1,0,e.shiftKey);  return;
+    case "ArrowLeft":  e.preventDefault(); moveSel(0,-1,e.shiftKey); return;
+    case "ArrowRight": e.preventDefault(); moveSel(0,1,e.shiftKey);  return;
+    case "Tab":        e.preventDefault(); moveSel(0,e.shiftKey?-1:1,false); return;
+    case " ":          e.preventDefault(); startEdit(sel.t,sel.r0,sel.c0,null); return;
+    case "Enter":      e.preventDefault(); startEdit(sel.t,sel.r0,sel.c0,null); return;
+    case "F2":         e.preventDefault(); startEdit(sel.t,sel.r0,sel.c0,null); return;
+    case "Backspace":
+    case "Delete":     e.preventDefault(); clearRange(); return;
+    case "Escape":     sel=null; render(); return;
+  }
+  if(e.key.length===1 && !mod && !e.altKey){
+    e.preventDefault(); startEdit(sel.t,sel.r0,sel.c0,e.key);
+  }
+  
+});
+
+/* ============================ MENUS ============================ */
+let openMenu=null;
+function menu(x,y,html,wire){
+  closeMenu();
+  const m=document.createElement("div"); m.className="menu"; m.innerHTML=html;
+  document.body.appendChild(m);
+  const r=m.getBoundingClientRect();
+  m.style.left=Math.min(x, innerWidth-r.width-8)+"px";
+  m.style.top=Math.min(y, innerHeight-r.height-8)+"px";
+  openMenu=m; wire && wire(m);
+  setTimeout(()=>document.addEventListener("mousedown", onDoc, {once:true}),0);
+  function onDoc(ev){ if(!m.contains(ev.target)) closeMenu(); else setTimeout(()=>document.addEventListener("mousedown",onDoc,{once:true}),0); }
+}
+function closeMenu(){ openMenu&&openMenu.remove(); openMenu=null; }
+
+function cellMenu(e){
+  const s=norm(sel), count=(s.r1-s.r0+1)*(s.c1-s.c0+1);
+  menu(e.clientX,e.clientY,
+    `<button data-a="copy">Copy</button>
+     <button data-a="clear">Clear${count>1?` ${count} cells`:""}</button>`,
+    m=>{
+      m.querySelector('[data-a="copy"]').onclick=()=>{
+        closeMenu();
+        const tsv=selTSV();
+        if(navigator.clipboard&&navigator.clipboard.writeText)
+          navigator.clipboard.writeText(tsv).then(()=>toast("Copied."),()=>toast("Copy blocked by the browser. Use ⌘C."));
+        else toast("Use ⌘C to copy.");
+      };
+      m.querySelector('[data-a="clear"]').onclick=()=>{closeMenu(); clearRange();};
+    });
+}
+function versionMenu(e, vId){
+  const n=addressesOn(vId).length;
+  menu(e.clientX,e.clientY,
+    `<div class="mlabel">Job ${esc(VER(vId).job)}${VER(vId).desc?" · "+esc(VER(vId).desc):""}</div>
+     <button data-a="open">${state.view==="master"?"Open distribution":"Open tickets"}</button>
+     <button data-a="dup">Duplicate master ticket</button><hr>
+     <button class="danger" data-a="del">Delete master ticket</button>
+     <div class="mnote">Its details and the quantities for ${n} address${n===1?"":"es"} go with it.</div>`,
+    m=>{
+      m.querySelector('[data-a="open"]').onclick=()=>{closeMenu();
+        state.view = state.view==="master" ? "dist" : "master"; sel=null; render();};
+      m.querySelector('[data-a="dup"]').onclick=()=>{closeMenu(); duplicateVersion(vId);};
+      m.querySelector('[data-a="del"]').onclick=()=>{closeMenu(); deleteVersion(vId);};
+    });
+}
+function addressMenu(e, aId){
+  const vs=versionsFor(aId);
+  menu(e.clientX,e.clientY,
+    `<div class="mlabel">${esc(ADDR(aId).name)}</div>
+     <button class="danger" data-a="rm">Remove from rollout</button>
+     <div class="mnote">${vs.length
+       ? `Its quantities on job${vs.length===1?"":"s"} ${esc(vs.map(v=>v.job).join(", "))} go with it.`
+       : `It has no quantities on any master ticket.`}</div>`,
+    m=>{ m.querySelector('[data-a="rm"]').onclick=()=>{closeMenu(); removeAddress(aId);}; });
+}
+
+/* "+ Add field" — which catalog it offers depends on the table it sits
+   on, which is the point of splitting them: job header fields on the
+   master tickets table, that detail's spec fields on a detail table,
+   shipping fields on shipping. */
+function addColumnMenu(T, anchor){
+  if(T.kind==="master") return addJobFieldMenu(anchor);
+  if(T.kind==="detail") return addSpecMenu(T.detail, anchor);
+  return addShipFieldMenu(anchor);
+}
+
+function addJobFieldMenu(anchor){
+  const r=anchor.getBoundingClientRect();
+  const avail=JOB_CATALOG.filter(c=>!JOBFIELD[c.id]);
+  menu(r.left-160, r.bottom+4,
+    `<div class="mlabel">Job ticket field</div>` +
+    (avail.length
+      ? avail.map(c=>`<button data-job="${c.id}">${esc(c.name)}</button>`).join("")
+      : `<div class="mnote">Every job ticket field is already on this table.</div>`),
+    m=>m.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{
+      closeMenu(); addJobField(b.dataset.job);
+    }));
+}
+function addJobField(id){
+  const c=JOB_CATALOG.find(x=>x.id===id); if(!c) return;
+  begin();
+  JOBFIELDS.push({...c}); reindexJobFields();
+  commit();
+  toast(`${c.name} added to the master tickets.`, "Undo", undo);
+}
+function jobFieldMenu(e, fId){
+  const f=JOBFIELD[fId];
+  const filled = state.versions.filter(v=>String(jobVal(v.id,fId)).trim()!=="").length;
+  menu(e.clientX,e.clientY,
+    `<div class="mlabel">${esc(f.name)}</div>
+     <button class="danger" data-a="del">Remove column</button>
+     <div class="mnote">${filled
+       ? `${filled} master ticket${filled===1?"":"s"} have a value in it. The values stay on the job tickets.`
+       : `Nothing has been entered in it yet.`}</div>`,
+    m=>{ m.querySelector('[data-a="del"]').onclick=()=>{
+      closeMenu();
+      if(JOBFIELDS.length<=1){ toast("The master tickets table needs at least one field."); return; }
+      begin();
+      JOBFIELDS=JOBFIELDS.filter(x=>x.id!==fId); reindexJobFields();
+      sel=null; commit();
+      toast(`${f.name} removed.`, "Undo", undo);
+    };});
+}
+
+/* ── Add a spec column to a detail table ───────────────────────
+   One step now: the table already says which detail this is, so all
+   that is left to pick is the section and field from the job
+   maintenance catalog.
+   ------------------------------------------------------------- */
+function addSpecMenu(detail, anchor){
+  const r=anchor.getBoundingClientRect();
+  const taken = new Set(specsFor(detail).map(sp=>specKey(sp)));
+  const body = Object.entries(SPEC_CATALOG).map(([section, fields])=>
+    `<div class="mlabel">${section}</div>` +
+    fields.map(f=>{
+      const key=section+"|"+f;
+      return `<button data-spec="${section}|${f}" ${taken.has(key)?"disabled":""}>${f}${taken.has(key)?" ✓":""}</button>`;
+    }).join("")).join("<hr>");
+  const nm=detailName(detail);
+  menu(r.left-220, r.bottom+4,
+    `<div class="mlabel">Detail ${detail+1}${nm?` · ${esc(nm)}`:""} — which field?</div>${body}`,
+    m=>m.querySelectorAll("[data-spec]:not([disabled])").forEach(b=>b.onclick=()=>{
+      closeMenu();
+      const [section, field] = b.dataset.spec.split("|");
+      addSpec(detail, section, field);
+    }));
+}
+function addSpec(detail, section, field){
+  begin();
+  SPECS.push({id:nextId("sp", SPECS), detail, section, field});
+  commit();
+  toast(`${specLabel({section, field})} added to detail ${detail+1}.`, "Undo", undo);
+}
+function specMenu(e, spId){
+  const sp=SPEC(spId);
+  const filled = versionsWithDetail(sp.detail)
+    .filter(v=>String(v.details[sp.detail].specs[specKey(sp)]??"").trim()!=="").length;
+  menu(e.clientX,e.clientY,
+    `<div class="mlabel">${esc(specLabel(sp))} — detail ${sp.detail+1}</div>
+     <button class="danger" data-a="del">Remove column</button>
+     <div class="mnote">${filled
+       ? `${filled} master ticket${filled===1?"":"s"} have a value in it.`
+       : `Nothing has been entered in it yet.`} Values stay on the job tickets.</div>`,
+    m=>{ m.querySelector('[data-a="del"]').onclick=()=>{
+      closeMenu(); begin(); SPECS=SPECS.filter(x=>x.id!==spId); sel=null; commit();
+      toast("Column removed.", "Undo", undo);
+    };});
+}
+
+/* ── Add a shipping field ──────────────────────────────────────
+   The catalog is the job maintenance shipping tab: nothing here is
+   invented for the rollout.
+   ------------------------------------------------------------- */
+function addShipFieldMenu(anchor){
+  const r=anchor.getBoundingClientRect();
+  const avail=SHIP_CATALOG.filter(c=>!FIELD[c.id]);
+  menu(r.left-120, r.bottom+4,
+    `<div class="mlabel">Shipping field</div>` +
+    (avail.length
+      ? avail.map(c=>`<button data-ship="${c.id}">${esc(c.name)}
+          <div class="mnote mnote--inline">One value per address, shared by every ticket it receives.</div></button>`).join("")
+      : `<div class="mnote">Every shipping field is already on this rollout.</div>`),
+    m=>m.querySelectorAll("[data-ship]").forEach(b=>b.onclick=()=>{
+      closeMenu(); addShipField(b.dataset.ship);
+    }));
+}
+function addShipField(id){
+  const c=SHIP_CATALOG.find(x=>x.id===id); if(!c) return;
+  begin();
+  FIELDS.push({...c}); reindexFields();
+  commit();
+  toast(`${c.name} added to delivery.`, "Undo", undo);
+}
+/* ============================ STRUCTURAL OPS ============================ */
+/* ── Adding master tickets ─────────────────────────────────────
+   A new master ticket is added by its job number, typed into the
+   "+ Add Master Ticket" row. The number must be six digits, exist in
+   the job directory (rollout-jobs.js), belong to this rollout's
+   customer, and not already be in the rollout (as a master ticket or
+   a version's own job). Job numbers are not renamed afterwards.
+   ------------------------------------------------------------- */
+const jobsInRollout = () => new Set(state.versions.flatMap(v=>[v.job, ...tiersOf(v.id).map(t=>t.job)]).filter(Boolean));
+function jobError(job){
+  if(!/^\d{6}$/.test(job)) return "Job numbers are 6 digits.";
+  if(jobsInRollout().has(job)) return `Job ${job} is already in this rollout.`;
+  const found=(window.ROLLOUT_JOBS||[]).find(j=>j.job===job);
+  if(!found) return `No job ${job} found.`;
+  if(found.customer!==state.rollout.customer)
+    return `Job ${job} belongs to ${found.customer}, not ${state.rollout.customer || "this rollout's customer"}.`;
+  return "";
+}
+const jobDesc = job => ((window.ROLLOUT_JOBS||[]).find(j=>j.job===job) || {}).desc || "";
+
+/* An entry typed into an add row: an .editor input over the "+ Add …"
+   header. Enter checks it with validate() (an error message, or "");
+   a valid value goes to create(). Esc or leaving the field cancels. */
+function addRowEntry(th, placeholder, validate, create){
+  const inp=document.createElement("input");
+  inp.className="editor"; inp.placeholder=placeholder;
+  th.appendChild(inp); inp.focus();
+  let done=false;
+  const cancel=()=>{ if(done) return; done=true; inp.remove(); render(); };
+  inp.oninput=()=>inp.classList.remove("editor--invalid");
+  inp.onblur=cancel;
+  inp.onkeydown=ev=>{ ev.stopPropagation();
+    if(ev.key==="Escape"){ ev.preventDefault(); cancel(); }
+    if(ev.key==="Enter"){ ev.preventDefault();
+      const val=inp.value.trim(), err=validate(val);
+      if(err){ inp.classList.add("editor--invalid"); toast(err); return; }
+      done=true; inp.remove(); create(val);
+    }
+  };
+}
+const addRowHeader = kind => document.querySelector(`[data-table="${kind}"] tbody th.add`);
+
+function addVersion(th){
+  th = th || addRowHeader("master");
+  if(!th) return;
+  addRowEntry(th, "Job number", jobError, job=>{
+    begin();
+    const id=nextId("v", state.versions);
+    const base=state.versions[state.versions.length-1];
+    /* The new ticket takes the shape of the last one — the same details,
+       so it lands on the same detail tables — but none of its values. */
+    state.versions.push({id, job, desc:jobDesc(job), fields:{}, tiers:[],
+      details: base ? base.details.map(d=>({name:d.name, specs:{}})) : [{name:"Inserts", specs:{}}]});
+    commit();
+    toast(`Job ${job} added. Enter its quantities on Distribution.`, "Undo", undo);
+  });
+}
+/* Duplicate asks for the copy's job number the same way. */
+function duplicateVersion(vId){
+  state.view="master"; sel=null; render();
+  const th=addRowHeader("master"); if(!th) return;
+  toast(`Enter the job number for the copy of ${VER(vId).desc || VER(vId).job}.`);
+  addRowEntry(th, "Job number for the copy", jobError, job=>{
+    begin();
+    const src=VER(vId), id=nextId("v", state.versions);
+    state.versions.push({id, job, desc:src.desc, fields:{...(src.fields||{})},
+      tiers: JSON.parse(JSON.stringify(src.tiers||[])),
+      details: JSON.parse(JSON.stringify(src.details))});
+    /* Tier ids are local to a ticket, so the copy's tiers keep the same
+       ids and each address keeps its tier. */
+    state.addresses.forEach(a=>{
+      if(receives(vId, a.id)) setQty(id, a.id, getQty(vId, a.id));
+      if(getTier(vId, a.id)) setTier(id, a.id, getTier(vId, a.id));
+    });
+    commit();
+    toast(`Job ${job} added as a copy, with its details, versions and quantities.`, "Undo", undo);
+  });
+}
+function deleteVersion(vId){
+  if(state.versions.length<=1){ toast("A rollout needs at least one master ticket."); return; }
+  begin();
+  state.versions=state.versions.filter(v=>v.id!==vId);
+  Object.keys(state.qtys).forEach(k=>{ if(k.split("::")[0]===vId) delete state.qtys[k]; });
+  Object.keys(state.tierOf).forEach(k=>{ if(k.split("::")[0]===vId) delete state.tierOf[k]; });
+  Object.keys(state.shipExc).forEach(k=>{ if(k.split("::")[1]===vId) delete state.shipExc[k]; });
+  sel=null; commit();
+  toast("Master ticket deleted.", "Undo", undo);
+}
+function removeAddress(aId){
+  begin();
+  state.addresses=state.addresses.filter(a=>a.id!==aId);
+  Object.keys(state.qtys).forEach(k=>{ if(k.split("::")[1]===aId) delete state.qtys[k]; });
+  Object.keys(state.tierOf).forEach(k=>{ if(k.split("::")[1]===aId) delete state.tierOf[k]; });
+  Object.keys(state.addrValues).forEach(k=>{ if(k.split("::")[0]===aId) delete state.addrValues[k]; });
+  Object.keys(state.shipExc).forEach(k=>{ if(k.split("::")[0]===aId) delete state.shipExc[k]; });
+  sel=null; commit();
+  toast("Address removed from the rollout.", "Undo", undo);
+}
+/* A location is added by name, typed into the "+ New address" row.
+   Names are unique in the rollout and are not renamed afterwards. */
+function newAddress(th){
+  const kind = state.view==="ship" ? "ship" : "dist";
+  th = th || addRowHeader(kind);
+  if(!th) return;
+  const taken = name => state.addresses.some(a=>a.name.trim().toLowerCase()===name.toLowerCase());
+  addRowEntry(th, "Location name",
+    name => !name ? "Give the location a name." : taken(name) ? `There's already a location called ${name}.` : "",
+    name=>{
+      begin();
+      const id=nextId("a", state.addresses);
+      state.addresses.push({id, name, city:""});
+      commit();
+      toast(`${name} added. Enter its quantities on Distribution.`, "Undo", undo);
+    });
+}
+
+/* ── Tier ops ──────────────────────────────────────────────────
+   Versions (tiers) are managed in the Versions flyout: added, renamed,
+   removed, and assigned to locations. Distribution can still set a
+   location's version by typing its name.
+   ------------------------------------------------------------- */
+const tierCellEl = vId => document.querySelector(`[data-table="master"] td[data-tiers="${vId}"]`);
+
+/* An each-location ticket stays one version per receiving location:
+   a location that gains a quantity gets a version named for it, and
+   one that loses its quantity drops its version. Runs inside commit(). */
+function syncPerLocation(v){
+  const on = addressesOn(v.id), onIds = new Set(on.map(a=>a.id));
+  Object.keys(state.tierOf).forEach(k=>{
+    const [kv, ka] = k.split("::");
+    if(kv===v.id && !onIds.has(ka)) delete state.tierOf[k];
+  });
+  const used = new Set(on.map(a=>getTier(v.id, a.id)));
+  v.tiers = v.tiers.filter(t=>used.has(t.id));
+  on.forEach(a=>{
+    if(TIER(v.id, getTier(v.id, a.id))) return;
+    let name=a.name, n=2;
+    while(findTierByName(v.id, name)) name=`${a.name} ${n++}`;
+    const t={id:nextId("t", v.tiers), name};
+    v.tiers.push(t);
+    setTier(v.id, a.id, t.id);
+  });
+}
+
+/* ============================ VERSIONS FLYOUT ============================
+   Markup is #versionsFlyout plus versionRowTemplate. Everything here
+   edits `vDraft`; only saveVersions() writes to state.
+     vDraft = { vId, perLocation, wasPerLocation, showErrors,
+                tiers:  [{id, name, job?}]    the version list
+                assign: {addressId: tierId} } current assignments, kept
+                                              so counts, first-version
+                                              auto-assign and removals
+                                              are right on Save
+   ------------------------------------------------------------------ */
+const vf = document.getElementById("versionsFlyout");
+const vfEl = id => document.getElementById(id);
+let vDraft = null;
+
+function openVersions(vId){
+  const v=VER(vId); if(!v) return;
+  vDraft = {vId, perLocation:!!v.perLocation, wasPerLocation:!!v.perLocation, showErrors:false,
+            tiers: JSON.parse(JSON.stringify(v.tiers||[])), assign:{}};
+  addressesOn(vId).forEach(a=>{
+    const t=getTier(vId, a.id);
+    if(TIER(vId, t)) vDraft.assign[a.id]=t;
+  });
+  vfEl("versionsFlyoutContext").textContent = `${v.desc || "Untitled ticket"} · ${v.job}`;
+  vfEl("versionsPerLocation").checked = vDraft.perLocation;
+  paintVersions();
+  vf.classList.add("open");
+  vfEl("versionsPerLocation").focus();
+}
+
+function closeVersions(){
+  if(!vDraft) return;
+  const {vId} = vDraft;
+  vDraft = null;
+  vf.classList.remove("open");
+  /* The cell was re-rendered, so focus goes to the new edit button. */
+  const td=tierCellEl(vId), btn=td && td.querySelector(".tier-edit");
+  if(btn) btn.focus();
+}
+
+const draftTier = tId => vDraft.tiers.find(t=>t.id===tId);
+const draftCount = tId => addressesOn(vDraft.vId).filter(a=>vDraft.assign[a.id]===tId).length;
+
+/* Names that cannot be saved: empty, or the same as another (case-
+   insensitive). Keyed by tier id. */
+function draftErrors(){
+  const seen = {}, errs = {};
+  vDraft.tiers.forEach(t=>{
+    const n = String(t.name??"").trim().toLowerCase();
+    if(!n){ errs[t.id] = "Give this version a name."; return; }
+    if(seen[n]) errs[t.id] = errs[seen[n]] = `More than one version is called "${t.name.trim()}".`;
+    else seen[n] = t.id;
+  });
+  return errs;
+}
+
+/* Whole repaint: mode and list. Called on open and after anything that
+   adds or removes a row (not on each keystroke, so focus stays). */
+function paintVersions(){
+  const d=vDraft, per=d.perLocation, n=addressesOn(d.vId).length;
+  vfEl("versionListSection").hidden = per;
+  vfEl("versionsModeHelp").hidden = !per;
+  vfEl("versionsModeHelp").textContent = !per ? "" : (d.wasPerLocation
+        ? `${plural(n, "location")}, each with its own version named for it. A location that gets a quantity later gets its own version too.`
+        : `Saving ${d.tiers.length ? `replaces ${plural(d.tiers.length, "current version")} with` : "creates"} ${plural(n, "version")}, one per location, each named for its location.`);
+
+  const list = vfEl("versionList"), rowTpl = vfEl("versionRowTemplate").content.firstElementChild;
+  list.replaceChildren();
+  d.tiers.forEach(t=>{
+    const row = rowTpl.cloneNode(true);
+    row.dataset.tier = t.id;
+    const inp = row.querySelector(".version-row__name");
+    inp.value = t.name;
+    inp.oninput = ()=>{ t.name = inp.value; if(d.showErrors) paintErrors(); };
+    row.querySelector(".version-row__remove").onclick = ()=>removeDraftTier(t.id);
+    list.appendChild(row);
+  });
+  vfEl("versionListEmpty").hidden = d.tiers.length > 0;
+
+  paintCounts();
+  paintErrors();
+}
+
+/* Per-version location counts. */
+function paintCounts(){
+  const d=vDraft;
+  vfEl("versionList").querySelectorAll(".version-row").forEach(row=>{
+    const t = draftTier(row.dataset.tier);
+    row.querySelector(".version-row__meta").textContent =
+      plural(draftCount(t.id), "location") + (t.job ? ` · job ${t.job}` : "");
+  });
+}
+
+/* A version list is empty or two or more: a single version
+   is the same thing as none. */
+const draftTooFew = () => !vDraft.perLocation && vDraft.tiers.length === 1;
+
+/* Inline errors show only after a Save attempt, then follow typing. */
+function paintErrors(){
+  const errs = vDraft.showErrors ? draftErrors() : {};
+  vfEl("versionListError").hidden = !(vDraft.showErrors && draftTooFew());
+  vfEl("versionList").querySelectorAll(".version-row").forEach(row=>{
+    const msg = errs[row.dataset.tier], e = row.querySelector(".version-row__error");
+    e.hidden = !msg; e.textContent = msg || "";
+    row.querySelector(".version-row__name").toggleAttribute("aria-invalid", !!msg);
+  });
+}
+
+function addDraftTier(){
+  const d=vDraft;
+  let n=d.tiers.length+1;
+  const taken = name => d.tiers.some(t=>t.name.trim().toLowerCase()===name.toLowerCase());
+  while(taken("V"+n)) n++;
+  const t = {id:nextId("t", d.tiers), name:"V"+n};
+  /* With one version there is only one answer, so every location
+     already on the ticket goes on it. */
+  if(!d.tiers.length) addressesOn(d.vId).forEach(a=>{ d.assign[a.id]=t.id; });
+  d.tiers.push(t);
+  paintVersions();
+  const inp = vfEl("versionList").querySelector(`[data-tier="${t.id}"] .version-row__name`);
+  inp.focus(); inp.select();
+}
+
+function removeDraftTier(tId){
+  const d=vDraft;
+  d.tiers = d.tiers.filter(t=>t.id!==tId);
+  Object.keys(d.assign).forEach(a=>{ if(d.assign[a]===tId) delete d.assign[a]; });
+  paintVersions();
+  vfEl("versionAdd").focus();
+}
+
+function saveVersions(){
+  const d=vDraft, v=VER(d.vId); if(!v) return closeVersions();
+  if(!d.perLocation && (Object.keys(draftErrors()).length || draftTooFew())){
+    d.showErrors = true; paintErrors();
+    const bad = vf.querySelector('[aria-invalid]');
+    (bad || vfEl("versionAdd")).focus();
+    return;
+  }
+  begin();
+  if(d.perLocation){
+    /* Already each-location: nothing to change. Newly switched on:
+       start from none and let syncPerLocation() (in commit) give every
+       receiving location a version named for it. */
+    if(!v.perLocation){
+      v.tiers = [];
+      Object.keys(state.tierOf).forEach(k=>{ if(k.split("::")[0]===v.id) delete state.tierOf[k]; });
+    }
+  } else {
+    v.tiers = d.tiers.map(t=>({...t, name:t.name.trim()}));
+    addressesOn(v.id).forEach(a=>setTier(v.id, a.id, draftTier(d.assign[a.id]) ? d.assign[a.id] : ""));
+    /* Locations off the ticket keep a version only if it still exists. */
+    Object.keys(state.tierOf).forEach(k=>{
+      if(k.split("::")[0]===v.id && !TIER(v.id, state.tierOf[k])) delete state.tierOf[k];
+    });
+  }
+  v.perLocation = d.perLocation;
+  const missing = d.perLocation ? 0 : untiered(v.id).length;
+  commit();
+  closeVersions();
+  toast(`Versions saved for ${v.desc || v.job}.` + (missing ? ` ${missing} location${missing===1?" still needs":"s still need"} a version.` : ""),
+    missing ? "Open distribution" : "Undo", missing ? ()=>{ state.view="dist"; sel=null; render(); } : undo);
+}
+
+vfEl("versionsPerLocation").addEventListener("change", e=>{
+  vDraft.perLocation = e.target.checked;
+  vDraft.showErrors = false;
+  paintVersions();
+});
+vfEl("versionAdd").addEventListener("click", addDraftTier);
+vfEl("versionsSave").addEventListener("click", saveVersions);
+vf.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click", closeVersions));
+/* A click on the dimmed overlay, not the panel, cancels. */
+vf.addEventListener("click", e=>{ if(e.target===vf) closeVersions(); });
+vf.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){ e.preventDefault(); closeVersions(); }
+  /* Enter in a name field saves, like the milestone flyout. */
+  if(e.key==="Enter" && e.target.matches("input[type=text]")){ e.preventDefault(); saveVersions(); }
+});
+
+/* ============================ SHIPPING EXCEPTIONS FLYOUT ============================
+   Markup is #shipExcFlyout plus shipExcRowTemplate. Edits excDraft;
+   only saveShipExc() writes to state.
+     excDraft = { aId, checked: Set<vId> }
+   ------------------------------------------------------------------ */
+const xf = document.getElementById("shipExcFlyout");
+let excDraft = null;
+
+function openShipExc(aId){
+  const a=ADDR(aId); if(!a) return;
+  excDraft = {aId, checked: new Set(excsFor(aId).map(v=>v.id))};
+  document.getElementById("shipExcContext").textContent = [a.name, a.city].filter(Boolean).join(" · ");
+  const list = document.getElementById("shipExcList");
+  const tpl  = document.getElementById("shipExcRowTemplate").content.firstElementChild;
+  list.replaceChildren();
+  versionsFor(aId).forEach(v=>{
+    const row = tpl.cloneNode(true);
+    const box = row.querySelector("input");
+    const changed = hasExc(aId, v.id) ? Object.keys(state.shipExc[excKey(aId, v.id)]).length : 0;
+    row.querySelector(".checkbox-title").textContent = lineName(aId, v);
+    row.querySelector(".checkbox-sub").textContent =
+      [fmtQty(getQty(v.id, aId)), "Job " + v.job, changed ? plural(changed, "field") + " changed" : ""]
+        .filter(Boolean).join(" · ");
+    box.checked = excDraft.checked.has(v.id);
+    box.onchange = ()=>{ box.checked ? excDraft.checked.add(v.id) : excDraft.checked.delete(v.id); };
+    list.appendChild(row);
+  });
+  document.getElementById("shipExcEmpty").hidden = list.children.length > 0;
+  xf.classList.add("open");
+  (list.querySelector("input") || xf.querySelector("[data-close]")).focus();
+}
+
+function closeShipExc(){
+  if(!excDraft) return;
+  const {aId} = excDraft;
+  excDraft = null;
+  xf.classList.remove("open");
+  const th = [...document.querySelectorAll('[data-table="ship"] tbody th.hd')]
+    .find(h=>h.dataset.row===aId);
+  const btn = th && th.querySelector(".hd-action");
+  if(btn) btn.focus();
+}
+
+function saveShipExc(){
+  const {aId, checked} = excDraft;
+  let added=0, removed=0;
+  begin();
+  versionsFor(aId).forEach(v=>{
+    const k=excKey(aId, v.id);
+    if(checked.has(v.id) && !state.shipExc[k]){ state.shipExc[k]={}; added++; }
+    if(!checked.has(v.id) && state.shipExc[k]){ delete state.shipExc[k]; removed++; }
+  });
+  const name = ADDR(aId).name;
+  commit();
+  closeShipExc();
+  if(added || removed) toast(`Shipping exceptions saved for ${name}.`, "Undo", undo);
+}
+
+document.getElementById("shipExcSave").addEventListener("click", saveShipExc);
+xf.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click", closeShipExc));
+xf.addEventListener("click", e=>{ if(e.target===xf) closeShipExc(); });
+xf.addEventListener("keydown", e=>{ if(e.key==="Escape"){ e.preventDefault(); closeShipExc(); } });
+
+/* Row header buttons (edit, delete): cloned from their template into
+   the header's .cellpad, in call order. */
+function addRowButton(th, tplId, label, onClick){
+  const b=document.getElementById(tplId).content.firstElementChild.cloneNode(true);
+  b.setAttribute("aria-label", label); b.title=label;
+  b.onclick=ev=>{ ev.stopPropagation(); onClick(); };
+  th.querySelector(".cellpad").appendChild(b);
+}
+const addRowDelete = (th, label, onDelete) => addRowButton(th, "rowDeleteTemplate", label, onDelete);
+function inlineRename(host, cur, done){
+  const inp=document.createElement("input");
+  inp.className="editor"; inp.value=cur; host.appendChild(inp); inp.focus(); inp.select();
+  /* Removing the input blurs it, so Enter/Escape would finish twice
+     without the guard. */
+  let finished=false;
+  const fin=save=>{ if(finished) return; finished=true;
+    const v=inp.value.trim(); inp.remove(); if(save) done(v); else render(); };
+  inp.onblur=()=>fin(true);
+  inp.onkeydown=ev=>{ ev.stopPropagation();
+    if(ev.key==="Enter"){ev.preventDefault();fin(true);} if(ev.key==="Escape"){ev.preventDefault();fin(false);} };
+}
+
+/* ============================ TOAST ============================ */
+let toastEl=null, toastT=null;
+function toast(msg, actionLabel, action){
+  toastEl&&toastEl.remove(); clearTimeout(toastT);
+  toastEl=document.createElement("div"); toastEl.className="toast";
+  toastEl.innerHTML=`<span>${esc(msg)}</span>`;
+  if(actionLabel){
+    const b=document.createElement("button"); b.textContent=actionLabel;
+    b.onclick=()=>{ toastEl.remove(); toastEl=null; action(); };
+    toastEl.appendChild(b);
+  }
+  document.body.appendChild(toastEl);
+  toastT=setTimeout(()=>{ toastEl&&toastEl.remove(); toastEl=null; }, 5200);
+}
+
+/* ============================ WIRING ============================ */
+function esc(s){ return String(s??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+document.getElementById("tabOverview").onclick=()=>{ state.view="overview"; sel=null; render(); };
+document.getElementById("tabMaster").onclick=()=>{ state.view="master"; sel=null; render(); };
+document.getElementById("tabShip").onclick =()=>{ state.view="ship";   sel=null; render(); };
+document.getElementById("tabDist").onclick =()=>{ state.view="dist";   sel=null; render(); };
+
+/* The two things a finished rollout is FOR. Neither is built — each
+   reports what it would act on, so the shape of the output can be
+   argued about before anyone writes it. */
+document.getElementById("shipTracker").onclick=()=>{
+  /* One ship tracker for the customer, loaded with every production ticket. */
+  const n=productionCount();
+  toast(`Ship tracker for ${state.rollout.customer || "this customer"}: ${plural(n, "production ticket")} across ${plural(state.addresses.length, "location")}.`);
+};
+document.getElementById("createTickets").onclick=()=>{
+  /* A location on a multi-version ticket with no version cannot be
+     produced — nobody has said which version it gets. */
+  const missing=state.versions.reduce((n,v)=>n+untiered(v.id).length, 0);
+  if(missing){
+    toast(`${missing} location${missing===1?" needs":"s need"} a version first.`, "Open distribution", ()=>{
+      state.view="dist"; sel=null; render();
+    });
+    return;
+  }
+  /* One production ticket per version; one for a ticket with none. */
+  const n=productionCount();
+  toast(`${plural(n, "production ticket")} created from ${plural(state.versions.length, "master ticket")}.`);
+};
+
+render();
+
+</script>
+    <!-- ══════════════════════════════════════════════════════════
+         IMPLEMENTATION NOTES
+         ──────────────────────────────────────────────────────────
+         Layout
+           Every band puts its content in a .page-width, which is full width
+           here — the grid is the page. Put a max-width on that one class to
+           give the whole page a measure.
+
+         Design system
+           shared/styles/index.css (PL-SHARED submodule) supplies
+           every color, type, space and radius value, plus .btn-*,
+           .tab-btn and .pill. Prototype-only values live in the LOCAL
+           TOKENS block at the top of rollout-manager.css — build those
+           into the component rather than adding them to PL-SHARED.
+
+         Components → markup and styles
+           AppShell          → side nav mounted by
+                               shared/components/side-nav/side-nav.js,
+                               .main-content styles in rollout-manager.css
+           Breadcrumbs       → .breadcrumb-bar markup here,
+                               components/breadcrumbs/breadcrumbs.css
+           RolloutTopbar     → <header class="rollout-topbar"> + .rollout-topbar,
+                               .version-pick, .select styles
+           ViewTabs          → .tab-row markup here; button is the shared
+                               .tab-btn, row styles in rollout-manager.css
+           BackLink          → a.rollout-back in the topbar (the shared .btn-ghost),
+                               to index.html
+           RolloutOutputs    → #shipTracker / #createTickets in the topbar
+           Overview          → <div class="overview"> markup, filled by
+                               renderOverview(); .ov-header (name left,
+                               customer right), .overview-card, .detail-list +
+                               .detail-field, .detail-person + .avatar
+                               (components/avatar), .rollup tiles,
+                               .ov-timeline + .cell-field,
+                               .product-cards / .product-card / .version-line
+                               styles. Templates: ovProductCardTemplate,
+                               ovVersionLineTemplate. Layout: the timeline and
+                               details hold still; only the product cards
+                               scroll (.overview is a flex column that does
+                               not scroll itself). The dot is
+                               components/status-dot/status-dot.css
+           TableSection      → <template id="tableSectionTemplate">,
+                               .grid-section + .viewhost styles; one per
+                               table, cloned by renderTables()
+           RolloutGrid       → table built by buildTable(),
+                               grid + versions row + selection styles
+           ColumnReorder     → wireColumnDrag() / moveColumn(); .hd-move,
+                               .hd-pinned, .grip, .is-dragging, .drop-before,
+                               .drop-after styles
+           TierCell          → <template id="tierCellTemplate">, filled by
+                               tierCell(); .tier-cell, .tier-cell__count,
+                               .tier-edit (on the shared .icon-btn) styles.
+                               Read-only: the version count; the edit button
+                               opens VersionsFlyout
+           Master tickets sub-label → "N master tickets · N production
+                               tickets"; productionCount() is one per version,
+                               or one for a ticket with none
+           VersionsFlyout    → #versionsFlyout markup (after .main-content) on
+                               components/flyout/flyout.css + the shared
+                               switch (components/switch). Sub-components:
+                                 VersionMode  → .versions-flyout__mode
+                                 VersionList  → #versionList + <template
+                                                id="versionRowTemplate">,
+                                                .version-list / .version-row
+                               Styles: "Versions flyout" block in
+                               rollout-manager.css (.versions-flyout__*,
+                               .input, .field-error)
+           RowDelete         → <template id="rowDeleteTemplate"> (the shared
+                               .icon-btn), cloned by addRowDelete() into master
+                               ticket and address row headers, and
+                               <template id="rowEditTemplate"> on address rows
+                               on Delivery; .hd-action styles.
+                               Row headers do not select on click; hovering
+                               one tints its row (tr:has(> th.hd:hover))
+                               Deletes with an Undo toast; the right-click menus
+                               still offer the same actions
+           Cell geometry     → every th/td has 8px padding (--scale-200) and no
+                               set height; .cellpad / .val only lay out. Icon
+                               buttons in a cell pull in by --rm-cell-icon-pull
+                               so rows stay one text line tall. The thead is
+                               sticky as a whole, so the two-row head needs no
+                               row-height offset
+           CellEditor        → input.editor mounted by mountEditor(), .editor styles
+           ContextMenu       → built by menu(), .menu styles
+           Toast             → built by toast(), .toast styles
+
+         What each tab shows (tab labels: Overview, Tickets, Delivery,
+         Distribution; in code the views are still "master" / "ship")
+           Overview          → the default tab. The header holds the rollout
+                               name and customer; Details holds CSR and Sales
+                               with avatars (ROLLOUT_PEOPLE) and the rollup.
+                               Rollout, Customer and CSR
+                               are edited in place (Customer is typed against
+                               ROLLOUT_CUSTOMERS and refused if not on it; CSR
+                               picks from ROLLOUT_CSRS); Sales is read from the
+                               customer (salesFor()), never entered; locations
+                               and total quantity are roll-ups. The project
+                               timeline is a sheet — the dashboard's eleven milestones plus the On Property / Goes Live key dates as
+                               milestones as columns under their departments,
+                               Target and Actual as editable date rows, and a
+                               read-only Status row from rollout-status.js,
+                               and an editable Note row. Every edit here is
+                               one undo step. The product cards are
+                               live: it follows edits on the other tabs, and
+                               lists "No version yet" for addresses on a
+                               multi-version ticket with none assigned.
+           Tickets           → a STACK of tables, because several parts can go
+                               into the one piece that ships and each part has
+                               its own specs.
+
+                               Table 1, "Master tickets": every ticket in the
+                               rollout. This is where tickets are added and
+                               removed, and where the job header fields live
+                               (JOBFIELDS, from JOB_CATALOG) beside Quantity
+                               Shipping, the read-only sum of that ticket's
+                               quantities, and Versions.
+
+                               VERSIONS are content variants of one master
+                               ticket (Main Menu Card T1 / T2, To Go Menu Retro
+                               East / Core High): same specs, different art.
+                               The Versions cell shows a chip per version with
+                               its location count and an edit button; the
+                               button, any chip, the warning pill, or Enter /
+                               Space on the cell opens the Versions flyout.
+                               There, on a draft saved as one undo step:
+                                 - add, rename and remove versions (names
+                                   must be non-empty and unique, and the list
+                                   is none or at least two — one version is
+                                   refused; errors show on Save, in
+                                   --color-red-900 help text);
+                                 - or switch on "Every location gets its own
+                                   version" (v.perLocation): one version per
+                                   location, named for it. The cell then
+                                   shows a single "Each location" chip, the
+                                   Distribution Version column is read-only,
+                                   and syncPerLocation() (run in commit())
+                                   gives a location that gains a quantity its
+                                   own version and drops the version of one
+                                   that loses it. Switching back keeps those
+                                   versions as an ordinary list.
+                               Which location gets which shared version is set
+                               on Distribution only — the flyout has no
+                               location list.
+                               Adding the FIRST version puts every location
+                               already on the ticket on it (the only possible
+                               answer); later ones start empty. A location
+                               with a quantity and no version is flagged only
+                               on Distribution. A ticket with no versions
+                               shows "One version" in the cell.
+
+         NAMING — read this before porting. The UI says "version"; the code
+         says `tier` (v.tiers, state.tierOf, tierCell(), .tier-* classes),
+         because `version` / state.versions / VER() already meant MASTER
+         TICKET in this prototype. In Angular, name them MasterTicket and
+         Version and drop both old names.
+
+                               JOB_CATALOG is the JM "Edit job information"
+                               modal, field for field, in its order:
+                               For Distribution, PO Number, PO Name, Job
+                               Description, Job Type, Old Job Num, Production
+                               Type, Menu Code. Job Type and Production Type
+                               take that modal's values as a type-ahead —
+                               typed, not picked: it completes inline, lists
+                               what matches, and refuses anything off the
+                               list. For Distribution is a checkbox cell with
+                               no editor, toggled by click or Space and
+                               stored as "Yes" or empty so it survives a copy
+                               out to TSV. Old Job Num greys to "n/a" where
+                               Job Type is New Job, which is that
+                               modal's collapse rule (onJobTypeChange) as a
+                               per-row condition. Three columns are on by
+                               default, the rest are under "+ Add field".
+
+                               Then one table per DETAIL POSITION any ticket
+                               has, listing only the tickets that have that
+                               detail. Its columns are that detail's specs
+                               (SPECS filtered by sp.detail, catalog from
+                               SPEC_CATALOG = the JM detail-edit modal), in
+                               front of which sit two identifying columns:
+                               Job Description (read-only, from the ticket)
+                               and Detail Description (this ticket's name for
+                               the part, editable).
+
+                               Details themselves are added and removed on the
+                               job ticket, not here — a detail table exists
+                               because the data has a detail there, and it
+                               disappears when the last ticket loses it. That
+                               is why nothing on these tables creates one.
+           Delivery          → every address down the side, then Receives
+                               (read-only, from Distribution: "200 Main Menu
+                               Card — T1, 100 Dessert Menu Card"), then the JM
+                               shipping fields (SHIP_CATALOG). The fields are
+                               fixed here: no "+ Add field", no reordering.
+                               The row header's edit button opens the Shipping
+                               exceptions flyout: one JM .checkbox-row per
+                               ticket the address receives. A checked ticket
+                               becomes a child row under the address
+                               (state.shipExc["aId::vId"]) with a blank Address
+                               cell; its Receives cell names the ticket, and
+                               the address row's Receives drops it. It holds only the
+                               fields changed for it; the rest show the
+                               address's value in grey (td.inherited) and
+                               follow it. Clearing a field there reverts it
+                               to the address's value.
+           ShippingExceptionsFlyout → #shipExcFlyout + <template
+                               id="shipExcRowTemplate">; .checkbox-list /
+                               .checkbox-row styles (copied from JM's
+                               create-customer modal). Draft in excDraft,
+                               Save is one undo step.
+           Distribution      → every address down the side; one column group
+                               per master ticket, headed by its description:
+                               Quantity, then Version if the ticket has
+                               versions. Version is a type-ahead over that
+                               ticket's version names (same autocomplete() as
+                               Job Type). A row with a quantity and no version
+                               is flagged (td.flag, "Needs version").
+
+         Distribution IS the quantities. state.qtys is keyed
+         "versionId::addressId", and a quantity is also the membership
+         record: receives() is "has a non-empty quantity", so there is no
+         separate list of which addresses are on which version to keep in
+         step. state.tierOf uses the same key and holds a version (tier) id
+         from that master ticket's tiers array; it says which version, never
+         whether. Clearing a quantity leaves the version in place (so
+         pasting version then quantity works); it is ignored while there is
+         no quantity. A version may carry its own job number (tier.job) —
+         Famous Dave's runs every version as its own job — shown in the
+         chip's tooltip.
+
+         Production tickets are one per version (one for a master ticket
+         with none), named ticketName(): master, then version — "Main Menu
+         Card - T1", "Dessert Menu Card". Create Tickets refuses while any
+         location needs a version. Create Ship Tracker loads every
+         production ticket into one ship tracker for the customer.
+
+         Adding, not renaming. A master ticket is added by typing its job
+         number into the "+ Add Master Ticket" row (Duplicate asks for the
+         copy's number the same way): it must be six digits, exist in the
+         job directory (rollout-jobs.js, prototype only — in Angular a JM
+         job lookup), belong to the rollout's customer, and not already be
+         in the rollout. A location is added by typing its name into
+         "+ New address"; names are unique. Neither is renamed afterwards —
+         addRowEntry() is the one input for both. The Delivery fields are
+         fixed: no adding, removing or reordering.
+
+         Simulated in JS, becomes Angular state/events
+           - All data is the in-memory `state` object; no persistence layer.
+           - Milestone dates and the rollout's name / customer / CSR are read
+             from the data file into state.milestones and state.rollout. The
+             dashboard keeps its own in-memory copy, so an edit on one page does
+             not reach the other — in Angular both read the same rollout from
+             the service. Customer and CSR lists are rollout-customers.js.
+           - View switching (Overview / Tickets / Delivery / Distribution) →
+             component state + router params.
+           - Version add/rename/remove, the first-version auto-assign, and
+             the needs-a-version check → methods on the rollout service.
+           - The Versions flyout's draft (vDraft) → a reactive form in the
+             flyout component, seeded on open and emitted on Save; Cancel
+             drops it. Open/close, overlay click and Esc → the team's
+             flyout/dialog component, which should also own the focus
+             trap and inert background this prototype does not simulate.
+             syncPerLocation() → rollout service, on any quantity change. A
+             pasted version name that is not on the ticket is ignored, not
+             refused with a message; typing is validated.
+           - The type-ahead is autocomplete() — inline completion, a filtered
+             list on <body> (a cell clips its own overflow), arrow keys, and
+             a commit that refuses a value not on the list. Swap for the
+             team's combobox; the contract is "typed, validated against a
+             fixed list", not "dropdown".
+           - Those option lists and the Old Job Num condition are hardcoded
+             from the JM modal. They belong to the job ticket, not the
+             rollout, so in Angular they come from whatever already feeds
+             that modal rather than being redeclared here. A pasted or
+             filled value is still not validated against them — only typing
+             is.
+           - A view is model() → an array of table models, each with its own
+             rows/cols/cellAt. Selection carries the table index (sel.t) and a
+             range never spans two tables; in Angular each table is one
+             component instance and the selection service is per instance.
+           - Create Ship Tracker and Create Tickets are not built. Each toasts
+             what it would act on so the shape of the output can be argued
+             about first. Undo/redo have no toolbar buttons: Cmd/Ctrl+Z and
+             the Undo action on each toast.
+           - Selection, drag-select, fill handle, clipboard TSV, undo/redo →
+             a grid directive or a third-party grid; the undo stack is whole-state
+             JSON snapshots and should become a command log.
+           - Column reordering is native HTML5 drag and drop on the <th>. Column
+             order IS the order of SPECS (master) / FIELDS (distribution list),
+             so a move is one splice on that array — in Angular, reorder the
+             array the columns *ngFor over (or use CDK drag-drop) and persist it
+             per user. Only columns flagged `movable` are draggable AND droppable;
+             `pinned` columns (Calculated Quantity, and the quantity columns)
+             are neither, which is what stops anything landing in front of them.
+           - Context menus are hand-built divs; swap for the team's menu component.
+           - receives() / versionsFor() / addressesOn() / versionTotal() are the
+             real domain logic and should move to a service as written.
+
+         Only there to make the prototype demonstrable
+           - Seed data: three rollout files, each registering in
+             window.ROLLOUTS by id — rollout-data-puttshack.js (3 master
+             tickets x 20 locations, versions T1/T2), rollout-data-famous-
+             daves.js (8 master tickets x 42 locations, up to 7 versions,
+             from the job ticket PDF) and rollout-data.js (Fogo de Chao,
+             6 tickets x 94 locations, no versions). A script in <head>
+             picks one from ?rollout= into window.ROLLOUT_DATA, which feeds
+             state and SPECS; the header reads rollout.customer and
+             rollout.name. In Angular: a route param and an API call.
+           - The "Rollouts" breadcrumb goes to index.html.
+           - toast() and its 5.2s timer.
+           - inlineRename() reusing .editor for header renames.
+         ══════════════════════════════════════════════════════════ -->
+
+    <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/entity-search/entity-search.js"></script>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Toasts (shared/components/toastr) -->
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+  <!-- ══ /AppShell ══ -->
+</body>
+</html>

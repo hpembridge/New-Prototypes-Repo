@@ -1,0 +1,37 @@
+# Mock data
+
+One set of data for every page. Edit the CSVs in Excel, Numbers or Sheets
+(keep them as CSV). `mock-data.js` loads all of them; pages read them with
+`db.all('jobs')`, `db.find('jobs', 118392)` and `db.where('job-notes', 'jobId', 118392)`.
+
+Column names follow Platinum Core's domain models (`libs/domain/models`).
+A column named `a.b` becomes a nested object (`detailPaper.size` →
+`detail.detailPaper.size`). Columns ending in `Ids` hold `1|2|3` lists.
+
+## Tables
+
+| File | Core model | Notes |
+| --- | --- | --- |
+| customers.csv | Customer | Management groups are customers with `managementGroupFlag` true |
+| customer-contacts.csv | CustomerContact | |
+| customer-contact-methods.csv | CustomerContact_ContactMethod | `EM` email, `WK` work, `MO` mobile |
+| addresses.csv | Address | |
+| customer-shipping-accounts.csv | CustomerShippingAccount | |
+| jobs.csv | Job | `scanLocationId`, `designerUserId` are prototype-only |
+| job-details.csv | JobDetail | General / Paper / Print Finishing / Bindery Finishing columns |
+| job-notes.csv | JobNote | |
+| job-contacts.csv | JobContact | |
+| job-ship-tos.csv, job-ship-to-packages.csv | JobShipTo, JobShipToPackage | |
+| job-types, production-types, job-note-types, job-contact-types, customer-types, shipping-* | lookups | |
+| inventory-*.csv | InventoryLibrary, InventoryCatalog, InventoryStockType, InventoryItem | quantities are `onOrder / inHouse / allocated` per stock type |
+| scan-locations.csv, departments.csv | — | real Loc_tab.xlsx contents (from the Location Board) |
+| job-scans, job-time-entries, board-views | — | prototype-only, Location Board |
+| users.csv, current-user.csv | — | prototype-only |
+
+## Flags
+
+- Lookup ids (note types 1–4, contact types 1–3, customer types) are assumed,
+  not taken from the database. Core code shows 1 = General note, 3 = Shipping
+  note, 1 = Proofing contact, 3 = Shipping notification; the rest are guesses.
+- Catalog item counts (`numItems`) are display numbers; only Bookcloth has items.
+- The Rollout Manager and Bindery Calculator still use their own data files.

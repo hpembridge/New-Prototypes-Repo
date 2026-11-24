@@ -1,0 +1,239 @@
+/* ==================================================================
+   Global entity search bar (wrapper)
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/shared/search/global-entity-search/global-entity-search-bar.component.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+.global-entity-search-bar {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: var(--container-workspace);
+    margin: auto;
+    padding: 0;
+    background: var(--bg-surface);
+}
+
+
+/* ==================================================================
+   Entity search (<pt-entity-search>). :host rules apply to .pt-entity-search-host here.
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/shared/search/components/entity-search/entity-search.component.css
+   Update by re-copying that file; don't edit it here.
+   ================================================================== */
+
+.pt-entity-search-host {
+    display: block;
+    width: 100%;
+    max-width: none;
+    align-self: stretch;
+    box-sizing: border-box;
+}
+
+.pt-entity-search {
+    position: relative;
+    width: 100%;
+}
+
+.searchbar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /*width: 100%;*/
+    height: 48px;
+    padding: 4px 12px;
+    background-color: var(--bg-surface);
+    border-radius: var(--scale-200);
+    border: 1px solid var(--border-subtle);
+}
+
+.searchbar-wrapper .search-icon,
+.searchbar-wrapper .clear-icon {
+    flex-shrink: 0;
+    font-size: var(--fontsize-body-sm);
+    line-height: 1;
+    color: var(--text-tertiary);
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "Font Awesome 5 Free", "FontAwesome" !important;
+    font-weight: 900 !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.search-input {
+    flex: 1 1 0%;
+    overflow: clip;
+    border: none;
+    background-color: transparent;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.selected-hit {
+    flex: 1 1 0%;
+    display: flex;
+    align-items: center;
+    gap: var(--scale-400);
+    min-width: 0;
+    padding: 2px 0;
+}
+
+.badge .fa-regular {
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "Font Awesome 5 Free", "FontAwesome" !important;
+    font-weight: 400 !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+}
+
+.clear-btn {
+    display: flex;
+    border: none;
+    background-color: transparent;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: var(--scale-100);
+    cursor: pointer;
+    color: var(--text-tertiary);
+}
+
+.drop-list {
+    position: absolute;
+    top: calc(100% + var(--scale-200));
+    left: 0;
+    right: 0;
+    z-index: 100;
+    width: 100%;
+    margin-top: 0;
+    background-color: var(--bg-surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 8px 8px 24px color-mix(in srgb, var(--interactive-default), transparent 80%);
+}
+
+.results-wrapper {
+    max-height: calc(100dvh - 12rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: var(--scale-200);
+}
+
+.highlight {
+    background-color: var(--datacolor-lemon-00);
+    padding: 0 2px;
+    color: var(--text-primary);
+}
+
+.result {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-400);
+    cursor: pointer;
+    padding: 9px 14px;
+    border: solid 1px transparent;
+}
+
+.result:hover,
+.result.active {
+    background-color: var(--interactive-bg-subtle);
+    border-radius: var(--scale-200);
+    border: solid 1px var(--interactive-hover);
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--scale-200);
+    background-color: var(--bg-muted);
+    border: solid 1px var(--border-default);
+    color: var(--text-secondary);
+}
+
+.job .badge {
+    background-color: var(--datacolor-grape-01);
+}
+
+.customer .badge {
+    background-color: var(--datacolor-orange-01);
+}
+
+.managementgroup .badge {
+    background-color: var(--datacolor-grape-01);
+}
+
+.detail-group {
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: row;
+    gap: var(--scale-400);
+    min-width: 0;
+}
+
+.id-number {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+
+.description {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-titanium-900);
+}
+
+.results-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-600);
+    background-color: var(--color-titanium-50);
+    border-top: 1px solid var(--color-titanium-150);
+    color: var(--color-titanium-900);
+    padding: var(--scale-200) var(--scale-400);
+}
+
+.tip-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--scale-200);
+}
+
+.tip-group .key {
+    background-color: var(--bg-surface);
+    border-radius: var(--scale-200);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    padding: 2px var(--scale-100);
+}
+
+.result-count {
+    display: flex;
+    flex: 1;
+    justify-content: flex-end;
+    gap: var(--scale-200);
+}
+
+.result-type-select {
+    border: 1px solid var(--border-subtle);
+    padding: var(--scale-100) var(--scale-100) var(--scale-100) var(--scale-200);
+    border-radius: 6px;
+    color: var(--text-tertiary);
+    background-color: var(--bg-surface);
+}
+
+.search-empty {
+    padding: var(--scale-400) 14px;
+    color: var(--text-tertiary);
+}

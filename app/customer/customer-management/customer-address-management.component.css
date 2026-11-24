@@ -1,0 +1,25 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-management/components/customer-address-management/customer-address-management.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+:host {
+    display: block;
+    height: 100%;
+}
+
+/* Property name tag on management-group addresses */
+.addr-property-tag {
+    flex-shrink: 0;
+    padding: var(--scale-50) var(--scale-200);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--border-radius-sm);
+    background: var(--bg-muted);
+    font-size: var(--fontsize-label);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}

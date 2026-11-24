@@ -1,0 +1,136 @@
+/* ==================================================================
+   THEMES — semantic tokens
+   Maps meaning (bg, text, border, interactive, accent, status,
+   overlay) to primitives from tokens.css. This is the only file
+   that does that mapping; themes swap these values, never the
+   primitives.
+     titanium  default, set on <html data-theme="titanium">
+     dark      class "dark" on <html>. Hardcoded values, not yet
+               reviewed or moved onto primitives.
+     ivory     not defined yet (update-log-editor sets
+               data-theme="ivory" and falls back to titanium)
+   ================================================================== */
+
+/* ============================================================
+   SEMANTIC TOKENS — Titanium Theme (default)
+   ============================================================ */
+
+:root,
+[data-theme="titanium"] {
+    /* Backgrounds */
+    --bg-page: var(--color-titanium-100);
+    --bg-surface: var(--color-white);
+    --bg-subtle: var(--color-titanium-200);
+    --bg-muted: var(--color-titanium-50);
+    --bg-inverse: var(--color-carbon-600);
+    /* Hover fills: --bg-hover for rows and options on a surface,
+       --bg-subtle-hover for buttons that sit on --bg-subtle */
+    --bg-hover: var(--color-titanium-150);
+    --bg-subtle-hover: var(--color-titanium-500);
+    /* Text */
+    --text-primary: var(--color-carbon-500);
+    --text-secondary: var(--color-carbon-100);
+    --text-tertiary: var(--color-titanium-900);
+    --text-interactive: var(--color-patina-600);
+    --text-on-dark: var(--color-titanium-00);
+    /* Borders */
+    --border-default: var(--color-titanium-700);
+    --border-subtle: var(--color-titanium-400);
+    --border-tertiary: var(--color-titanium-300);
+    --border-focus: var(--color-patina-400);
+    /* Edge for colored fills (avatars, badges, thumbnails): darkens
+       whatever it sits on. Dark theme flips it to a light edge. */
+    --border-translucent: rgb(from var(--color-black) r g b / 0.08);
+    /* Interactive */
+    --interactive-default: var(--color-patina-500);
+    --interactive-hover: var(--color-patina-400);
+    --interactive-pressed: var(--color-patina-600);
+    --interactive-bg-subtle: var(--color-patina-25);
+    /* Destructive actions (.btn-danger) */
+    --interactive-danger: var(--color-red-600);
+    --interactive-danger-hover: var(--color-red-500);
+    /* Accent */
+    --accent-default: var(--color-gold-500);
+    --accent-strong: var(--color-gold-700);
+    --accent-bg: var(--color-gold-00);
+    /* Status: every status has -bg, -border and -text.
+       -text values are chosen to pass WCAG AA (4.5:1) on their own -bg.
+       The April 2026 doc values (green-400, copper-300, red-300, patina-400)
+       fall below 4.5:1 on these backgrounds. */
+    /* Status — Success */
+    --status-success-bg: var(--color-green-50);
+    --status-success-border: var(--color-green-600);
+    --status-success-text: var(--color-green-700);
+    /* Status — Warning */
+    --status-warning-bg: var(--color-copper-00);
+    --status-warning-border: var(--color-copper-300);
+    --status-warning-text: var(--color-copper-600);
+    /* Status — Error */
+    --status-error-bg: var(--color-red-00);
+    --status-error-border: var(--color-red-300);
+    --status-error-text: var(--color-red-600);
+    /* Status — Neutral */
+    --status-neutral-bg: var(--color-titanium-100);
+    --status-neutral-border: var(--color-titanium-800);
+    --status-neutral-text: var(--color-carbon-100);
+    /* Status — Info */
+    --status-info-bg: var(--color-patina-00);
+    --status-info-border: var(--color-patina-400);
+    --status-info-text: var(--color-patina-600);
+    /* Overlays */
+    --overlay-modal: rgb(from var(--color-black) r g b / 0.6);
+    --overlay-panel: rgb(from var(--color-black) r g b / 0.2);
+    /* Selected rows and items */
+    --interactive-bg-subtle-selected: var(--color-patina-75);
+}
+
+
+/* ============================================================
+   DARK THEME (legacy, not yet reviewed)
+   ============================================================ */
+html.dark {
+  --bg-page: #151515;
+  --bg-surface: #232323;
+  --bg-subtle: #2d2d2d;
+  --bg-muted: #383838;
+  --bg-inverse: #fffdfa;
+
+  --text-primary: #fffdfa;
+  --text-secondary: #c7c0ae;
+  --text-tertiary: #8b8a7c;
+  --text-interactive: #5294a9;
+  --text-on-dark: #2d2d2d;
+
+  --border-default: #383838;
+  --border-subtle: #424242;
+  --border-focus: #6cadc0;
+  --border-translucent: rgb(from var(--color-white) r g b / 0.12);
+
+  --interactive-default: #5294a9;
+  --interactive-hover: #6cadc0;
+  --interactive-pressed: #3d7d93;
+  --interactive-bg-subtle: #244f5f;
+  --interactive-bg-subtle-selected: #2d677c;
+
+  --accent-default: #c8982c;
+  --accent-strong: #f3c768;
+  --accent-bg: #7a6217;
+
+  --status-success-bg: #06433d;
+  --status-success-text: #85d8b8;
+
+  --status-warning-bg: #773027;
+  --status-warning-text: #f0b160;
+
+  --status-error-bg: #630606;
+  --status-error-text: #fc9090;
+
+  --status-neutral-bg: #383838;
+  --status-neutral-text: #c6c6c6;
+
+  --status-info-bg: #1a3742;
+  --status-info-text: #b6e1eb;
+
+  --overlay-modal: rgba(0, 0, 0, 0.6);
+  --overlay-panel: rgba(0, 0, 0, 0.2);
+}

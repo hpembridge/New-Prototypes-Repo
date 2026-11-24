@@ -1,0 +1,16 @@
+id,libraryId,name,barcodeAffix,singleUnitsFlag,numItems
+1,1,Bookcloth,BOO,false,793
+2,1,Endsheet,END,false,412
+3,1,Board,BOA,false,168
+4,2,Laptops,LAP,false,84
+5,2,Monitors,MON,false,121
+6,2,Peripherals,PER,false,342
+7,3,Adhesives,ADH,false,56
+8,3,Head & Tail Bands,HEA,false,210
+9,3,Dies,DIE,false,178
+10,4,Cartons,CAR,false,96
+11,4,Void Fill,VOI,false,24
+12,5,Swatch Books,SWA,false,431
+13,5,Dummies,DUM,false,88
+14,6,Hot Foil,HOT,false,143
+15,6,Lamination,LAM,false,67

@@ -1,0 +1,34 @@
+/* ==================================================================
+   Copied verbatim from Platinum Core:
+     apps/platinum/src/app/features/customer/customer-management/customer-management-page.component.css
+   Update by re-copying that file; don't edit it here.
+   Note: in Angular this file is scoped to its component. Here it is
+   global, so selectors like body or * reach the whole page.
+   ================================================================== */
+
+/* ==================================================================
+   Customer page sections
+   Shared by the customer page and its section components (contacts,
+   addresses, shipping accounts, general data). Search lists and
+   aside lists come from libs/shared/styles/components/lists.css.
+   ================================================================== */
+
+.section-title {
+    margin-top: var(--scale-800);
+    margin-bottom: var(--scale-300);
+    color: var(--text-primary);
+}
+
+/* Section card: fixed height so the lists scroll inside it */
+.card {
+    display: flex;
+    height: 370px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+}
+
+.action-container {
+    display: flex;
+    gap: var(--scale-200);
+}

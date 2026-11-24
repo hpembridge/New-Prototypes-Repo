@@ -1,0 +1,178 @@
+id,name,code,deptId,statusId,locked
+1,Bindery Allocation,AAAA,3,901,false
+2,Proof Out,CCCC,12,18,false
+4,Pre-Press,VVVV,9,20,true
+9,To Be Figured,PPPP,7,25,true
+10,In Production,QQQQ,6,45,true
+11,Bindery On Cart,RRRR,7,2,true
+12,Bindery Staging,SSSS,7,28,true
+13,Mix Master Mike Proof Out,TTTT,9,909,true
+14,Wood Shop,UUUU,8,800,true
+23,Page Layout Allocation,BBBB,3,903,false
+25,Megan,DDDD,3,921,true
+26,Jayne,EEEE,3,906,false
+28,Money Mitch Proof Out,GGGG,9,908,true
+29,Logo Decoration,HHHH,7,55,true
+30,Matt B,IIII,3,910,false
+31,Healey,JJJJ,-1,911,false
+32,Prototype Out,KKKK,-1,912,true
+33,Da Barons Proof Out,LLLL,-1,913,true
+34,Proofreading,MMMM,-1,914,false
+35,Art Hold,NNNN,-1,915,false
+36,Prototype Production,OOOO,7,916,true
+37,Secondary Shipping,WWWW,-1,80,true
+38,Joe,XXXX,-1,917,false
+39,Digital,YYYY,-1,918,true
+40,UV Press,ZZZZ,-1,919,true
+42,Plated,AB12,-1,920,true
+43,Russell,1B11,-1,905,false
+44,Prepress Hold,2C22,-1,922,true
+45,UV Coating,3D33,-1,923,true
+46,Outside Services,4E44,-1,1,false
+47,Die Cutter,5F55,-1,65,true
+48,Duplo/Folder/Stitcher,6G66,-1,924,true
+49,Pelz Room,7H77,-1,925,true
+50,Leather Ordered,8I88,7,926,true
+51,Paper on Order,9J99,-1,927,true
+56,Master Production Ticket,A1A1,-1,930,false
+57,DJ Skittles Proof Out,B1B1,-1,931,true
+59,Brittany Backus,D1D1,-1,933,false
+60,Tape Machine,E1E1,-1,934,true
+61,Jordan Stephens,F1F1,-1,935,false
+62,Distro TBF,G1G1,7,936,true
+63,Accounting,H1H1,-1,937,false
+64,Colin Dunn,I1I1,-1,938,false
+66,Kaylee Compeli,K1K1,-1,940,false
+68,Sara Sandman,M1M1,-1,942,false
+69,Digital Solutions,N1N1,-1,950,false
+70,Shipping,O1O1,-1,3,true
+71,Shipping Inventory Release,P1P1,-1,81,true
+72,Distro In Production,Q1Q1,7,953,true
+76,Bindery Finishing,R1R1,7,954,true
+77,Woodshop Prototype,S1S1,-1,801,true
+81,Secondary Shipping,W1W1,-1,80,true
+83,Joe C - Proof Out,Z1Z1,-1,960,false
+84,Matt B - Proof Out,A2A2,-1,961,false
+85,Brittany B - Proof Out,B2B2,-1,962,false
+86,Sara S - Proof Out,C2C2,-1,963,false
+88,Jayne E - Proof Out,E2E2,-1,965,false
+89,Russell B - Proof Out,F2F2,-1,966,false
+91,Kaylee C - Proof Out,H2H2,-1,968,false
+93,Colin D - Proof Out,J2J2,-1,970,false
+95,Megan O - Proof Out,L2L2,-1,972,true
+96,Shipping Priority,M2M2,-1,973,true
+97,Shipped,N2N2,-1,85,true
+98,BIP Fast Track,O2O2,7,974,true
+99,BIP Viscore,P2P2,7,975,true
+100,Woodshop Complete,Q2Q2,7,976,true
+101,BIP Glue Stamp,R2R2,7,977,true
+102,BIP Glue Logojet,S2S2,7,978,true
+103,BIP Viscore Logojet,T2T2,7,979,true
+104,BIP Finish Work,U2U2,7,980,true
+105,BIP Complex,V2V2,7,990,true
+106,Press Proof,W2W2,-1,998,true
+107,Jordan S - Proof Out,X2X2,-1,999,false
+108,Cutter/Pelz,Y2Y2,-1,67,true
+109,Cutter 1,Z2Z2,-1,70,true
+110,UV Cart/Digital room,A3A3,-1,71,true
+111,Laminator,B3B3,-1,75,true
+112,Laminating Cart/Digital Room,C3C3,-1,77,true
+113,Money Mitch Proof Out,D3D3,9,908,true
+114,Mix Master Mike Proof Out,E3E3,9,909,true
+115,Da Barons Proof Out,F3F3,9,913,true
+116,DJ Skittles Proof Out,G3G3,9,931,true
+117,Jobs On Hold,H3H3,6,78,false
+118,BIP Rowmark,I3I3,7,700,true
+119,BIP Litho,J3J3,7,701,true
+120,Pull Table,K3K3,7,702,true
+121,Material on Order,L3L3,7,703,true
+122,Bindery Sewing,M3M3,7,704,true
+123,Bindery Drilling,N3N3,7,705,true
+124,Bindery Diecutting,O3O3,7,706,true
+125,Table 1 - The Power Team,P3P3,7,707,true
+126,Table 2 - Double Trouble,Q3Q3,7,708,true
+127,Table 3 - Glue Lagoon,R3R3,7,709,true
+128,Table 4 - Stick em up,S3S3,7,710,true
+129,Table 5 - Viscor Vikings,T3T3,7,711,true
+130,Repair Jobs,U3U3,7,712,true
+131,Megan Doctor,V3V3,3,300,false
+132,Megan Doctor - Proof Out,W3W3,3,301,false
+133,Kendra Taylor,X3X3,3,302,false
+134,Kendra Taylor - Proof Out,Y3Y3,3,303,false
+135,Bindery Stock Release,Z3Z3,7,713,true
+136,Bindery Metal,A4A4,7,714,true
+137,Bindery Wrapped,B4B4,7,715,true
+138,Dawn L - Proof Out,C4C4,2,200,true
+139,Prototype Table 1,D4D4,-7,957,true
+140,Prototype Table 2,E4E4,-7,716,true
+141,Prototype Logojet/Stamping,F4F4,-7,717,true
+142,Shipping Inventory,G4G4,-1,100,true
+143,Pull Plate Inbox,H4H4,3,902,false
+144,Bindery Coiling,I4I4,7,718,true
+145,Billed,J4J4,-1,95,false
+146,No Charge,K4K4,-1,96,false
+147,Cancelled,L4L4,-1,99,false
+148,Peyton,M4M4,2,201,true
+149,Bindery Preproduction Quality Check,N4N4,7,719,true
+150,Final Proofreading,O4O4,3,304,false
+151,Not Scanned In,P4P4,-1,9,true
+152,Ready for Preassembly,Q4Q4,7,720,true
+155,Woodshop CNC,T4T4,8,802,true
+156,Woodshop Laser,U4U4,8,803,true
+157,Woodshop Sanding,V4V4,8,804,true
+158,Woodshop Spray,W4W4,8,805,true
+159,Woodshop Cleaning,X4X4,8,806,true
+160,Woodshop Finishing,Y4Y4,8,807,true
+161,Kristen M - Proof Out,Z4Z4,6,601,false
+162,Mike-Plated,A5A5,6,602,false
+163,Barry-Plated,B5B5,6,603,false
+164,David-Plated,C5C5,6,604,false
+165,Kristen M - Plated,D5D5,6,605,false
+166,Purchasing,E5E5,2,202,true
+167,Hannah Barnes,F5F5,3,307,false
+168,Hannah Barnes - Proof Out,G5G5,3,308,false
+169,Abigail Muny,H5H5,3,309,false
+170,Abigial Muny - Proof Out,I5I5,3,310,false
+171,Lauren Laudato,J5J5,3,311,false
+172,Lauren Laudato - Proof Out,K5K5,3,312,false
+173,Epson Printer,L5L5,3,606,true
+174,Litho Complete,M5M5,7,721,true
+175,BIP - Material on Order,N5N5,7,722,true
+176,Bindery Quality Check,O5O5,7,723,true
+177,1/4 Round Corner Machine,P5P5,5,500,true
+178,1/8 Round Corner Machine,Q5Q5,5,501,true
+179,Cold Order,R5R5,1,101,false
+180,St Clair Warehouse,S5S5,10,102,true
+181,Accounting Hold,T5T5,4,400,false
+182,Shipping - Hold CSR,U5U5,10,103,true
+183,Shipping - Hold Partial Order,V5V5,10,104,true
+184,Quality Control,W5W5,-1,105,true
+185,Prototype Completed,X5X5,3,313,true
+186,Bindery PreProduction,Y5Y5,7,724,true
+187,Material Inventory Check,Z5Z5,7,725,true
+188,Ready for Production,A6A6,7,726,true
+189,Mimaki,B6B6,7,727,true
+190,Kevin Holowenko,C6C6,-1,4,true
+191,Woodshop Check-Out,D6D6,8,808,true
+192,Jenna Fioritto,E6E6,3,314,false
+193,Jenna Fioritto - Proof Out,F6F6,3,315,false
+194,Evan Markos,G6G6,3,316,false
+195,Evan Markos - Proof Out,H6H6,3,317,false
+196,Marissa Lee,I6I6,3,318,false
+197,Marissa Lee - Proof Out,J6J6,3,319,false
+198,Woodshop Staining,K6K6,8,809,true
+199,Lake Erie Graphics,L6L6,,5,true
+200,United Finishing,M6M6,,6,true
+201,Tony Stetzik - Proof Out,N6N6,6,607,false
+202,Rubber Band Orders,O6O6,8,810,true
+203,Shipping - Rollout,P6P6,10,106,true
+204,Master Ticket – Creative,Q6Q6,3,320,true
+205,Kassandra,R6R6,2,203,false
+206,Bridgette Demko,S6S6,3,321,false
+207,Bridgette Demko - Proof Out,T6T6,3,322,false
+208,Lydia Reiss,U6U6,3,323,false
+209,Lydia Reiss - Proof Out,V6V6,3,324,false
+210,Christina Kline,W6W6,3,325,false
+211,Christina Kline - Proof Out,X6X6,3,326,false
+212,PrePress - Internal Design,Y6Y6,9,943,false
+213,PrePress - Customer Supplied,Z6Z6,9,944,false
