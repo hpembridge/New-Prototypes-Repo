@@ -75,11 +75,13 @@ body {
     }
 
 #tab-panel-production {
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
 }
 
 #tab-panel-shipping {
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
 }
 
 /* ── PAGE CONTENT ── */
@@ -109,7 +111,8 @@ body {
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    width: var(--container-data);
+    width: 100%;
+    max-width: var(--container-data);
 }
 
 .ship-widget {

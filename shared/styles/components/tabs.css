@@ -52,13 +52,15 @@
     display: flex;
     flex: 1;
     gap: var(--scale-400);
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
     margin: auto;
 }
 
 .tab-panel {
     display: flex;
     flex-direction: column;
+    width: 100%;
     gap: var(--scale-400);
     margin: 0 auto var(--scale-1600);
 }

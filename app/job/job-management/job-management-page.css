@@ -5,17 +5,19 @@
    ================================================================== */
 
 /* job-management-page.component.html: tab row
-   style="gap: 16px; width: var(--container-workspace); margin: auto;" */
+   style="gap: 16px; width: 100%; max-width: var(--container-workspace); margin: auto;" */
 .job-tabs {
     gap: 16px;
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
     margin: auto;
 }
 
 /* job-detail-management.component.html: .tab-panel
-   style="width: var(--container-workspace);" */
+   style="width: 100%; max-width: var(--container-workspace);" */
 .job-tab-panel {
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
 }
 
 /* job-management-page.component.html: <shipping-distribution-management style="flex: 2"> */

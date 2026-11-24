@@ -44,7 +44,8 @@
    ================================================================== */
 
 .header-wrap {
-    width: var(--container-workspace);
+    width: 100%;
+    max-width: var(--container-workspace);
     margin: auto;
     display: flex;
     flex-direction: column;
