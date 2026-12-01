@@ -135,37 +135,34 @@ document.addEventListener('click', event => {
   const row = sections.querySelector(`.msg-row[data-pane="${paneId}"]`);
   if (row) selectRow(row); else openPane(paneId);
 
-  // Breadcrumbs narrow the roll-up to that container
-  if (opener.dataset.scope) setScope(opener.dataset.scope);
 });
 
 // Prototype only: other links don't navigate
 document.querySelectorAll('a.record-link:not([data-open-pane]), .thread-header__actions a, a.panel-link')
   .forEach(link => link.addEventListener('click', event => event.preventDefault()));
 
-/* ── Roll-up: scope select (containment only) ────────────── */
-const scopeSelect = document.querySelector('[data-scope-select]');
-const scopeName   = document.querySelector('[data-scope-name]');
+/* ── Context panel: expand a stage ───────────────────────── */
+document.addEventListener('click', event => {
+  const stage = event.target.closest('.ctx-stage');
+  if (stage) {
+    const expanded = stage.getAttribute('aria-expanded') !== 'true';
+    stage.setAttribute('aria-expanded', expanded);
+    stage.nextElementSibling.hidden = !expanded;
+  }
+});
 
-function setScope(scope) {
-  scopeSelect.value = scope;
-  document.querySelectorAll('.rollup [data-path]').forEach(el => {
-    const path = el.dataset.path;
-    el.hidden = !(path === scope || path.startsWith(scope + '/'));
-  });
-  // Composer posts at the level in scope
-  scopeName.textContent = scopeSelect.selectedOptions[0].textContent.replace(/ \(.*\)$/, '').replace('All of ', '');
-}
-
-scopeSelect.addEventListener('change', () => setScope(scopeSelect.value));
-
-/* ── Roll-up: By record / Timeline ───────────────────────── */
-const rollup = document.querySelector('.rollup');
-const viewBtns = rollup.querySelectorAll('.filter-pill[data-view]');
-viewBtns.forEach(btn => {
+/* ── Recently Visited: filter by kind ────────────────────── */
+document.querySelectorAll('[data-recent-filter]').forEach(btn => {
   btn.addEventListener('click', () => {
-    rollup.dataset.view = btn.dataset.view;
-    viewBtns.forEach(b => b.setAttribute('aria-pressed', b === btn));
+    const kind = btn.dataset.recentFilter;
+    document.querySelectorAll('[data-recent-filter]').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    document.querySelectorAll('.recent-row').forEach(row => {
+      row.parentElement.hidden = kind !== 'all' && row.dataset.kind !== kind;
+    });
+    // Hide a day with nothing left in it
+    document.querySelectorAll('.recent-list').forEach(list => {
+      list.previousElementSibling.hidden = !list.querySelector('li:not([hidden])');
+    });
   });
 });
 

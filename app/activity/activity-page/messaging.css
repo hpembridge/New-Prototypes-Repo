@@ -4,7 +4,7 @@
                components/sidebar/sidebar.css,
                components/avatar/avatar.css
 
-   Page pattern: Split Pane — left column holds Recent Activity
+   Page pattern: Split Pane — left column holds Notifications
    (actions) and Messages (communication); the selected chat
    opens on the right.
 
@@ -76,18 +76,17 @@ body {
 }
 
 /* Two columns: inbox column (left) | thread pane (right).
-   Change the inbox column's width here. It was borrowing the side nav
-   token (--container-sidebar: 200 / 240 / 280px by breakpoint), so it
-   matched the nav's width but wasn't named for this page. */
+   Change the inbox column's width here.
+   360px is a raw value — flagged: no container token fits this column. */
 .inbox-layout {
-  --inbox-column-width: var(--container-sidebar);
+  --inbox-column-width: 420px;
   display: grid;
   grid-template-columns: var(--inbox-column-width) minmax(0, 1fr);
   min-height: 0;
 }
 
 /* ============================================================
-   FILTER PILLS (inbox filters + roll-up view toggle)
+   FILTER PILLS (inbox filters)
    ============================================================ */
 .filter-pills {
   display: flex;
@@ -185,7 +184,7 @@ a.record-link:hover {
 }
 
 /* ============================================================
-   INBOX COLUMN — Recent Activity + Messages (the L1 surface)
+   INBOX COLUMN — Notifications + Messages (the L1 surface)
    ============================================================ */
 .inbox-column {
   --msg-mention:  var(--color-red-300);   /* flagged: no notification token */
@@ -197,7 +196,7 @@ a.record-link:hover {
   border-right: 1px solid var(--border-subtle);
 }
 
-/* ── Shared panel header (Recent Activity / Messages) ────── */
+/* ── Shared panel header (Notifications / Messages) ──────── */
 .panel-header {
   display: flex;
   align-items: center;
@@ -233,7 +232,7 @@ a.record-link:hover {
   cursor: pointer;
 }
 
-/* ── Recent Activity ─────────────────────────────────────── */
+/* ── Notifications ───────────────────────────────────────── */
 .activity-panel {
   padding-bottom: var(--scale-400);
   border-bottom: 1px solid var(--border-subtle);
@@ -850,9 +849,12 @@ a.record-link--tag:hover {
   gap: var(--scale-100);
 }
 
-.thread-timeline > * {
+.thread-header > *,
+.thread-timeline > *,
+.composer > * {
   width: 100%;
   max-width: 72ch;
+  margin-inline: auto;
 }
 
 .day-divider,
@@ -1013,9 +1015,6 @@ a.record-link--tag:hover {
   border-top: 1px solid var(--border-subtle);
 }
 
-.composer > * {
-  max-width: 72ch;
-}
 
 .composer__label {
   display: block;
@@ -1113,97 +1112,6 @@ a.record-link--tag:hover {
 }
 
 /* ============================================================
-   ROLL-UP (container view: everything inside a customer)
-   ============================================================ */
-.rollup-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--scale-300);
-  margin-top: var(--scale-200);
-}
-
-.rollup-scope {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--scale-200);
-  font-size: var(--fontsize-body-sm);
-}
-
-.rollup-scope__label {
-  font-weight: var(--font-weight-medium);
-  color: var(--text-secondary);
-}
-
-.rollup-scope__select {
-  min-height: var(--scale-800);
-  padding: var(--scale-100) var(--scale-200);
-  border: 1px solid var(--border-default);
-  border-radius: var(--border-radius-sm);
-  background: var(--bg-surface);
-  font-family: var(--font-family-primary);
-  font-size: var(--fontsize-body-md);
-  color: var(--text-primary);
-}
-
-/* Grouped vs timeline layout (data-view on .rollup) */
-.rollup[data-view="grouped"]  .rollup-timeline,
-.rollup[data-view="timeline"] .rollup-grouped {
-  display: none;
-}
-
-.record-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--scale-100);
-  padding: var(--scale-300) 0;
-  border-bottom: 1px solid var(--border-tertiary);
-}
-
-.record-group__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--scale-200);
-  font-size: var(--fontsize-body-md);
-  line-height: var(--line-height-body-md);
-}
-
-.record-group__context {
-  color: var(--text-tertiary);
-  font-size: var(--fontsize-body-sm);
-}
-
-.record-group__earlier {
-  align-self: flex-start;
-  margin-left: calc(var(--scale-800) + var(--scale-300));
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: var(--font-family-primary);
-  font-size: var(--fontsize-body-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--text-interactive);
-  cursor: pointer;
-}
-
-.record-group__earlier:hover {
-  text-decoration: underline;
-}
-
-.rollup-empty {
-  display: none;
-  padding: var(--scale-1200) 0;
-  text-align: center;
-  color: var(--text-tertiary);
-}
-
-.rollup-grouped:not(:has(.record-group:not([hidden]))) .rollup-empty {
-  display: block;
-}
-
-/* ============================================================
    PLACEHOLDER PANES
    ============================================================ */
 .thread-pane--placeholder {
@@ -1241,3 +1149,215 @@ a.sb-bell {
   background: var(--sidebar-hover);
   color: var(--text-on-dark);
 }
+
+/* ============================================================
+   CONTEXT PANEL — right column of a thread pane.
+   Each pane aggregates one level down: group → customers,
+   customer → jobs, job → events; DM → shared work.
+   Meta text uses --fontsize-body-sm (12px floor, see README).
+   ============================================================ */
+.thread-pane:has(> .ctx) {
+  --ctx-width: 380px;   /* flagged: raw value, no container token */
+  grid-template-columns: minmax(0, 1fr) var(--ctx-width);
+}
+.thread-pane:has(> .ctx) > :not(.ctx) { grid-column: 1; }
+
+.ctx {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.ctx[hidden] { display: none; }
+
+/* Too narrow for three columns: drop the panel (ponytail: a toggle button if it's missed) */
+@media (max-width: 1439px) {
+  .thread-pane:has(> .ctx) { grid-template-columns: minmax(0, 1fr); }
+  .thread-pane > .ctx { display: none; }
+}
+
+.ctx-sec {
+  padding: var(--scale-400);
+  border-bottom: 1px solid var(--border-tertiary);
+}
+.ctx-sec:last-child { border-bottom: none; }
+.ctx-hint { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.ctx-person { margin: 0; display: flex; align-items: center; gap: var(--scale-200); font-size: var(--fontsize-body-sm); color: var(--text-secondary); }
+
+.ctx-link {
+  align-self: flex-start;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-interactive);
+  text-decoration: none;
+}
+.ctx-link:hover { text-decoration: underline; }
+
+/* Rows: icon / name + meta / time-or-pill */
+.ctx-rows { display: flex; flex-direction: column; }
+.ctx-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--scale-300);
+  margin: 0 calc(-1 * var(--scale-200));
+  padding: var(--scale-200);
+  border-radius: var(--border-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.ctx-row:hover { background: var(--bg-muted); }
+.ctx-row > i { width: var(--scale-400); color: var(--text-tertiary); text-align: center; }
+.ctx-row__main { display: flex; flex-direction: column; min-width: 0; }
+.ctx-row__name, .ctx-row__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-row__name { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); }
+.ctx-row__meta, .ctx-row__time { margin: 0; font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.ctx-row__time { white-space: nowrap; }
+
+/* Active work: five-stage bar, expandable stages */
+.ctx-stack { display: flex; gap: 2px; height: var(--scale-200); border-radius: var(--border-radius-full); overflow: hidden; }
+.ctx-sw { width: var(--scale-200); height: var(--scale-200); border-radius: 2px; }
+.ctx-c-pre    { background: var(--datacolor-grape-02); }
+.ctx-c-prod   { background: var(--datacolor-blueberry-02); }
+.ctx-c-ship   { background: var(--datacolor-orange-02); }
+.ctx-c-billed { background: var(--datacolor-lemon-02); }
+.ctx-c-paid   { background: var(--datacolor-mint-02); }
+
+.ctx-stages { margin: 0; padding: 0; list-style: none; }
+.ctx-stage {
+  display: grid;
+  grid-template-columns: var(--scale-200) minmax(0, 1fr) auto var(--scale-400);
+  align-items: center;
+  column-gap: var(--scale-300);
+  width: calc(100% + 2 * var(--scale-200));
+  margin: 0 calc(-1 * var(--scale-200));
+  padding: var(--scale-200);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background: none;
+  font: inherit;
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.ctx-stage:hover { background: var(--bg-muted); }
+.ctx-stage > i { color: var(--text-tertiary); transition: rotate .15s; }
+.ctx-stage[aria-expanded="true"] > i { rotate: 90deg; }
+.ctx-stage__count { min-width: 2ch; text-align: right; font-weight: var(--font-weight-semibold); }
+.ctx-stage__items {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--scale-200) var(--scale-100);
+  padding-left: var(--scale-300);
+  border-left: 1px solid var(--border-tertiary);
+}
+.ctx-stage__items[hidden] { display: none; }
+.ctx-stage__items .ctx-row { grid-template-columns: minmax(0, 1fr) auto; }
+
+@media (prefers-reduced-motion: reduce) { .ctx-stage > i { transition: none; } }
+
+/* Facts (job) */
+.ctx-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--scale-200) var(--scale-400); font-size: var(--fontsize-body-sm); }
+.ctx-facts dt { color: var(--text-tertiary); }
+.ctx-facts dd { margin: 0; text-align: right; font-weight: var(--font-weight-medium); color: var(--text-primary); }
+.ctx-facts dd span { display: block; font-weight: var(--font-weight-book); color: var(--text-tertiary); }
+
+/* People: account team tiles + one "in this chat" row */
+.ctx-team { display: grid; grid-template-columns: 1fr 1fr; gap: var(--scale-200); }
+.ctx-team__card {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  min-width: 0;
+  padding: var(--scale-200);
+  border: 1px solid var(--border-tertiary);
+  border-radius: var(--border-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.ctx-team__card:hover { border-color: var(--border-subtle); background: var(--bg-muted); }
+.ctx-team__text { display: flex; flex-direction: column; min-width: 0; }
+.ctx-team__role { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.ctx-team__name { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ctx-in-chat { display: flex; align-items: center; justify-content: space-between; gap: var(--scale-300); }
+.ctx-in-chat__text { display: flex; flex-direction: column; min-width: 0; }
+.ctx-in-chat__label { font-size: var(--fontsize-body-sm); font-weight: var(--font-weight-semibold); color: var(--text-secondary); }
+.ctx-facepile { display: flex; align-items: center; flex: none; }
+.ctx-facepile .avatar { margin-left: calc(-1 * var(--scale-100)); box-shadow: 0 0 0 2px var(--bg-surface); }
+.ctx-facepile .avatar:first-child { margin-left: 0; }
+.ctx-facepile__more { margin-left: var(--scale-200); font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+
+/* File type badge */
+.ctx-ext {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--scale-700);
+  height: var(--scale-700);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-subtle);
+  font-size: var(--fontsize-label);   /* flagged: 10px, badge only */
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.ctx-ext--pdf { background: var(--status-error-bg); color: var(--status-error-text); }
+.ctx-ext--ai  { background: var(--accent-bg); color: var(--accent-strong); }
+
+/* ============================================================
+   RECENTLY VISITED — shown when no chat is open
+   ============================================================ */
+.thread-pane.recent { display: block; overflow-y: auto; }
+.recent__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-200);
+  max-width: 860px;   /* flagged: raw value, matches the canvas */
+  margin: 0 auto;
+  padding: var(--scale-800) var(--scale-600);
+}
+.recent__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-400);
+  margin-bottom: var(--scale-400);
+}
+.recent-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--scale-100); }
+.recent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-400);
+  width: 100%;
+  padding: var(--scale-300) var(--scale-400);
+  border: none;
+  border-radius: var(--border-radius-md);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recent-row:hover { background: var(--bg-muted); }
+.recent-row__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--scale-900);
+  height: var(--scale-900);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+}
+.recent-row__icon--job      { color: var(--text-interactive); background: var(--interactive-bg-subtle); }
+.recent-row__icon--customer { color: var(--accent-strong); background: var(--accent-bg); }
+.recent-row__icon--chat     { color: var(--status-success-text); background: var(--status-success-bg); }
+.recent-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.recent-row__title { font-size: var(--fontsize-body-md); font-weight: var(--font-weight-semibold); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-row__meta, .recent-row__time { font-size: var(--fontsize-body-sm); color: var(--text-tertiary); }
+.recent-row__time { flex: none; white-space: nowrap; }
+.recent-list li[hidden], .recent .day-divider[hidden] { display: none; }
