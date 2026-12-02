@@ -325,7 +325,7 @@ Aside footer pattern (Cancel left, error pill + submit right):
 <div aside-footer class="flexbox-row fill">
     <button class="btn-secondary">Cancel</button>
     <div class="flexbox-row align-center gap-300 push-right">
-        <div class="pill pill-warn" *ngIf="errMessage">{{errMessage}}</div>
+        <div class="pill pill-warning" *ngIf="errMessage">{{errMessage}}</div>
         <button class="btn-primary">SUBMIT</button>
     </div>
 </div>
@@ -366,7 +366,7 @@ Tabs are real `<button>`s so they work with the keyboard. `.tabs` (tab bar at wo
 ```html
 <span class="pill">Draft</span>
 <span class="pill pill-success">Shipped</span>
-<span class="pill pill-warn">Needs review</span>
+<span class="pill pill-warning">Needs review</span>
 ```
 
 ---

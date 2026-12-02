@@ -1,0 +1,164 @@
+/* ==================================================================
+   Manage Users — listing page
+   New feature (not in Core). Page-specific layout only; everything
+   else (search-list, pills, icon-btn, modal, aside) comes from
+   shared/styles/components and shared/components/modal-shell.
+   ================================================================== */
+.app-content-body{
+    width: 100%;
+    max-width: var(--container-workspace);
+    margin: auto;
+    margin-bottom: var(--scale-800);
+}
+.uam-page-header {
+    margin-bottom: var(--scale-600);
+}
+
+.card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--border-radius-md);
+}
+
+.uam-list-card {
+    flex: 1;
+    min-height: 0;
+}
+
+.uam-count {
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.list-item:has(.uam-row-main) {
+    gap: var(--scale-500);
+}
+
+.uam-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--scale-200);
+    flex-wrap: wrap;
+}
+
+/* Fixed-width name column so every row's pills start at the same x. */
+.uam-row-main .list-item-name {
+    flex: 0 0 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.uam-roles {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-100);
+    flex-wrap: wrap;
+}
+
+.uam-row-flags {
+    display: flex;
+    align-items: center;
+    gap: var(--scale-100);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+/* Rows aren't clickable: no pointer. Actions still appear on row hover
+   (lists.css). */
+#uam-list .list-item {
+    cursor: default;
+}
+
+.uam-row-actions {
+    align-items: center;
+    gap: var(--scale-200);
+}
+
+/* --- Edit User aside tabs ------------------------------------------
+   Copied from the job page so this page needn't load the job CSS:
+     .detail-edit-tabs / .detail-edit-tab — job-detail-management.component.css (Core, verbatim)
+     .detail-edit-tabs--flush            — job-management-page.css
+   Candidate for shared/styles/components/tabs.css if more asides use it. */
+
+.detail-edit-tabs {
+    display: flex;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-default);
+    padding: 32px 32px 0px;
+    background-color: var(--bg-muted);
+}
+
+.detail-edit-tabs--flush {
+    margin: -24px -32px 12px -32px;
+}
+
+.detail-edit-tab {
+    padding: 12px 16px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    font-size: var(--fontsize-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.15s, background 0.15s;
+}
+
+    .detail-edit-tab:hover {
+        color: var(--text-primary);
+        transform: translateY(-2px);
+    }
+
+    .detail-edit-tab.active {
+        color: var(--text-primary);
+        background: var(--bg-surface);
+        border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+        border: solid 1px var(--border-default);
+        border-bottom: none;
+        transform: translateY(1px);
+        padding-bottom: 18px;
+    }
+
+/* --- Edit User aside: pinned tabs/search, scrolling lists ----------
+   The aside body stops scrolling; each tab panel fills it instead.
+   Account Details scrolls as a whole; on the two list tabs only the
+   list scrolls, so tabs, help text and search stay in view. */
+
+#modal-editUser .aside-body {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+    #modal-editUser .aside-body > div {
+        flex: 1;
+        min-height: 0;
+    }
+
+#modal-editUser [data-eu-panel] {
+    flex: 1;
+    min-height: 0;
+}
+
+#modal-editUser [data-eu-panel="account"] {
+    overflow-y: auto;
+}
+
+#eu-roles-list,
+#eu-perms-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+#modal-editUser .pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+}

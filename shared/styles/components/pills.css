@@ -1,6 +1,5 @@
 /* ==================================================================
    COMPONENTS — pills
-   .pill, .pill-success, .pill-warn
    ================================================================== */
 
 .pill {
@@ -15,17 +14,6 @@
     border: 0.5px solid var(--status-neutral-border)
 }
 
-.pill-success {
-    background: var(--status-success-bg);
-    border: 1px solid var(--status-success-border);
-    color: var(--text-primary);
-}
-
-.pill-warn {
-    background: var(--status-warning-bg);
-    border: solid 1px var(--status-warning-border)
-}
-
 /* --- Status dot: small bordered dot beside a status word ------- */
 /* <span class="status-dot status-dot--success"></span> Active */
 .status-dot {
@@ -38,7 +26,26 @@
     background: var(--status-neutral-bg);
 }
 
-.status-dot--success { border-color: var(--status-success-border); background: var(--status-success-bg); }
-.status-dot--warning { border-color: var(--status-warning-border); background: var(--status-warning-bg); }
-.status-dot--error   { border-color: var(--status-error-border);   background: var(--status-error-bg); }
-.status-dot--info    { border-color: var(--status-info-border);    background: var(--status-info-bg); }
+.status-dot--success, .pill-success {
+    border-color: var(--status-success-border);
+    background: var(--status-success-bg);
+    color: var(--status-success-text);
+}
+
+.status-dot--warning, .pill-warning {
+    border-color: var(--status-warning-border);
+    background: var(--status-warning-bg);
+    color: var(--status-warning-text);
+}
+
+.status-dot--error, .pill-error {
+    border-color: var(--status-error-border);
+    background: var(--status-error-bg);
+    color: var(--status-error-text);
+}
+
+.status-dot--info, .pill-info {
+    border-color: var(--status-info-border);
+    background: var(--status-info-bg);
+    color: var(--status-info-text);
+}

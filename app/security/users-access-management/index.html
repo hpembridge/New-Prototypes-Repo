@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     Manage Users — listing page
+     New feature (not in Core). Lists every Platinum user with their
+     roles, security flags, and permission-override count. Clicking a
+     row's Edit User button and the New User button open the same flyout.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Users — Platinum</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/da08280601.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../../../shared/styles/index.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
+  <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
+  <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
+  <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
+  <link rel="stylesheet" href="../../../shared/components/modal-shell/side-flyout.css" />
+  <link rel="stylesheet" href="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.css" />
+  <link rel="stylesheet" href="index.css" />
+
+  <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
+</head>
+
+<body>
+  <div class="app-container">
+    <div class="app-body">
+
+      <aside class="app-sidenav">
+        <div class="side-nav-slot" data-side-nav="users-access"></div>
+      </aside>
+
+      <main class="app-content">
+
+        <div class="app-content-body">
+
+          <div class="flexbox-row justify-between align-center gap-400 uam-page-header">
+            <span class="type-heading-h3 semibold">Manage Users</span>
+            <button type="button" class="btn-primary" onclick="uamOpenNewUser()">
+              <i class="fa-regular fa-plus" aria-hidden="true"></i> New User
+            </button>
+          </div>
+
+          <div class="card search-list uam-list-card">
+            <div class="search-list-header">
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input class="form-input" id="uam-search" type="search" placeholder="Search by name or role…" aria-label="Search users" oninput="uamRender()" />
+              <span class="type-body-sm uam-count" id="uam-count"></span>
+            </div>
+            <div class="list-items" id="uam-list">
+              <template>
+                <div class="list-item">
+                  <div class="uam-row-main">
+                    <span class="list-item-name" data-field="displayName"></span>
+                    <span class="pill" data-roles></span>
+                    <div class="uam-row-flags" data-flags></div>
+                  </div>
+                  <div class="list-item-actions uam-row-actions">
+                    <button type="button" class="btn-secondary" data-action="badge"><i class="fa-regular fa-id-badge" aria-hidden="true"></i> Print Badge</button>
+                    <button type="button" class="btn-secondary" data-action="edit"><i class="fa-regular fa-pen" aria-hidden="true"></i> Edit User</button>
+                    <button type="button" class="icon-btn danger" title="Delete" data-action="delete"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
+                  </div>
+                </div>
+              </template>
+            </div>
+            <div class="list-footer type-body-sm">
+              <span id="uam-footer-count"></span>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- ══ User flyout: New User + Edit User ══
+         One aside for both; New User adds Temporary Password.
+         Same tab chrome as the job page's Edit Job Detail aside
+         (.detail-edit-tabs, copied into index.css). -->
+    <div class="aside-overlay" id="modal-editUser" onclick="handleOverlayClick(event, 'editUser')">
+      <div class="aside-panel">
+        <div class="aside-header">
+          <div class="aside-header-content"><span class="aside-title" id="eu-title">Edit User</span></div>
+          <button type="button" class="aside-close" onclick="closeModal('editUser')" aria-label="Close">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="aside-body">
+          <div>
+            <div class="detail-edit-tabs detail-edit-tabs--flush">
+              <button class="detail-edit-tab active" type="button" data-eu-tab="account">Account Details</button>
+              <button class="detail-edit-tab" type="button" data-eu-tab="roles">Roles</button>
+              <button class="detail-edit-tab" type="button" data-eu-tab="overrides">Permission Overrides</button>
+            </div>
+
+            <!-- Account Details -->
+            <div class="form-stack" data-eu-panel="account">
+              <div class="form-row form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="eu-fn">First Name <span class="required-mark">*</span></label>
+                  <input class="form-input" id="eu-fn" oninput="uamValidateUser()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="eu-ln">Last Name <span class="required-mark">*</span></label>
+                  <input class="form-input" id="eu-ln" oninput="uamValidateUser()" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-position">Position Description</label>
+                <input class="form-input" id="eu-position" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-dept">Department</label>
+                <select class="form-select" id="eu-dept"><option value="">Select…</option></select>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Salesperson</span>
+                <label class="toggle-switch"><input type="checkbox" id="eu-salesman" /><span class="slider"></span></label>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-email">Email Address</label>
+                <input class="form-input" id="eu-email" type="email" />
+              </div>
+              <!-- New User only -->
+              <div class="form-group" id="eu-password-field" hidden>
+                <label class="form-label" for="eu-password">Temporary Password</label>
+                <input class="form-input" id="eu-password" type="password" autocomplete="new-password" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="eu-auth">Auth Type</label>
+                <select class="form-select" id="eu-auth">
+                  <option>Standard Login</option>
+                  <option>SSO</option>
+                  <option>DUO + Password</option>
+                </select>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Enable DUO Two-Factor</span>
+                <label class="toggle-switch"><input type="checkbox" id="eu-duo" /><span class="slider"></span></label>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Trello User</span>
+                <label class="toggle-switch"><input type="checkbox" id="eu-trello" /><span class="slider"></span></label>
+              </div>
+              <div class="addon-fields collapsed" id="eu-board-field">
+                <div class="form-group">
+                  <label class="form-label" for="eu-board">Trello Board</label>
+                  <input class="form-input" id="eu-board" placeholder="e.g. Press Production" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Roles -->
+            <div class="form-stack" data-eu-panel="roles" hidden>
+              <div class="flexbox-row align-center gap-300">
+                <input class="form-input" id="eu-roles-search" type="search" placeholder="Search roles…" aria-label="Search roles" oninput="uamRenderEditRoles()" />
+                <span class="pill" id="eu-roles-count"></span>
+              </div>
+              <div class="check-list" id="eu-roles-list"></div>
+            </div>
+
+            <!-- Permission Overrides -->
+            <div class="form-stack" data-eu-panel="overrides" hidden>
+              <p class="form-help">Turn off a permission this user's roles give them, or turn on one their roles don't.</p>
+              <div class="flexbox-row align-center gap-300">
+                <input class="form-input" id="eu-perms-search" type="search" placeholder="Search permissions…" aria-label="Search permissions" oninput="uamRenderEditPermissions()" />
+                <span class="pill pill-warning" id="eu-overrides-count"></span>
+              </div>
+              <div class="flexbox-column gap-100" id="eu-perms-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="aside-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('editUser')">Cancel</button>
+          <button type="button" class="btn-primary" id="eu-save-btn" onclick="uamSaveEditUser()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ Delete confirm ══ -->
+    <div class="modal-overlay" id="modal-deleteUser" onclick="handleOverlayClick(event, 'deleteUser')">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <span class="modal-title" id="uam-delete-title">Delete user?</span>
+          <button class="icon-btn" aria-label="Close" onclick="closeModal('deleteUser')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-message">This removes their account and sign-in access right away. Jobs and records they created stay in the system and aren't affected.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeModal('deleteUser')">Cancel</button>
+          <button type="button" class="btn-primary btn-danger" onclick="uamConfirmDelete()">Delete User</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="global-toastr" aria-live="polite">
+      <template id="toastr-template">
+        <div class="toastr" role="alert">
+          <strong class="toastr-title"></strong>
+          <span class="toastr-text"></span>
+          <button type="button" class="toastr-dismiss" aria-label="Dismiss">×</button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <script src="../../../shared/prototype/mock-data.js"></script>
+  <script src="../../../shared/prototype/proto.js"></script>
+  <script src="../../../shared/components/side-nav/side-nav.js"></script>
+  <script src="../../../shared/components/toastr/toastr.js"></script>
+  <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
+  <script src="../../../shared/components/boolean-toggle-switch/boolean-toggle-switch.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

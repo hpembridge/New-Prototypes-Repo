@@ -1,17 +1,17 @@
-id,displayName,shortName,isDesigner
-1,Abigail Muny,Abigail Muny,true
-2,Bridgette Demko,Bridgette Demko,true
-3,Christina Kline,Christina Kline,true
-4,Colin Dunn,Colin D,true
-5,Evan Markos,Evan Markos,true
-6,Hannah Barnes,Hannah B,true
-7,Healey Pembridge,Healey P,true
-8,Jayne E,Jayne E,true
-9,Jenna Fioritto,Jenna Fioritto,true
-10,Kendra Taylor,Kendra T,true
-11,Lauren Laudato,Lauren Laudato,true
-12,Lydia Reiss,Lydia Reiss,true
-13,Marissa Lee,Marissa Lee,true
-14,Megan Doctor,Megan D,true
-15,Barry,Barry,false
-16,Peyton,Peyton,false
+id,displayName,shortName,isDesigner,firstName,lastName,email,departmentId,position,authType,enableDUO2Factor,isSalesman,trelloUser,trelloBoardId
+1,Abigail Muny,Abigail Muny,true,Abigail,Muny,abigail.muny@platinummenu.com,3,Senior Designer,Standard Login,true,false,false,
+2,Bridgette Demko,Bridgette Demko,true,Bridgette,Demko,bridgette.demko@platinummenu.com,1,Account Executive,Standard Login,false,true,false,
+3,Christina Kline,Christina Kline,true,Christina,Kline,christina.kline@platinummenu.com,4,Staff Accountant,Standard Login,false,false,false,
+4,Colin Dunn,Colin D,true,Colin,Dunn,colin.dunn@platinummenu.com,6,Press Operator,SSO,true,false,true,Press Production
+5,Evan Markos,Evan Markos,true,Evan,Markos,evan.markos@platinummenu.com,7,Bindery Technician,Standard Login,false,false,false,
+6,Hannah Barnes,Hannah B,true,Hannah,Barnes,hannah.barnes@platinummenu.com,8,Woodshop Supervisor,Standard Login,false,false,true,Woodshop
+7,Healey Pembridge,Healey P,true,Healey,Pembridge,healey.pembridge@platinummenu.com,2,Platinum Administrator,SSO,true,false,false,
+8,Jayne E,Jayne E,true,Jayne,E,jayne.e@platinummenu.com,9,Pre-Press Specialist,Standard Login,false,false,false,
+9,Jenna Fioritto,Jenna Fioritto,true,Jenna,Fioritto,jenna.fioritto@platinummenu.com,10,Shipping Coordinator,Standard Login,false,false,false,
+10,Kendra Taylor,Kendra T,true,Kendra,Taylor,kendra.taylor@platinummenu.com,3,Graphic Designer,Standard Login,true,false,false,
+11,Lauren Laudato,Lauren Laudato,true,Lauren,Laudato,lauren.laudato@platinummenu.com,1,Account Executive,Standard Login,false,true,false,
+12,Lydia Reiss,Lydia Reiss,true,Lydia,Reiss,lydia.reiss@platinummenu.com,4,Accounts Payable Clerk,Standard Login,false,false,false,
+13,Marissa Lee,Marissa Lee,true,Marissa,Lee,marissa.lee@platinummenu.com,6,Press Floor Manager,DUO + Password,true,false,true,Press Production
+14,Megan Doctor,Megan D,true,Megan,Doctor,megan.doctor@platinummenu.com,2,Customer Service Rep,Standard Login,false,false,false,
+15,Barry,Barry,false,Barry,,barry@platinummenu.com,7,Bindery Contractor,Standard Login,false,false,false,
+16,Peyton,Peyton,false,Peyton,,peyton@platinummenu.com,8,Woodshop Contractor,Standard Login,false,false,false,

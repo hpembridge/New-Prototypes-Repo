@@ -754,15 +754,6 @@ td.swatch { font-weight: var(--font-weight-semibold); }
   font-size: var(--fontsize-body-sm);
 }
 
-/* The shared design tokens ship .pill, .pill-success and .pill-warn but
-   no danger variant — this is the missing half of the pair, and another
-   candidate to promote into design-tokens.css. */
-.pill-danger {
-  background: var(--status-error-bg);
-  border: 1px solid var(--status-error-border);
-  color: var(--text-primary);
-}
-
 /* ── Chips (property / naming segment) ─────────────────────── */
 .chip-row { display: flex; flex-wrap: wrap; gap: var(--scale-300); }
 
@@ -1031,8 +1022,8 @@ td.swatch { font-weight: var(--font-weight-semibold); }
 /* ── Attention states ───────────────────────────────────────
    One rule, wherever stock state appears: warning when it is running
    low, error when the item is oversold. The rollup tints the whole
-   tile; the items table marks the figure with .pill / .pill-danger
-   below. Text stays text-primary in both. Each ships with an icon or a
+   tile; the items table marks the figure with the shared .pill-warning /
+   .pill-error. Each ships with an icon or a
    tooltip, so the state never rests on colour alone.
    ---------------------------------------------------------- */
 .rollup-stat.is-low {
@@ -1649,8 +1640,8 @@ table.data tbody tr:focus-within .unit-actions { visibility: visible; }
 }
 
 .access-row__level { justify-self: start; }
-/* The shared .pill set has no info variant — the local counterpart of
-   .pill-danger above. "can edit" uses it; "can see" stays neutral.
+/* Overrides the shared .pill-info to keep text-primary.
+   "can edit" uses it; "can see" stays neutral.
    Warning (orange) is avoided because in this tool it means low stock. */
 .pill-info {
   background: var(--status-info-bg);

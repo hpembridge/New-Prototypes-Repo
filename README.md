@@ -56,7 +56,10 @@ experiments/
 ## Adding a page
 
 1. Copy `shared/components/app-shell/app-shell.html` to `app/<feature>/<component>/`.
-2. Set the side nav's active item, the breadcrumbs, and the page content.
+2. Set the side nav's active item and the page content. Drop the whole
+   `.app-page-chrome` block (breadcrumbs + global search) if the page is
+   reachable directly from the sidebar — keep it only on pages you reach
+   by drilling in from another page (a detail view, a sub-page).
 3. Read data with `MockData.ready.then(db => …)`; link with `Proto.url()`.
 4. Add the route to `ROUTES` in `shared/prototype/proto.js`.
 

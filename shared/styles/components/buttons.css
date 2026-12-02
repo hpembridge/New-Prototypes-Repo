@@ -211,24 +211,35 @@
 
 /* "Back to …" link above a page title */
 .back-link {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--scale-100);
     width: fit-content;
     align-self: flex-start;
     padding: 0;
-    margin: 0 0 var(--scale-600);
+    margin: 0 0 var(--scale-300);
     border: none;
     background: none;
     font: inherit;
+    font-size: var(--fontsize-body-sm);
     text-align: left;
-    text-decoration: underline;
-    color: var(--text-interactive);
+    text-decoration: none;
+    color: var(--text-secondary);
     cursor: pointer;
     flex-shrink: 0;
+    transition: color var(--duration-fast) ease;
 }
 
-a.back-link {
-    display: inline-block;
-}
+    .back-link:hover {
+        color: var(--interactive-default);
+        text-decoration: underline;
+    }
+
+    .back-link:focus-visible {
+        outline: 2px solid var(--border-focus);
+        outline-offset: 2px;
+        border-radius: var(--border-radius-sm);
+    }
 
 button.back-link {
     appearance: none;

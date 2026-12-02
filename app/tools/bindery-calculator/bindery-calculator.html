@@ -9,8 +9,6 @@
   <link rel="stylesheet" href="../../../shared/styles/index.css" />
   <link rel="stylesheet" href="../../../shared/components/app-shell/app-styles.css" />
   <link rel="stylesheet" href="../../../shared/components/app-shell/app-shell.css" />
-  <link rel="stylesheet" href="../../../shared/components/breadcrumb-bar/breadcrumb-bar.css" />
-  <link rel="stylesheet" href="../../../shared/components/entity-search/entity-search.css" />
   <link rel="stylesheet" href="../../../shared/components/toastr/toastr.css" />
   <link rel="stylesheet" href="../../../shared/components/side-nav/side-nav.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,87 +39,6 @@
       </aside>
 
       <main class="app-content">
-        <!-- ── Page chrome: breadcrumbs + global search ── -->
-        <div class="app-page-chrome">
-          <nav class="breadcrumb-bar" aria-label="Breadcrumb">
-            <ol class="breadcrumb-bar__list">
-              <li class="breadcrumb-bar__item">
-                <a class="breadcrumb-bar__link" data-route="tools">
-                  <i class="breadcrumb-bar__icon fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-                  <span class="breadcrumb-bar__label">Tools</span>
-                </a>
-                <i class="breadcrumb-bar__separator fa-solid fa-chevron-right" aria-hidden="true"></i>
-              </li>
-              <li class="breadcrumb-bar__item">
-                <span class="breadcrumb-bar__current" aria-current="page">
-                  <i class="breadcrumb-bar__icon fa-regular fa-calculator" aria-hidden="true"></i>
-                  <span class="breadcrumb-bar__label">Bindery Calculator</span>
-                </span>
-              </li>
-            </ol>
-          </nav>
-          <div class="global-entity-search-bar">
-            <div class="pt-entity-search-host">
-                <div class="pt-entity-search">
-                    <div class="searchbar-wrapper">
-                        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
-                        <input class="search-input type-body-md" placeholder="Search customers &amp; jobs" autocomplete="off" aria-label="Search customers and jobs" />
-
-                        <!-- Selected hit (Core: #selectedHitBar) -->
-                        <div class="selected-hit" hidden>
-                            <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
-                            <div class="detail-group">
-                                <div class="id-number type-body-md-semibold"></div>
-                                <div class="description type-body-md"></div>
-                            </div>
-                        </div>
-
-                        <button type="button" class="clear-btn" aria-label="Clear search" hidden>
-                            <i class="fa-solid fa-xmark clear-icon" aria-hidden="true"></i>
-                        </button>
-                    </div>
-
-                    <div class="drop-list" hidden>
-                        <div class="results-wrapper">
-                            <!-- One .result per hit (Core: *ngFor="let hit of displayHits") -->
-                            <template class="result-template">
-                                <div class="result">
-                                    <span class="badge"><i class="fa-regular" aria-hidden="true"></i></span>
-                                    <div class="detail-group">
-                                        <div class="id-number type-body-md-semibold"></div>
-                                        <div class="description type-body-md"></div>
-                                    </div>
-                                </div>
-                            </template>
-                            <div class="search-empty type-body-sm" data-search-searching hidden>Searching…</div>
-                            <div class="search-empty type-body-sm" data-search-empty hidden>No results found.</div>
-                        </div>
-
-                        <div class="results-footer type-body-sm">
-                            <span class="tip-group">
-                                <span class="key"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></span>
-                                <span class="key"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></span>
-                                <span class="value">navigate</span>
-                            </span>
-                            <span class="tip-group">
-                                <span class="key"><i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i></span>
-                                <span class="value">open</span>
-                            </span>
-                            <span class="result-count">
-                                <span class="value" data-search-count>0</span> results
-                            </span>
-                            <select class="result-type-select type-body-sm" aria-label="Filter result type">
-                                <option value="all">All Results</option>
-                                <option value="jobs">Jobs</option>
-                                <option value="customers">Customers</option>
-                                <option value="managementgroups">Management Groups</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-          </div>
-        </div>
 
         <div class="app-content-body app-content-body--chromeless">
 
@@ -188,7 +105,6 @@
   <script src="../../../shared/prototype/proto.js"></script>
   <script src="../../../shared/components/side-nav/side-nav.js"></script>
   <script src="../../../shared/components/toastr/toastr.js"></script>
-  <script src="../../../shared/components/entity-search/entity-search.js"></script>
 
         </div>
       </main>

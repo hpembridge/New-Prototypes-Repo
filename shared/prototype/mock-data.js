@@ -38,6 +38,8 @@
     'job-ship-tos', 'job-ship-to-packages', 'shipping-methods', 'shipping-carriers',
     // People
     'users', 'current-user',
+    // Security
+    'roles', 'role-permissions', 'user-roles', 'permissions', 'user-permission-overrides',
     // Location board (prototype-only)
     'job-scans', 'job-time-entries', 'board-views',
     // Inventory

@@ -451,30 +451,9 @@ table.data th {
     margin-bottom: var(--scale-300);
 }
 
+    /* .back-link itself is global (shared/styles/components/buttons.css) */
     .page-top .back-link {
         margin-bottom: 0;
-    }
-
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--scale-100);
-    margin-bottom: var(--scale-300);
-    color: var(--text-secondary);
-    font-size: var(--fontsize-body-sm);
-    text-decoration: none;
-    transition: color var(--duration-fast) ease;
-}
-
-    .back-link:hover {
-        color: var(--interactive-default);
-        text-decoration: underline;
-    }
-
-    .back-link:focus-visible {
-        outline: 2px solid var(--border-focus);
-        outline-offset: 2px;
-        border-radius: var(--border-radius-sm);
     }
 
 /* ── Page title row ────────────────────────────────────────── */
@@ -871,15 +850,6 @@ td.swatch {
     font-size: var(--fontsize-body-sm);
 }
 
-/* The shared design tokens ship .pill, .pill-success and .pill-warn but
-   no danger variant — this is the missing half of the pair, and another
-   candidate to promote into the shared styles (libs/shared/styles). */
-.pill-danger {
-    background: var(--status-error-bg);
-    border: 1px solid var(--status-error-border);
-    color: var(--text-primary);
-}
-
 /* ── Chips (property / naming segment) ─────────────────────── */
 .chip-row {
     display: flex;
@@ -1226,8 +1196,8 @@ td.swatch {
 /* ── Attention states ───────────────────────────────────────
    One rule, wherever stock state appears: warning when it is running
    low, error when the item is oversold. The rollup tints the whole
-   tile; the items table marks the figure with .pill / .pill-danger
-   below. Text stays text-primary in both. Each ships with an icon or a
+   tile; the items table marks the figure with the shared .pill-warning /
+   .pill-error. Each ships with an icon or a
    tooltip, so the state never rests on colour alone.
    ---------------------------------------------------------- */
 .rollup-stat.is-low {

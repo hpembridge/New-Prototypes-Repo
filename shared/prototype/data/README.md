@@ -26,7 +26,10 @@ A column named `a.b` becomes a nested object (`detailPaper.size` →
 | inventory-*.csv | InventoryLibrary, InventoryCatalog, InventoryStockType, InventoryItem | quantities are `onOrder / inHouse / allocated` per stock type |
 | scan-locations.csv, departments.csv | — | real Loc_tab.xlsx contents (from the Location Board) |
 | job-scans, job-time-entries, board-views | — | prototype-only, Location Board |
-| users.csv, current-user.csv | — | prototype-only |
+| users.csv, current-user.csv | PlatinumUser | `departmentId`, `position`, `authType`, `enableDUO2Factor`, `isSalesman`, `trelloUser`, `trelloBoardId` are prototype-only |
+| roles.csv, user-roles.csv | PlatinumUserRole | |
+| role-permissions.csv | PlatinumDefinedRole_PlatinumPermission | which permissions each role carries; the mappings are made up, the role and permission names are real |
+| permissions.csv, user-permission-overrides.csv | PlatinumUserPermission, PlatinumUserRoleOverride | `addFlag`/`removeFlag` mirror the Core override model |
 
 ## Flags
 

@@ -36,6 +36,7 @@
     'bindery-calculator': 'app/tools/bindery-calculator/bindery-calculator.html',
     'rollout-manager':  'app/tools/rollout-manager/index.html',
     'activity':         'app/activity/activity-page/index.html',
+    'users-access':     'app/security/users-access-management/index.html',
   };
 
   function get(obj, path) {

@@ -1,9 +1,4 @@
 /* ==================================================================
    ViewInventoryCatalogPage — prototype-only additions
+   .back-link now uses the global style (shared/styles/components/buttons.css).
    ================================================================== */
-
-/* Back link is an <a> in the prototype (Core: (click) on a div). */
-a.back-link {
-    color: inherit;
-    text-decoration: none;
-}
