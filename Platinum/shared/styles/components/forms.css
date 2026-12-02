@@ -207,10 +207,10 @@ textarea.form-input,
 .check-option:hover,
 .check-grid label:hover,
 .toggle-row:hover {
-    background: var(--status-success-bg);
+    background: var(--status-info-bg);
     border-color: var(--border-default);
-    border: 1px solid var(--status-success-border);
-
+    border: 1px solid var(--status-info-border);
+    gap: var(--scale-200);
 }
 .check-option:hover,
 .check-grid label:hover{
@@ -229,7 +229,7 @@ textarea.form-input,
 .check-grid input[type="checkbox"] {
     flex-shrink: 0;
     margin: 0;
-    accent-color: var(--status-success-border);
+    accent-color: var(--status-info-border);
     cursor: pointer;
 }
 
