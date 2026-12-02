@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IDMS Style Region Explorer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Explorer Header -->
+  <header class="explorer-header">
+    <h1 class="explorer-header__title">IDMS style region explorer</h1>
+
+    <div class="explorer-header__controls">
+      <label class="field">
+        <span class="field__label">Document</span>
+        <select class="field__select" id="doc-select">
+          <option value="2026-57554-template">2026-57554-template</option>
+          <option value="2015-53624-template">2015-53624-template</option>
+        </select>
+      </label>
+
+      <fieldset class="segmented" id="version-toggle">
+        <legend class="field__label">Version</legend>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="version" value="min" checked>
+          <span class="segmented__label">Template (.min)</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="version" value="rendered">
+          <span class="segmented__label">Rendered</span>
+        </label>
+      </fieldset>
+
+      <label class="field">
+        <span class="field__label">Open another .idms.json</span>
+        <input class="field__file" type="file" id="file-input" accept=".json,application/json">
+      </label>
+    </div>
+
+    <p class="explorer-header__status" id="load-status" role="status"></p>
+  </header>
+  <!-- /Explorer Header -->
+
+  <!-- Document Summary -->
+  <section class="doc-summary" aria-label="Document summary">
+    <dl class="doc-summary__stats">
+      <div class="stat"><dt class="stat__label">Pages</dt><dd class="stat__value" data-stat="pages">–</dd></div>
+      <div class="stat"><dt class="stat__label">Text frames</dt><dd class="stat__value" data-stat="frames">–</dd></div>
+      <div class="stat"><dt class="stat__label">Stories</dt><dd class="stat__value" data-stat="stories">–</dd></div>
+      <div class="stat"><dt class="stat__label">Paragraph ranges</dt><dd class="stat__value" data-stat="paragraphs">–</dd></div>
+      <div class="stat"><dt class="stat__label">Character ranges</dt><dd class="stat__value" data-stat="ranges">–</dd></div>
+      <div class="stat"><dt class="stat__label">Local overrides</dt><dd class="stat__value" data-stat="overrides">–</dd></div>
+      <div class="stat"><dt class="stat__label">Field tokens</dt><dd class="stat__value" data-stat="tokens">–</dd></div>
+    </dl>
+  </section>
+  <!-- /Document Summary -->
+
+  <!-- Style Legend -->
+  <section class="style-legend" aria-labelledby="legend-heading">
+    <h2 class="section-heading" id="legend-heading">Paragraph styles <span class="section-heading__hint">select one to highlight its regions</span></h2>
+    <ul class="style-legend__list" id="style-legend"></ul>
+  </section>
+  <!-- /Style Legend -->
+
+  <main class="explorer-layout">
+
+    <!-- Page View -->
+    <section class="page-view" aria-label="Pages">
+      <div class="page-view__pages" id="page-list"></div>
+    </section>
+    <!-- /Page View -->
+
+    <!-- Region Detail Panel -->
+    <aside class="detail-panel" aria-labelledby="detail-heading">
+      <h2 class="section-heading" id="detail-heading">Region detail</h2>
+
+      <p class="detail-panel__empty" id="detail-empty">Select a text frame on a page to see its story, paragraph ranges and character ranges.</p>
+
+      <div class="detail-panel__body" id="detail-body" hidden>
+        <dl class="kv-list">
+          <div class="kv-list__row"><dt class="kv-list__key">Frame</dt><dd class="kv-list__value" data-detail="frame"></dd></div>
+          <div class="kv-list__row"><dt class="kv-list__key">Story</dt><dd class="kv-list__value" data-detail="story"></dd></div>
+          <div class="kv-list__row"><dt class="kv-list__key">Bounds (pt)</dt><dd class="kv-list__value" data-detail="bounds"></dd></div>
+          <div class="kv-list__row"><dt class="kv-list__key">Size (in)</dt><dd class="kv-list__value" data-detail="size"></dd></div>
+          <div class="kv-list__row"><dt class="kv-list__key">Placement</dt><dd class="kv-list__value" data-detail="placement"></dd></div>
+        </dl>
+        <ol class="detail-paragraphs" id="detail-paragraphs"></ol>
+      </div>
+    </aside>
+    <!-- /Region Detail Panel -->
+
+  </main>
+
+  <!-- Style Inventory -->
+  <section class="inventory" aria-labelledby="inventory-heading">
+    <h2 class="section-heading" id="inventory-heading">Style inventory</h2>
+
+    <h3 class="inventory__subheading">Paragraph styles</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Style</th>
+            <th scope="col">Font</th>
+            <th scope="col">Size / leading</th>
+            <th scope="col">Tracking</th>
+            <th scope="col">Color</th>
+            <th scope="col">Align</th>
+            <th scope="col">Case</th>
+            <th scope="col">Based on</th>
+            <th scope="col" class="data-table__num">Paragraphs</th>
+          </tr>
+        </thead>
+        <tbody id="pstyle-rows"></tbody>
+      </table>
+    </div>
+
+    <h3 class="inventory__subheading">Character styles</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Style</th>
+            <th scope="col">Font</th>
+            <th scope="col">Size</th>
+            <th scope="col">Tracking</th>
+            <th scope="col">Color</th>
+            <th scope="col" class="data-table__num">Ranges</th>
+          </tr>
+        </thead>
+        <tbody id="cstyle-rows"></tbody>
+      </table>
+    </div>
+
+    <h3 class="inventory__subheading">Local overrides <span class="section-heading__hint">formatting applied on a range instead of through a style</span></h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Attribute</th>
+            <th scope="col">Override value</th>
+            <th scope="col">Style it sits on</th>
+            <th scope="col">Style's own value</th>
+            <th scope="col">Read</th>
+            <th scope="col" class="data-table__num">Count</th>
+          </tr>
+        </thead>
+        <tbody id="override-rows"></tbody>
+      </table>
+    </div>
+
+    <h3 class="inventory__subheading">Field tokens <span class="section-heading__hint">##item:N#field:M## placeholders in the template</span></h3>
+    <p class="inventory__note">Field meanings are inferred by comparing template and rendered files: field 1 = item name, 2 = description, 3 = price, 4 = calories, 5 = sub-name. Treat them as a guess until confirmed against the data source.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Paragraph style</th>
+            <th scope="col">Range overrides</th>
+            <th scope="col" class="data-table__num">Occurrences</th>
+          </tr>
+        </thead>
+        <tbody id="token-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <!-- /Style Inventory -->
+
+
+  <!-- ============ Templates (repeated structures, cloned by app.js) ============ -->
+
+  <!-- StyleLegendItem -->
+  <template id="tpl-legend-item">
+    <li class="style-legend__item">
+      <button class="legend-chip" type="button" aria-pressed="false">
+        <span class="swatch"></span>
+        <span class="legend-chip__name"></span>
+        <span class="legend-chip__count"></span>
+      </button>
+    </li>
+  </template>
+
+  <!-- PageCard -->
+  <template id="tpl-page">
+    <article class="page-card">
+      <h3 class="page-card__title"></h3>
+      <div class="page-card__canvas">
+        <!-- placed art + text frames are appended here -->
+      </div>
+      <p class="page-card__art-note"></p>
+      <div class="page-card__offpage" hidden>
+        <h4 class="page-card__offpage-title">Frames outside the page bounds</h4>
+        <ul class="page-card__offpage-list"></ul>
+      </div>
+    </article>
+  </template>
+
+  <!-- PlacedArt (background PDF / image frame) -->
+  <template id="tpl-placed-art">
+    <div class="placed-art"></div>
+  </template>
+
+  <!-- TextFrame region -->
+  <template id="tpl-frame">
+    <button class="text-frame" type="button">
+      <!-- frame-paragraph items appended here -->
+    </button>
+  </template>
+
+  <!-- FrameParagraph (one ParagraphStyleRange inside a frame) -->
+  <template id="tpl-frame-paragraph">
+    <span class="frame-paragraph"></span>
+  </template>
+
+  <!-- OffPageFrame list item -->
+  <template id="tpl-offpage-item">
+    <li class="offpage-item">
+      <button class="offpage-item__button" type="button"></button>
+    </li>
+  </template>
+
+  <!-- DetailParagraph (ParagraphStyleRange) -->
+  <template id="tpl-detail-paragraph">
+    <li class="detail-paragraph">
+      <div class="detail-paragraph__header">
+        <span class="swatch"></span>
+        <span class="detail-paragraph__style"></span>
+        <span class="detail-paragraph__overrides"></span>
+      </div>
+      <table class="range-table">
+        <thead>
+          <tr>
+            <th scope="col">Text</th>
+            <th scope="col">Character style</th>
+            <th scope="col">Overrides</th>
+          </tr>
+        </thead>
+        <tbody class="range-table__body"></tbody>
+      </table>
+    </li>
+  </template>
+
+  <!-- DetailRange (CharacterStyleRange) -->
+  <template id="tpl-detail-range">
+    <tr class="range-row">
+      <td class="range-row__text"></td>
+      <td class="range-row__cstyle"></td>
+      <td class="range-row__overrides"></td>
+    </tr>
+  </template>
+
+  <!-- OverrideTag -->
+  <template id="tpl-override-tag">
+    <span class="override-tag"></span>
+  </template>
+
+  <!-- ParagraphStyleRow -->
+  <template id="tpl-pstyle-row">
+    <tr class="style-row">
+      <th scope="row" class="style-row__name"><span class="swatch"></span><span class="style-row__label"></span></th>
+      <td data-col="font"></td>
+      <td data-col="size"></td>
+      <td data-col="tracking"></td>
+      <td data-col="color"></td>
+      <td data-col="align"></td>
+      <td data-col="case"></td>
+      <td data-col="basedOn"></td>
+      <td data-col="count" class="data-table__num"></td>
+    </tr>
+  </template>
+
+  <!-- CharacterStyleRow -->
+  <template id="tpl-cstyle-row">
+    <tr class="style-row">
+      <th scope="row" class="style-row__name"><span class="style-row__label"></span></th>
+      <td data-col="font"></td>
+      <td data-col="size"></td>
+      <td data-col="tracking"></td>
+      <td data-col="color"></td>
+      <td data-col="count" class="data-table__num"></td>
+    </tr>
+  </template>
+
+  <!-- OverrideRow -->
+  <template id="tpl-override-row">
+    <tr>
+      <td data-col="attr"></td>
+      <td data-col="value"></td>
+      <td data-col="style"></td>
+      <td data-col="styleValue"></td>
+      <td data-col="verdict"><span class="verdict"></span></td>
+      <td data-col="count" class="data-table__num"></td>
+    </tr>
+  </template>
+
+  <!-- TokenRow -->
+  <template id="tpl-token-row">
+    <tr>
+      <td data-col="token"><code class="token"></code></td>
+      <td data-col="style"></td>
+      <td data-col="overrides"></td>
+      <td data-col="count" class="data-table__num"></td>
+    </tr>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
