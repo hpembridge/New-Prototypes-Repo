@@ -1,0 +1,180 @@
+/* ============================================================
+   ColumnVisibilitySettings + the columns it controls
+   ------------------------------------------------------------
+   Same pattern as the shipping table's Visibility Settings
+   (app/job/job-management → shipping-distribution-management
+   .component.css, "COLUMN / FIELD VISIBILITY"): a hide-col-*
+   class on the table hides that column. Here every cell of a
+   column carries a jobs-col-* class (col, th, td) instead of
+   the shipping table's nth-child selectors, so adding a column
+   never shifts the others.
+   ============================================================ */
+
+/* ── Hiding ─────────────────────────────────────────────────── */
+.jobs-table.hide-col-desc .jobs-col-desc,
+.jobs-table.hide-col-prod .jobs-col-prod,
+.jobs-table.hide-col-type .jobs-col-type,
+.jobs-table.hide-col-status .jobs-col-status,
+.jobs-table.hide-col-detail-qty .jobs-col-detail-qty,
+.jobs-table.hide-col-shipped-qty .jobs-col-shipped-qty,
+.jobs-table.hide-col-last-scan-date .jobs-col-last-scan-date,
+.jobs-table.hide-col-last-modified .jobs-col-last-modified,
+.jobs-table.hide-col-created .jobs-col-created {
+  display: none;
+}
+
+/* Core's fixed layout + percentage widths only fit its six columns.
+   Once any optional column is showing, switch to auto layout so the
+   space redistributes (the shipping table does the same). */
+.jobs-table:not(.hide-col-status),
+.jobs-table:not(.hide-col-detail-qty),
+.jobs-table:not(.hide-col-shipped-qty),
+.jobs-table:not(.hide-col-last-scan-date),
+.jobs-table:not(.hide-col-last-modified) {
+  table-layout: auto;
+}
+
+/* In auto layout, let content size the columns instead of Core's
+   percentages. */
+.jobs-table:not(.hide-col-status) col,
+.jobs-table:not(.hide-col-detail-qty) col,
+.jobs-table:not(.hide-col-shipped-qty) col,
+.jobs-table:not(.hide-col-last-scan-date) col,
+.jobs-table:not(.hide-col-last-modified) col {
+  width: auto;
+}
+.jobs-table td.td-date .cell-inner,
+.jobs-table td.td-qty .cell-inner,
+.jobs-table td.td-status .cell-inner { white-space: nowrap; }
+
+/* Detail Quantity: one line per detail, e.g. "(1) Dinner Menu: 300" */
+.detail-qty-list {
+  margin: 0;
+  padding: var(--scale-200) 0;
+  list-style: none;
+}
+/* Number and quantity always show; only the name truncates */
+.detail-qty-list__item {
+  display: flex;
+  max-width: 200px;
+  white-space: nowrap;
+}
+.detail-qty-list__num {
+  flex: 0 0 auto;
+  margin-right: 0.25em;
+}
+.detail-qty-list__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detail-qty-list__qty {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.jobs-table:not(.hide-col-desc) td.td-desc { min-width: 160px; }
+
+/* Widths for the new columns (used while the layout is fixed) */
+.col-status { width: 12%; }
+.col-qty    { width: 8%; }
+
+/* ── New cells: same cell treatment as Core's nav cells ─────── */
+.td-details .cell-inner,
+.td-status .cell-inner,
+.td-qty .cell-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  min-height: 48px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.td-details .cell-inner,
+.td-status .cell-inner {
+  padding: 0 var(--scale-300);
+}
+
+.td-qty .cell-inner {
+  justify-content: flex-end;
+  padding-right: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jobs-table tbody tr:hover .td-details .cell-inner,
+.jobs-table tbody tr:hover .td-status .cell-inner,
+.jobs-table tbody tr:hover .td-qty .cell-inner {
+  background: var(--bg-muted);
+}
+
+
+/* ── Visibility Settings flyout ─────────────────────────────── */
+.jobs-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-400);
+}
+
+.jobs-settings-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--scale-200);
+  margin: 0;
+  padding: var(--scale-200) var(--scale-300);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--fontsize-body-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.jobs-settings-note i {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+}
+
+/* .aside-body > div (modal.css) spaces flyout children by the form
+   field gap; a list of rows sits flush, like .ship-settings-list. */
+.jobs-settings-body > .jobs-settings-list,
+.jobs-settings-group .jobs-settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Quantities / Dates: a titled group of rows */
+.jobs-settings-body > .jobs-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-100);
+}
+.jobs-settings-group-title {
+  margin: 0;
+  line-height: 1.2;   /* shared h3 line-height reads too tall at label size */
+  font-size: var(--fontsize-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.jobs-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-300);
+  padding: var(--scale-200) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.jobs-settings-row:last-child { border-bottom: none; }
+
+.jobs-settings-label {
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+/* Hidden columns read as off */
+.jobs-visibility-toggle[aria-pressed="true"] { color: var(--text-tertiary); }

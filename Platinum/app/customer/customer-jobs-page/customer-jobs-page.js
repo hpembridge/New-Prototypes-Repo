@@ -8,9 +8,15 @@
        properties' jobs (flag: confirm Core does the same).
      • Search: every word must appear in job #, description, production
        type, job type, notes or created date.
-     • Sort: Job # / Description / Created; Job # and Created start
-       descending, Description ascending (Core: toggleJobSort).
-     • Production Type / Job Type filter dropdowns + removable badges.
+     • Column header menus (job-filters.css): every column header except
+       Detail Quantity opens a popover. It sorts the table and, for Production
+       Type, Job Type, Status, Shipped Quantity and the three dates, filters
+       it. Checklists show cross-filtered counts (Inventory's Bookcloth
+       pattern); active filters also show as removable chips under search.
+       Default sort: Job #, newest first.
+     • Column visibility: jobs-column-settings.js. Hiding a column clears
+       its filter (and its sort), so you only filter what you can see.
+     • Account team (Sales + Billing initials) beside the customer name.
      • Row checkboxes enable Print Job Tickets (toast only) and
        Create Shipment Tracker (opens shipment-tracker.js).
    ================================================================== */
@@ -29,11 +35,49 @@ MockData.ready.then(db => {
     productionType: desc('production-types', j.productionTypeId),
     jobType: desc('job-types', j.jobTypeId),
     notesText: db.where('job-notes', 'jobId', j.id).map(n => n.noteText).join(' '),
+    ...derivedFields(j),
   }));
+
+  /* Prototype-only: fields the filter bar needs that aren't columns on
+     a Job. Flag: confirm Core can return these on the jobs list.
+       details     one { detailNum, name, quantity } per job detail
+                   (view-only column; not filterable)
+       shippedQty  sum of ship-to quantities with a shipped package
+       lastScanDate newest job-scans row (blank when the job has none)
+       dates       normalized to YYYY-MM-DD so they compare as strings */
+  function derivedFields(j) {
+    const sum = list => list.reduce((t, n) => t + (Number(n) || 0), 0);
+    const details = db.where('job-details', 'jobId', j.id)
+      .map(d => ({ detailNum: d.detailNum, name: (d.detailGeneralData || {}).description || 'Untitled detail', quantity: (d.detailGeneralData || {}).quantity ?? '—' }))
+      .sort((a, b) => a.detailNum - b.detailNum);
+    const shippedQty = sum(db.where('job-ship-tos', 'jobId', j.id)
+      .filter(st => db.where('job-ship-to-packages', 'shipToId', st.id).some(pkg => pkg.shippedDate))
+      .map(st => st.quantity));
+    const scans = db.where('job-scans', 'jobId', j.id).slice().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const last = scans[scans.length - 1];
+    return {
+      details,
+      shippedQty,
+      status: j.statusDescription,
+      lastScanDate: last ? isoDate(last.at) : null,
+      lastModified: isoDate(j.lastModifiedOn),
+      createdOn: isoDate(j.createdOn),
+    };
+  }
+  // "10/20/26" or "2026-10-14T08:10" → "2026-10-20"
+  function isoDate(v) {
+    if (!v) return null;
+    const m = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+    return String(v).slice(0, 10);
+  }
 
   document.title = `${customer.name} Jobs — Platinum`;
   Proto.fill($('.page-container'), { customer });
-  $('[data-manage-account]').href = Proto.url('customer', { custId: customer.id });
+  $('[data-manage-account]').addEventListener('click', () => { location.href = Proto.url('customer', { custId: customer.id }); });
+  // Account team (same as the job page): hide a role with no one assigned
+  Proto.show($('[data-avatar="sales"]'), !!customer.salesPerson);
+  Proto.show($('[data-avatar="billing"]'), !!customer.billingAssociation);
 
   /* ── Breadcrumbs (Core: CustomerBreadcrumbService with the jobs route) ── */
   const crumb = name => $(`[data-crumb="${name}"]`);
@@ -44,31 +88,87 @@ MockData.ready.then(db => {
   }
   crumb('customer').querySelector('.breadcrumb-bar__label').textContent = `(${customer.id}) ${customer.name}`;
 
+  /* ── Filter definitions (Angular: JobFilterBar's filter config) ──
+     kind 'list'  → checklist of the values this customer's jobs hold
+     kind 'range' → min/max per quantity field
+     kind 'date'  → is before / is after / is between                 */
+  const FILTERS = {
+    jobTypeId:          { kind: 'list',  label: 'Job Type',        optionLabel: id => desc('job-types', id) },
+    productionTypeId:   { kind: 'list',  label: 'Production Type', optionLabel: id => desc('production-types', id) },
+    shippedQty:         { kind: 'range', label: 'Shipped Quantity', fields: { shippedQty: 'Shipped Quantity' } },
+    status:             { kind: 'list',  label: 'Status',          optionLabel: v => v },
+    lastScanDate:       { kind: 'date',  label: 'Last Scan Date' },
+    lastModified:       { kind: 'date',  label: 'Last Modified' },
+    createdOn:          { kind: 'date',  label: 'Date Created' },
+  };
+  const emptyFilter = def =>
+    def.kind === 'list' ? []
+    : def.kind === 'range' ? Object.fromEntries(Object.keys(def.fields).map(f => [f, { min: null, max: null }]))
+    : { op: 'before', from: '', to: '' };
+
+  /* Status dot: same .status-dot as the job page. Flag: the job page
+     picks its dot from approval date, not the status word, so a list of
+     statuses needs its own mapping. This one is a placeholder. */
+  const STATUS_DOT = { 'Billed': 'status-dot--success', 'Proof Out': 'status-dot--warning', 'In Production': 'status-dot--info' };
+
   /* ── State ── */
-  const state = { search: '', sortKey: 'id', sortDir: 'desc', filters: { productionTypeId: [], jobTypeId: [] }, checked: new Set() };
-  const LOOKUP = { productionTypeId: 'production-types', jobTypeId: 'job-types' };
+  const state = {
+    search: '', sortKey: 'id', sortDir: 'desc', checked: new Set(),
+    filters: Object.fromEntries(Object.entries(FILTERS).map(([k, def]) => [k, emptyFilter(def)])),
+  };
 
   const matchesSearch = job => {
     const words = state.search.toLowerCase().split(/\s+/).filter(Boolean);
     const haystack = [job.id, job.jobDescription, job.productionType, job.jobType, job.notesText, job.createdOn].join(' ').toLowerCase();
     return words.every(w => haystack.includes(w));
   };
-  const matchesFilters = job => Object.entries(state.filters).every(([key, ids]) => !ids.length || ids.includes(job[key]));
+
+  const isActive = key => {
+    const def = FILTERS[key], f = state.filters[key];
+    if (def.kind === 'list') return f.length > 0;
+    if (def.kind === 'range') return Object.values(f).some(r => r.min != null || r.max != null);
+    return !!f.from && (f.op !== 'between' || !!f.to);
+  };
+
+  function matchesOne(job, key) {
+    if (!isActive(key)) return true;
+    const def = FILTERS[key], f = state.filters[key];
+    if (def.kind === 'list') return f.includes(job[key]);
+    if (def.kind === 'range') {
+      return Object.entries(f).every(([field, r]) =>
+        (r.min == null || job[field] >= r.min) && (r.max == null || job[field] <= r.max));
+    }
+    const v = job[key];
+    if (!v) return false;                    // no date → can't satisfy a date filter
+    if (f.op === 'before') return v < f.from;
+    if (f.op === 'after') return v > f.from;
+    const [lo, hi] = [f.from, f.to].sort();  // "between" is inclusive, either order
+    return v >= lo && v <= hi;
+  }
+  // `except`: leave one filter out, so a checklist's counts ignore its own picks
+  const matchesFilters = (job, except) => Object.keys(FILTERS).every(k => k === except || matchesOne(job, k));
+  const blank = v => v == null || v === '';
   const compare = (a, b) => {
     const x = a[state.sortKey], y = b[state.sortKey];
-    const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y));
+    if (blank(x) !== blank(y)) return blank(x) ? 1 : -1;   // blanks last, either direction
+    const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
     return (c || a.id - b.id) * (state.sortDir === 'asc' ? 1 : -1);
   };
 
   /* ── Render ── */
   const tbody = $('[data-list="jobs"]');
-  const badges = $('[data-list="filterBadges"]');
 
   function render() {
     const shown = jobs.filter(j => matchesSearch(j) && matchesFilters(j)).sort(compare);
 
     Proto.list(tbody, tbody.querySelector(':scope > template'), shown, (row, job) => {
       row.querySelectorAll('[data-job-link]').forEach(a => { a.href = Proto.url('job', { jobId: job.id }); });
+      const detailList = row.querySelector('[data-list="details"]');
+      Proto.list(detailList, detailList.querySelector(':scope > template'), job.details, (li, d) => {
+        li.title = `(${d.detailNum}) ${d.name}: ${d.quantity}`;  // full text for truncated names
+      });
+      const dot = row.querySelector('[data-status-dot]');
+      if (STATUS_DOT[job.status]) dot.classList.add(STATUS_DOT[job.status]);
       // Core: the .cb-zone cell takes the click, not the checkbox itself
       const box = row.querySelector('.row-select');
       box.checked = state.checked.has(job.id);
@@ -86,7 +186,7 @@ MockData.ready.then(db => {
       : shown.length === total ? `${total} job${total === 1 ? '' : 's'}`
       : `${shown.length} of ${total} jobs`;
     const hasSearch = !!state.search.trim();
-    const hasFilters = state.filters.productionTypeId.length + state.filters.jobTypeId.length > 0;
+    const hasFilters = Object.keys(FILTERS).some(isActive);
     const emptyMessage = total === 0 ? 'No jobs found for this customer.'
       : hasSearch && hasFilters ? 'No jobs match your search and filters.'
       : hasSearch ? 'No jobs match your search.' : 'No jobs match the current filters.';
@@ -94,29 +194,7 @@ MockData.ready.then(db => {
     $('#jobs-empty').textContent = emptyMessage;
     Proto.show($('#jobs-empty'), shown.length === 0);
 
-    // Sort indicators
-    document.querySelectorAll('[data-sort-th]').forEach(th => {
-      const active = th.dataset.sortTh === state.sortKey;
-      th.setAttribute('aria-sort', active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
-      const btn = th.querySelector('.th-sort-btn');
-      btn.classList.toggle('is-active', active);
-      const icon = btn.querySelector('.sort-icon');
-      icon.classList.toggle('fa-sort', !active);
-      icon.classList.toggle('fa-caret-up', active && state.sortDir === 'asc');
-      icon.classList.toggle('fa-caret-down', active && state.sortDir === 'desc');
-    });
-
-    // Filter badges + filter buttons
-    const active = Object.entries(state.filters).flatMap(([key, ids]) => ids.map(id => ({ key, id, description: desc(LOOKUP[key], id) })));
-    Proto.list(badges, badges.querySelector(':scope > template'), active, (badge, f) => {
-      badge.querySelector('button').addEventListener('click', () => toggleFilter(f.key, f.id));
-    });
-    Proto.show(badges, active.length > 0);
-    Proto.show($('[data-no-filters]'), active.length === 0);
-    document.querySelectorAll('[data-filter-btn]').forEach(b => b.classList.toggle('has-filter', state.filters[b.dataset.filterBtn].length > 0));
-    document.querySelectorAll('[data-filter-menu] .filter-option input').forEach(input => {
-      input.checked = state.filters[input.dataset.key].includes(Number(input.dataset.id));
-    });
+    renderFilterBar();
 
     updateSelection(shown);
   }
@@ -135,43 +213,196 @@ MockData.ready.then(db => {
     render();
   }
 
+  function clearFilter(key) {
+    state.filters[key] = emptyFilter(FILTERS[key]);
+    render();
+  }
+
+  /* ── Render header menus (sort + filter state) and the chip row ── */
+  const fmtDate = iso => new Date(iso + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const fmtRange = r => r.min != null && r.max != null ? `${r.min} to ${r.max}` : r.min != null ? `at least ${r.min}` : `at most ${r.max}`;
+
+  function renderFilterBar() {
+    // Sort state on every column header menu
+    document.querySelectorAll('[data-column-menu]').forEach(menu => {
+      const active = menu.dataset.sortKey === state.sortKey;
+      menu.closest('th').setAttribute('aria-sort', active ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      const icon = menu.querySelector('[data-sort-icon]');
+      Proto.show(icon, active);
+      icon.classList.toggle('fa-arrow-up', active && state.sortDir === 'asc');
+      icon.classList.toggle('fa-arrow-down', active && state.sortDir === 'desc');
+      menu.querySelectorAll('[data-sort-dir]').forEach(opt =>
+        opt.setAttribute('aria-pressed', String(active && opt.dataset.sortDir === state.sortDir)));
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(menu => {
+      const key = menu.dataset.filter, def = FILTERS[key], f = state.filters[key];
+      const count = def.kind === 'list' ? f.length
+        : def.kind === 'range' ? Object.values(f).filter(r => r.min != null || r.max != null).length : 0;
+      menu.querySelector('.filter-btn').classList.toggle('is-active', isActive(key));
+      const badge = menu.querySelector('[data-filter-count]');
+      badge.textContent = count;
+      Proto.show(badge, count > 0);
+
+      if (def.kind === 'list') {
+        // Count = jobs that would show with this value, given search + every other filter
+        const base = jobs.filter(j => matchesSearch(j) && matchesFilters(j, key));
+        menu.querySelectorAll('.filter-option').forEach(row => {
+          const input = row.querySelector('input');
+          const value = optionValue(key, input.value);
+          const n = base.filter(j => j[key] === value).length;
+          input.checked = f.includes(value);
+          row.querySelector('[data-field="count"]').textContent = n;
+          row.classList.toggle('is-zero', n === 0);
+        });
+      } else if (def.kind === 'range') {
+        menu.querySelectorAll('[data-range]').forEach(input => {
+          const v = f[input.dataset.range][input.dataset.bound];
+          const want = v == null ? '' : String(v);
+          if (input.value !== want) input.value = want;
+        });
+      } else {
+        const sync = (el, v) => { if (el.value !== v) el.value = v; };
+        sync(menu.querySelector('[data-date-op]'), f.op);
+        sync(menu.querySelector('[data-date-from]'), f.from);
+        sync(menu.querySelector('[data-date-to]'), f.to);
+        Proto.show(menu.querySelector('[data-date-and]'), f.op === 'between');
+        Proto.show(menu.querySelector('[data-date-to]'), f.op === 'between');
+      }
+    });
+
+    // Chips: one per checked value, one per active range field, one per date filter
+    const chips = [];
+    Object.entries(FILTERS).forEach(([key, def]) => {
+      if (!isActive(key)) return;
+      const f = state.filters[key];
+      if (def.kind === 'list') {
+        f.forEach(v => chips.push({ label: def.label + ':', value: def.optionLabel(v), dot: key === 'status' ? (STATUS_DOT[v] || '') : null, remove: () => toggleFilter(key, v) }));
+      } else if (def.kind === 'range') {
+        Object.entries(f).forEach(([field, r]) => {
+          if (r.min == null && r.max == null) return;
+          chips.push({ label: def.fields[field] + ':', value: fmtRange(r), remove: () => { f[field] = { min: null, max: null }; render(); } });
+        });
+      } else {
+        const value = f.op === 'between' ? `${fmtDate([f.from, f.to].sort()[0])} – ${fmtDate([f.from, f.to].sort()[1])}` : `${f.op} ${fmtDate(f.from)}`;
+        chips.push({ label: def.label + ':', value, remove: () => clearFilter(key) });
+      }
+    });
+    const chipList = $('[data-list="filterChips"]');
+    Proto.list(chipList, chipList.querySelector(':scope > template'), chips, (chip, c) => {
+      const dot = chip.querySelector('[data-status-dot]');
+      Proto.show(dot, c.dot != null);
+      if (c.dot) dot.classList.add(c.dot);
+      chip.querySelector('.chip-x').addEventListener('click', c.remove);
+    });
+    Proto.show($('[data-filter-chips]'), chips.length > 0);
+  }
+
+  // Checkbox values are strings; ids in the data are numbers
+  const optionValue = (key, raw) => key === 'status' ? raw : Number(raw);
+
   /* ── Wire up ── */
   const search = $('[data-job-search]');
   search.addEventListener('input', () => { state.search = search.value; Proto.show($('[data-job-search-clear]'), !!search.value); render(); });
   search.addEventListener('keydown', e => { if (e.key === 'Escape') $('[data-job-search-clear]').click(); });
   $('[data-job-search-clear]').addEventListener('click', () => { search.value = ''; state.search = ''; Proto.show($('[data-job-search-clear]'), false); render(); });
 
-  document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
-    const key = btn.dataset.sort;
-    if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
-    else { state.sortKey = key; state.sortDir = key === 'jobDescription' ? 'asc' : 'desc'; }
-    render();
-  }));
+  /* Column chips. Every chip opens its popover and sorts; chips with
+     data-filter also filter. Checklist options = the values this
+     customer's jobs hold (built once; render() updates checked state +
+     counts in place). */
+  let openMenu = null;
+  const closeMenu = () => {
+    if (!openMenu) return;
+    openMenu.classList.remove('is-open');
+    openMenu.querySelector('[data-filter-popover]').hidden = true;
+    openMenu.querySelector('[data-filter-toggle]').setAttribute('aria-expanded', 'false');
+    openMenu = null;
+  };
 
-  // Filter dropdowns: options from the lookups that appear in this customer's jobs
-  document.querySelectorAll('[data-filter-menu]').forEach(menu => {
-    const key = menu.dataset.filterMenu;
-    const ids = [...new Set(jobs.map(j => j[key]))];
-    const options = db.all(LOOKUP[key]).filter(o => ids.includes(o.id));
-    Proto.list(menu, menu.querySelector(':scope > template'), options, (label, o) => {
-      const input = label.querySelector('input');
-      input.dataset.key = key;
-      input.dataset.id = o.id;
-      input.addEventListener('change', () => toggleFilter(key, o.id));
+  document.querySelectorAll('[data-column-menu]').forEach(menu => {
+    const key = menu.dataset.filter, def = FILTERS[key];
+    const btn = menu.querySelector('[data-filter-toggle]');
+    const popover = menu.querySelector('[data-filter-popover]');
+
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const wasOpen = openMenu === menu;
+      closeMenu();
+      if (wasOpen) return;
+      menu.classList.add('is-open');
+      popover.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      openMenu = menu;
+      popover.querySelector('button, input, select')?.focus();
     });
-    menu.addEventListener('click', e => e.stopPropagation());
-    menu.querySelector('[data-filter-clear]').addEventListener('click', () => { state.filters[key] = []; render(); });
+    popover.addEventListener('click', e => e.stopPropagation());
+
+    menu.querySelectorAll('[data-sort-dir]').forEach(opt => opt.addEventListener('click', () => {
+      state.sortKey = menu.dataset.sortKey;
+      state.sortDir = opt.dataset.sortDir;
+      closeMenu();
+      render();
+    }));
+
+    if (!def) return;  // sort-only chip (Job #, Description)
+    menu.querySelector('[data-filter-none]').addEventListener('click', () => clearFilter(key));
+
+    if (def.kind === 'list') {
+      const values = [...new Set(jobs.map(j => j[key]))]
+        .filter(v => v != null && v !== '')
+        .map(v => ({ value: v, label: def.optionLabel(v), count: '' }))
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+      const list = menu.querySelector('[data-filter-options]');
+      Proto.list(list, list.querySelector(':scope > template'), values, (row, o) => {
+        const input = row.querySelector('input');
+        input.value = o.value;
+        input.addEventListener('change', () => toggleFilter(key, o.value));
+        const dot = row.querySelector('[data-status-dot]');
+        if (dot && STATUS_DOT[o.value]) dot.classList.add(STATUS_DOT[o.value]);
+      });
+      menu.querySelector('[data-filter-all]').addEventListener('click', () => {
+        state.filters[key] = values.map(o => o.value);
+        render();
+      });
+    } else if (def.kind === 'range') {
+      menu.querySelectorAll('[data-range]').forEach(input => input.addEventListener('input', () => {
+        const n = input.value === '' ? null : Number(input.value);
+        state.filters[key][input.dataset.range][input.dataset.bound] = Number.isFinite(n) ? n : null;
+        render();
+      }));
+    } else {
+      const f = () => state.filters[key];
+      menu.querySelector('[data-date-op]').addEventListener('change', e => { f().op = e.target.value; render(); });
+      menu.querySelector('[data-date-from]').addEventListener('change', e => { f().from = e.target.value; render(); });
+      menu.querySelector('[data-date-to]').addEventListener('change', e => { f().to = e.target.value; render(); });
+    }
   });
-  document.querySelectorAll('[data-filter-btn]').forEach(btn => btn.addEventListener('click', e => {
-    e.stopPropagation();
-    const menu = $(`[data-filter-menu="${btn.dataset.filterBtn}"]`);
-    const open = !menu.classList.contains('open');
-    document.querySelectorAll('[data-filter-menu]').forEach(m => m.classList.remove('open'));
-    document.querySelectorAll('[data-filter-btn]').forEach(b => b.setAttribute('aria-expanded', 'false'));
-    menu.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', open);
-  }));
-  document.addEventListener('click', () => document.querySelectorAll('[data-filter-menu]').forEach(m => m.classList.remove('open')));
+  document.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !openMenu) return;
+    const btn = openMenu.querySelector('[data-filter-toggle]');
+    closeMenu();
+    btn.focus();
+  });
+  /* Hiding a column (jobs-column-settings.js) clears its filter and
+     its sort — a column can only be filtered while it's visible. */
+  document.addEventListener('jobs-column:hidden', e => {
+    const menu = document.querySelector(`.jobs-col-${e.detail.col} [data-column-menu]`);
+    if (!menu) return;
+    const key = menu.dataset.filter;
+    const hadFilter = key && isActive(key);
+    if (key) state.filters[key] = emptyFilter(FILTERS[key]);
+    if (state.sortKey === menu.dataset.sortKey) { state.sortKey = 'id'; state.sortDir = 'desc'; }
+    if (openMenu === menu) closeMenu();
+    render();
+    if (hadFilter) Toastr.warning(`Removed the ${FILTERS[key].label} filter because its column is hidden.`);
+  });
+
+  $('[data-filter-clear-all]').addEventListener('click', () => {
+    Object.entries(FILTERS).forEach(([k, def]) => { state.filters[k] = emptyFilter(def); });
+    render();
+  });
 
   $('.th-cb .cb-zone').addEventListener('click', () => {
     const selectAll = $('#select-all');

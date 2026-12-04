@@ -29,6 +29,8 @@
   <link rel="stylesheet" href="customer-jobs-page.component.css" />
   <link rel="stylesheet" href="customer-jobs-page.css" />
   <link rel="stylesheet" href="shipment-tracker.css" />
+  <link rel="stylesheet" href="job-filters.css" />
+  <link rel="stylesheet" href="jobs-column-settings.css" />
 
   <link rel="stylesheet" href="../../../shared/prototype/prototype.css" />
 </head>
@@ -137,7 +139,21 @@
         <div class="app-content-body">
           <!-- ══ CustomerJobsPage ══ -->
           <div class="page-container">
-            <h5 data-field="customer.name"></h5>
+            <!-- CustomerHeader: name bottom-aligned with the account team -->
+            <div class="customer-header">
+              <h5 data-field="customer.name"></h5>
+              <!-- AccountTeam: same markup as the job page's acct-team (shared avatars.css) -->
+              <div class="acct-team">
+                <div class="avatar-group" data-avatar="sales">
+                  <div class="avatar avatar--sales" title="Sales rep" data-field="customer.salesPerson"></div>
+                  <div class="avatar-label type-body-sm">Sales</div>
+                </div>
+                <div class="avatar-group" data-avatar="billing">
+                  <div class="avatar avatar--billing" title="Billing contact" data-field="customer.billingAssociation"></div>
+                  <div class="avatar-label type-body-sm">Billing</div>
+                </div>
+              </div>
+            </div>
 
             <!-- Toolbar -->
             <div class="jobs-toolbar">
@@ -151,10 +167,10 @@
                   Create Shipment Tracker
                 </button>
               </div>
-              <a class="btn-secondary" data-manage-account>
+              <button class="btn-secondary" type="button" data-manage-account>
                 <i class="fa-regular fa-building"></i>
                 Manage Account
-              </a>
+              </button>
             </div>
 
             <div class="jobs-card">
@@ -168,31 +184,46 @@
                     </button>
                   </div>
                   <span class="job-result-count" aria-live="polite" data-field="resultCount"></span>
+                  <!-- Opens ColumnVisibilitySettings (same pattern as the shipping table's settings) -->
+                  <button class="icon-btn" type="button" title="Table settings" aria-label="Table settings" onclick="openModal('columnSettings')">
+                    <i class="fa-regular fa-gear"></i>
+                  </button>
                 </div>
-                <div data-no-filters>
-                  <span class="empty">No active filters applied</span>
-                </div>
-                <!-- Active filter badges (production types, then job types) -->
-                <div class="flexbox-row customer-jobs-filter-badges" data-list="filterBadges" hidden>
-                  <template>
-                    <div>
-                      <span class="filter-badge">
-                        <span data-field="description"></span>
-                        <button type="button" aria-label="Remove filter"><i class="fa-solid fa-xmark"></i></button>
+                <!-- ══ ActiveFilterChips: summary of the column filters set in the
+                     table headers. One removable chip per checked value,
+                     one per range/date filter. Hidden when nothing is active. ══ -->
+                <div class="filter-chips" data-filter-chips hidden>
+                  <div class="filter-chips__list" data-list="filterChips">
+                    <template>
+                      <span class="chip removable">
+                        <span class="status-dot" data-status-dot aria-hidden="true" hidden></span>
+                        <span class="chip-label" data-field="label"></span>
+                        <span class="chip-value" data-field="value"></span>
+                        <button class="chip-x" type="button" aria-label="Remove filter">&times;</button>
                       </span>
-                    </div>
-                  </template>
+                    </template>
+                  </div>
+                  <button class="filter-link" type="button" data-filter-clear-all>Clear all filters</button>
                 </div>
+                <!-- ══ end ActiveFilterChips ═══════════════════════════ -->
               </div>
 
-              <table class="jobs-table">
+              <!-- Column visibility: a hide-col-* class on the table hides every
+                   element tagged jobs-col-* (jobs-column-settings.css). The new
+                   columns start hidden; Table settings turns them on. -->
+              <table class="jobs-table hide-col-status hide-col-detail-qty hide-col-shipped-qty hide-col-last-scan-date hide-col-last-modified">
                 <colgroup>
                   <col class="col-cb">
                   <col class="col-job">
-                  <col class="col-desc">
-                  <col class="col-prod">
-                  <col class="col-type">
-                  <col class="col-date">
+                  <col class="col-desc jobs-col-desc">
+                  <col class="col-prod jobs-col-prod">
+                  <col class="col-type jobs-col-type">
+                  <col class="col-status jobs-col-status">
+                  <col class="col-qty jobs-col-detail-qty">
+                  <col class="col-qty jobs-col-shipped-qty">
+                  <col class="col-date jobs-col-last-scan-date">
+                  <col class="col-date jobs-col-last-modified">
+                  <col class="col-date jobs-col-created">
                   <col class="col-print">
                 </colgroup>
                 <thead>
@@ -202,57 +233,253 @@
                         <input type="checkbox" class="row-select" id="select-all" title="Select all" />
                       </div>
                     </th>
-                  <th class="col-job" data-sort-th="id" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-sort="id" aria-label="Sort by Job #">
-                      Job #
-                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
-                    </button>
-                  </th>
-                  <th class="col-desc" data-sort-th="jobDescription" aria-sort="none">
-                    <button type="button" class="th-sort-btn" data-sort="jobDescription" aria-label="Sort by Description">
-                      Description
-                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
-                    </button>
-                  </th>
-                  <!-- Production Type — filterable -->
-                  <th class="th-filter" id="th-prod">
-                    <button type="button" class="th-filter-btn" id="btn-filter-prod" data-filter-btn="productionTypeId" aria-haspopup="true" aria-expanded="false" aria-label="Filter by production type">
-                      Production Type
-                      <i class="fa-solid fa-filter filter-icon" aria-hidden="true"></i>
-                    </button>
-                    <div class="filter-dropdown" id="filter-prod" data-filter-menu="productionTypeId">
-                      <template>
-                        <label class="filter-option">
-                          <input type="checkbox" />
-                          <span data-field="description"></span>
-                        </label>
-                      </template>
-                      <hr class="filter-divider">
-                      <button type="button" class="filter-clear" data-filter-clear="productionTypeId">Clear filter</button>
+                  <!-- ColumnHeaderMenu: Job # (sort only) -->
+                  <th class="th-menu col-job" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="id">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-job" data-filter-toggle>
+                        <span>Job #</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--compact" id="col-pop-job" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort low to high</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort high to low</button>
+                        </div>
+                      </div>
                     </div>
                   </th>
-                  <!-- Job Type — filterable -->
-                  <th class="th-filter" id="th-type">
-                    <button type="button" class="th-filter-btn" id="btn-filter-type" data-filter-btn="jobTypeId" aria-haspopup="true" aria-expanded="false" aria-label="Filter by job type">
-                      Job Type
-                      <i class="fa-solid fa-filter filter-icon" aria-hidden="true"></i>
-                    </button>
-                    <div class="filter-dropdown" id="filter-type" data-filter-menu="jobTypeId">
-                      <template>
-                        <label class="filter-option">
-                          <input type="checkbox" />
-                          <span data-field="description"></span>
-                        </label>
-                      </template>
-                      <hr class="filter-divider">
-                      <button type="button" class="filter-clear" data-filter-clear="jobTypeId">Clear filter</button>
+                  <!-- ColumnHeaderMenu: Description (sort only) -->
+                  <th class="th-menu col-desc jobs-col-desc" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="jobDescription">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-desc" data-filter-toggle>
+                        <span>Description</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--compact" id="col-pop-desc" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort A to Z</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort Z to A</button>
+                        </div>
+                      </div>
                     </div>
                   </th>
-                  <th class="col-date" data-sort-th="createdOn" aria-sort="none">
-                    <button type="button" class="th-sort-btn th-sort-btn-end" data-sort="createdOn" aria-label="Sort by Created">
-                      Created
-                      <i class="fa-solid sort-icon fa-sort" aria-hidden="true"></i>
-                    </button>
+                  <!-- ColumnHeaderMenu: Production Type (sort + checklist) -->
+                  <th class="th-menu jobs-col-prod" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="productionType" data-filter="productionTypeId">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-prod" data-filter-toggle>
+                        <span>Production Type</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover" id="col-pop-prod" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort A to Z</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort Z to A</button>
+                        </div>
+                        <div class="filter-popover-actions">
+                          <button class="filter-link" type="button" data-filter-all>Select all</button>
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                        <div class="filter-popover-list" data-filter-options>
+                          <template>
+                            <label class="filter-option">
+                              <input type="checkbox" />
+                              <span class="filter-option-label" data-field="label"></span>
+                              <span class="filter-option-count" data-field="count"></span>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- ColumnHeaderMenu: Job Type (sort + checklist) -->
+                  <th class="th-menu jobs-col-type" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="jobType" data-filter="jobTypeId">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-type" data-filter-toggle>
+                        <span>Job Type</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover" id="col-pop-type" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort A to Z</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort Z to A</button>
+                        </div>
+                        <div class="filter-popover-actions">
+                          <button class="filter-link" type="button" data-filter-all>Select all</button>
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                        <div class="filter-popover-list" data-filter-options>
+                          <template>
+                            <label class="filter-option">
+                              <input type="checkbox" />
+                              <span class="filter-option-label" data-field="label"></span>
+                              <span class="filter-option-count" data-field="count"></span>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- ColumnHeaderMenu: Status (sort + checklist; dot matches the job page) -->
+                  <th class="th-menu jobs-col-status" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="status" data-filter="status">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-status" data-filter-toggle>
+                        <span>Status</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover" id="col-pop-status" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort A to Z</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort Z to A</button>
+                        </div>
+                        <div class="filter-popover-actions">
+                          <button class="filter-link" type="button" data-filter-all>Select all</button>
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                        <div class="filter-popover-list" data-filter-options>
+                          <template>
+                            <label class="filter-option">
+                              <input type="checkbox" />
+                                <span class="status-dot" data-status-dot aria-hidden="true"></span>
+                              <span class="filter-option-label" data-field="label"></span>
+                              <span class="filter-option-count" data-field="count"></span>
+                            </label>
+                          </template>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- Detail Quantity: view only. One quantity per detail, so no sort or filter. -->
+                  <th class="th-label jobs-col-detail-qty" title="Each detail has its own quantity, so this column can’t be sorted or filtered.">Detail Quantity</th>
+                  <!-- ColumnHeaderMenu: Shipped Quantity (sort + range) -->
+                  <th class="th-menu th-menu--end jobs-col-shipped-qty" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="shippedQty" data-filter="shippedQty">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-shipped" data-filter-toggle>
+                        <span>Shipped Quantity</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--end" id="col-pop-shipped" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort low to high</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort high to low</button>
+                        </div>
+                        <div class="filter-form">
+                          <div class="filter-range__inputs">
+                            <input class="form-input" type="number" min="0" placeholder="Min" aria-label="Shipped quantity minimum" data-range="shippedQty" data-bound="min" />
+                            <span class="filter-range__sep">to</span>
+                            <input class="form-input" type="number" min="0" placeholder="Max" aria-label="Shipped quantity maximum" data-range="shippedQty" data-bound="max" />
+                          </div>
+                        </div>
+                        <div class="filter-popover-actions filter-popover-actions--end">
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- ColumnHeaderMenu: Last Scan Date (sort + date) -->
+                  <th class="th-menu th-menu--end jobs-col-last-scan-date" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="lastScanDate" data-filter="lastScanDate">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-last-scan" data-filter-toggle>
+                        <span>Last Scan Date</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--end" id="col-pop-last-scan" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort oldest first</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort newest first</button>
+                        </div>
+                        <div class="filter-form">
+                          <select class="form-select" aria-label="Last scan date condition" data-date-op>
+                            <option value="before">is before</option>
+                            <option value="after">is after</option>
+                            <option value="between">is between</option>
+                          </select>
+                          <div class="filter-range__inputs">
+                            <input class="form-input" type="date" aria-label="Last scan date" data-date-from />
+                            <span class="filter-range__sep" data-date-and hidden>and</span>
+                            <input class="form-input" type="date" aria-label="Last scan date end date" data-date-to hidden />
+                          </div>
+                        </div>
+                        <div class="filter-popover-actions filter-popover-actions--end">
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- ColumnHeaderMenu: Last Modified (sort + date) -->
+                  <th class="th-menu th-menu--end jobs-col-last-modified" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="lastModified" data-filter="lastModified">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-last-modified" data-filter-toggle>
+                        <span>Last Modified</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--end" id="col-pop-last-modified" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort oldest first</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort newest first</button>
+                        </div>
+                        <div class="filter-form">
+                          <select class="form-select" aria-label="Last modified condition" data-date-op>
+                            <option value="before">is before</option>
+                            <option value="after">is after</option>
+                            <option value="between">is between</option>
+                          </select>
+                          <div class="filter-range__inputs">
+                            <input class="form-input" type="date" aria-label="Last modified" data-date-from />
+                            <span class="filter-range__sep" data-date-and hidden>and</span>
+                            <input class="form-input" type="date" aria-label="Last modified end date" data-date-to hidden />
+                          </div>
+                        </div>
+                        <div class="filter-popover-actions filter-popover-actions--end">
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                      </div>
+                    </div>
+                  </th>
+                  <!-- ColumnHeaderMenu: Created (sort + date) -->
+                  <th class="th-menu th-menu--end jobs-col-created" aria-sort="none">
+                    <div class="filter-menu" data-column-menu data-sort-key="createdOn" data-filter="createdOn">
+                      <button class="filter-btn" type="button" aria-expanded="false" aria-controls="col-pop-created" data-filter-toggle>
+                        <span>Created</span>
+                        <i class="fa-solid filter-sort-icon" data-sort-icon aria-hidden="true" hidden></i>
+                        <span class="filter-count" data-filter-count hidden></span>
+                        <i class="fa-regular fa-chevron-down filter-caret" aria-hidden="true"></i>
+                      </button>
+                      <div class="filter-popover filter-popover--end" id="col-pop-created" data-filter-popover hidden>
+                        <div class="filter-popover-sort" role="group" aria-label="Sort">
+                          <button class="filter-sort-option" type="button" data-sort-dir="asc" aria-pressed="false">Sort oldest first</button>
+                          <button class="filter-sort-option" type="button" data-sort-dir="desc" aria-pressed="false">Sort newest first</button>
+                        </div>
+                        <div class="filter-form">
+                          <select class="form-select" aria-label="Created condition" data-date-op>
+                            <option value="before">is before</option>
+                            <option value="after">is after</option>
+                            <option value="between">is between</option>
+                          </select>
+                          <div class="filter-range__inputs">
+                            <input class="form-input" type="date" aria-label="Created" data-date-from />
+                            <span class="filter-range__sep" data-date-and hidden>and</span>
+                            <input class="form-input" type="date" aria-label="Created end date" data-date-to hidden />
+                          </div>
+                        </div>
+                        <div class="filter-popover-actions filter-popover-actions--end">
+                          <button class="filter-link" type="button" data-filter-none>Clear</button>
+                        </div>
+                      </div>
+                    </div>
                   </th>
                     <th class="th-print"></th>
                   </tr>
@@ -266,10 +493,34 @@
                         </div>
                       </td>
                       <td class="td-job"><a class="cell-inner" data-job-link data-field="id"></a></td>
-                      <td class="td-desc"><a class="cell-inner customer-jobs-desc" data-job-link data-field="jobDescription"></a></td>
-                      <td class="td-prod"><a class="cell-inner" data-job-link data-field="productionType"></a></td>
-                      <td class="td-type"><a class="cell-inner" data-job-link data-field="jobType"></a></td>
-                      <td class="td-date"><a class="cell-inner" data-job-link data-field="createdOn"></a></td>
+                      <td class="td-desc jobs-col-desc"><a class="cell-inner customer-jobs-desc" data-job-link data-field="jobDescription"></a></td>
+                      <td class="td-prod jobs-col-prod"><a class="cell-inner" data-job-link data-field="productionType"></a></td>
+                      <td class="td-type jobs-col-type"><a class="cell-inner" data-job-link data-field="jobType"></a></td>
+                      <td class="td-status jobs-col-status">
+                        <a class="cell-inner" data-job-link>
+                          <span class="status-dot" data-status-dot aria-hidden="true"></span>
+                          <span data-field="status"></span>
+                        </a>
+                      </td>
+                      <!-- One line per detail: (detail #) name: quantity. Long names
+                           truncate; the full line shows on hover. -->
+                      <td class="td-details jobs-col-detail-qty">
+                        <a class="cell-inner" data-job-link>
+                          <ul class="detail-qty-list" data-list="details">
+                            <template>
+                              <li class="detail-qty-list__item">
+                                <span class="detail-qty-list__num">(<span data-field="detailNum"></span>)</span>
+                                <span class="detail-qty-list__name" data-field="name"></span>
+                                <span class="detail-qty-list__qty">:&nbsp;<span data-field="quantity"></span></span>
+                              </li>
+                            </template>
+                          </ul>
+                        </a>
+                      </td>
+                      <td class="td-qty jobs-col-shipped-qty"><a class="cell-inner" data-job-link data-field="shippedQty"></a></td>
+                      <td class="td-date jobs-col-last-scan-date"><a class="cell-inner" data-job-link data-field="lastScanDate"></a></td>
+                      <td class="td-date jobs-col-last-modified"><a class="cell-inner" data-job-link data-field="lastModified"></a></td>
+                      <td class="td-date jobs-col-created"><a class="cell-inner" data-job-link data-field="createdOn"></a></td>
                       <td class="td-print">
                         <div class="print-zone" title="Print job ticket">
                           <button class="icon-btn" type="button" tabindex="-1"><i class="fa-regular fa-print"></i></button>
@@ -440,6 +691,104 @@
             </div>
           </div>
 
+          <!-- ══ ColumnVisibilitySettings ══════════════════════════════════
+               Same pattern as the shipping table's Visibility Settings: one row
+               per column, eye toggle shows/hides it. Temporary — resets on
+               refresh. Shell: Core <aside-flyout> (.aside-*).
+               HTML: this block
+               CSS:  jobs-column-settings.css
+               JS:   jobs-column-settings.js (toggleJobsColumn)
+               Angular: a visibleColumns set on CustomerJobsPage; each column
+               is an @if, each row here a toggle bound to it.
+               ═══════════════════════════════════════════════════════════════ -->
+          <div class="aside-overlay" id="modal-columnSettings" onclick="handleOverlayClick(event, 'columnSettings')">
+            <div class="aside-panel" role="dialog" aria-modal="true" aria-labelledby="cs-title">
+              <div class="aside-header">
+                <div class="aside-header-content">
+                  <span class="modal-title" id="cs-title">Visibility Settings</span>
+                </div>
+                <button type="button" class="aside-close" onclick="closeModal('columnSettings')" aria-label="Close panel">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+
+              <div class="aside-body jobs-settings-body">
+                <p class="jobs-settings-note">
+                  <i class="fa-regular fa-clock"></i>
+                  These settings are temporary and will reset if you leave or refresh the page.
+                </p>
+
+                <div class="jobs-settings-list">
+                  <div class="jobs-settings-row">
+                    <span class="jobs-settings-label">Description</span>
+                    <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'desc')" title="Hide" aria-label="Description column" aria-pressed="false">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="jobs-settings-row">
+                    <span class="jobs-settings-label">Production Type</span>
+                    <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'prod')" title="Hide" aria-label="Production Type column" aria-pressed="false">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="jobs-settings-row">
+                    <span class="jobs-settings-label">Job Type</span>
+                    <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'type')" title="Hide" aria-label="Job Type column" aria-pressed="false">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                  <div class="jobs-settings-row">
+                    <span class="jobs-settings-label">Status</span>
+                    <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'status')" title="Show" aria-label="Status column" aria-pressed="true">
+                      <i class="fa-regular fa-eye-closed"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="jobs-settings-group">
+                  <h3 class="jobs-settings-group-title">Quantities</h3>
+                  <div class="jobs-settings-list">
+                    <div class="jobs-settings-row">
+                      <span class="jobs-settings-label">Detail Quantity</span>
+                      <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'detail-qty')" title="Show" aria-label="Detail Quantity column" aria-pressed="true">
+                        <i class="fa-regular fa-eye-closed"></i>
+                      </button>
+                    </div>
+                    <div class="jobs-settings-row">
+                      <span class="jobs-settings-label">Shipped Quantity</span>
+                      <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'shipped-qty')" title="Show" aria-label="Shipped Quantity column" aria-pressed="true">
+                        <i class="fa-regular fa-eye-closed"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="jobs-settings-group">
+                  <h3 class="jobs-settings-group-title">Dates</h3>
+                  <div class="jobs-settings-list">
+                    <div class="jobs-settings-row">
+                      <span class="jobs-settings-label">Last Scan Date</span>
+                      <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'last-scan-date')" title="Show" aria-label="Last Scan Date column" aria-pressed="true">
+                        <i class="fa-regular fa-eye-closed"></i>
+                      </button>
+                    </div>
+                    <div class="jobs-settings-row">
+                      <span class="jobs-settings-label">Last Modified</span>
+                      <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'last-modified')" title="Show" aria-label="Last Modified column" aria-pressed="true">
+                        <i class="fa-regular fa-eye-closed"></i>
+                      </button>
+                    </div>
+                    <div class="jobs-settings-row">
+                      <span class="jobs-settings-label">Created</span>
+                      <button type="button" class="icon-btn jobs-visibility-toggle" onclick="toggleJobsColumn(this, 'created')" title="Hide" aria-label="Created column" aria-pressed="false">
+                        <i class="fa-regular fa-eye"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- ══ /ColumnVisibilitySettings ══ -->
+
           <!-- Tracker job row: one per job. The customer pill only shows for
                jobs that aren't from the hosting customer. -->
           <template id="trackerJobTemplate">
@@ -479,14 +828,32 @@
   <script src="../../../shared/components/modal-shell/modal-shell.js"></script>
   <script src="customer-jobs-page.js"></script>
   <script src="shipment-tracker.js"></script>
+  <script src="jobs-column-settings.js"></script>
 
   <!-- ══ IMPLEMENTATION NOTES ══════════════════════════════════════════
     Core's customer jobs page, translated to static HTML.
       CustomerJobsPage → .page-container, .jobs-toolbar, .jobs-card, .jobs-table
                          / customer-jobs-page.component.css (verbatim)
       Core inline styles → customer-jobs-page.css
+      CustomerHeader → .customer-header (customer-jobs-page.css): customer name
+                     + AccountTeam (.acct-team, Sales + Billing, shared
+                     avatars.css), bottom-aligned
+      ColumnHeaderMenu → th.th-menu > .filter-menu / job-filters.css (ported from
+                     Inventory's catalog filters). Each column header is a chip
+                     whose popover sorts and, where the column allows, filters.
+                     Replaces Core's sort buttons + header filter dropdowns.
+                     A column can only be filtered while it's visible.
+      ActiveFilterChips → .filter-chips + .chip.removable / job-filters.css
+      ColumnVisibilitySettings → #modal-columnSettings / jobs-column-settings.css + .js
+                     (shipping table's Visibility Settings pattern; hide-col-* on
+                     .jobs-table). Status, Detail/Shipped Quantity, Last Scan Date
+                     and Last Modified columns start hidden.
     Prototype only (customer-jobs-page.js): fills from shared/prototype/data
     (jobs, job-notes, lookups), search, sort, filters, row selection.
+      Filter bar state, option counts and chip rendering are simulated;
+      in Angular they become column filter state + a query to the jobs API.
+      Derived fields (detail qty, shipped qty, last scan) are computed
+      client-side here — flag: confirm Core can return them on the list.
       ShipmentTrackerFlyout → #modal-shipmentTracker / shipment-tracker.css + shipment-tracker.js
                               (new work: bulk-add version, not Core's tracker aside)
     Not carried over yet: Core's "Edit Shipment Trackers" list, real printing.

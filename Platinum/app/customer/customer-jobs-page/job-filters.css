@@ -1,0 +1,304 @@
+/* ============================================================
+   ColumnHeaderMenu + ActiveFilterChips
+   ------------------------------------------------------------
+   Ported from Inventory Quantity Upgrade's property filters
+   (components/catalog-filters/catalog-filters.css and the .chip
+   rules in inventory.css). Each column header is a menu button
+   in Core's header style; its popover sorts the table, then (where
+   the column allows) filters it. The chip row under search lists
+   what is filtered.
+
+   Every popover opens with a sort section. Filter bodies:
+     none       — Job #, Description (sort only)
+     checklist  — Production Type, Job Type, Status
+     range      — Shipped Quantity
+     date       — Last Scan Date, Last Modified, Date Created
+                  (is before / is after / is between + date picker)
+
+   Angular: a ColumnHeaderMenu component in each header cell that owns
+   its open/closed state and reads the page's sort + filter state;
+   the chip row is a sibling reading the same filter state.
+
+   Popover shadow uses the shared --shadow-menu token (Bookcloth
+   used a local --shadow-popover; --shadow-menu is the same cut).
+   .chip-x comes from shared buttons.css.
+   ============================================================ */
+
+/* ── One filter menu: button + popover ─────────────────────── */
+.filter-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scale-200);
+  height: var(--scale-800);
+  padding: 0 var(--scale-300);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.filter-btn:hover { background: var(--interactive-bg-subtle); border-color: var(--interactive-default); }
+.filter-btn.is-active {
+  border-color: var(--interactive-default);
+  background: var(--interactive-bg-subtle);
+  color: var(--interactive-default);
+}
+.filter-btn .filter-caret {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-fast);
+}
+.filter-menu.is-open .filter-caret { transform: rotate(180deg); }
+
+.filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--scale-500);
+  height: var(--scale-500);
+  padding: 0 var(--scale-100);
+  border-radius: var(--border-radius-full);
+  background: var(--interactive-default);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── The popover itself ─────────────────────────────────────── */
+.filter-popover {
+  position: absolute;
+  top: calc(100% + var(--scale-100));
+  left: 0;
+  z-index: 30;
+  width: 280px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-menu);
+}
+.filter-popover[hidden] { display: none; }
+/* Right-hand columns open leftward so the popover stays on the card */
+.filter-popover--end { left: auto; right: 0; }
+/* Sort-only popovers (Job #, Description) */
+.filter-popover--compact { width: 200px; }
+
+/* Sort section: first block of every popover */
+.filter-popover-sort {
+  display: flex;
+  flex-direction: column;
+  padding: var(--scale-100) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.filter-popover-sort:last-child { border-bottom: none; }
+
+.filter-sort-option {
+  padding: var(--scale-100) var(--scale-300);
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.filter-sort-option:hover { background: var(--bg-subtle); }
+.filter-sort-option[aria-pressed="true"] {
+  color: var(--interactive-default);
+  font-weight: var(--font-weight-semibold);
+}
+
+.filter-sort-icon {
+  font-size: 10px;
+  color: var(--interactive-default);
+}
+
+/* ── Column headers ─────────────────────────────────────────── */
+/* In the table the menu button reads as a plain column header, in
+   Core's header type (uppercase, bold, tracked, tertiary) — no
+   border or fill. Hover and open lift it to the interactive color;
+   a sorted or filtered column stays teal. The popover resets to
+   normal body type. */
+.jobs-table th.th-menu {
+  position: relative;
+  padding: 0;
+}
+
+.jobs-table th.th-menu .filter-btn {
+  height: 48px;
+  padding: 0 var(--scale-200);
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jobs-table th.th-menu.col-job .filter-btn { padding-left: 16px; }
+.jobs-table th.th-menu .filter-btn:hover,
+.jobs-table th.th-menu .filter-menu.is-open .filter-btn {
+  background: none;
+  color: var(--interactive-hover);
+}
+.jobs-table th.th-menu .filter-btn.is-active,
+.jobs-table th.th-menu .filter-btn:has([data-sort-icon]:not([hidden])) {
+  background: none;
+  color: var(--interactive-default);
+}
+.jobs-table th.th-menu .filter-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+/* Caret only shows on hover/open/active so the header row stays quiet */
+.jobs-table th.th-menu .filter-caret { opacity: 0; transition: opacity var(--duration-fast); }
+.jobs-table th.th-menu .filter-btn:hover .filter-caret,
+.jobs-table th.th-menu .filter-btn:focus-visible .filter-caret,
+.jobs-table th.th-menu .filter-menu.is-open .filter-caret { opacity: 1; }
+
+/* Number + date columns: header sits right, over right-aligned values */
+.jobs-table th.th-menu--end .filter-menu { justify-content: flex-end; width: 100%; }
+.jobs-table th.th-menu--end .filter-btn { padding-right: 16px; }
+
+.jobs-table th.th-menu .filter-popover {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: var(--font-weight-book);
+  white-space: normal;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+/* A header that isn't a menu (Detail Quantity: view only) keeps
+   Core's header type; only the padding lines it up. */
+.jobs-table th.th-label {
+  padding: 0 var(--scale-200);
+}
+
+.filter-popover-actions {
+  display: flex;
+  gap: var(--scale-300);
+  padding: var(--scale-200) var(--scale-300);
+  border-bottom: 1px solid var(--border-subtle);
+}
+/* Range + date popovers: Clear sits under the form, not above it */
+.filter-popover-actions--end {
+  border-bottom: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.filter-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--text-interactive);
+  font-family: inherit;
+  font-size: var(--fontsize-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.filter-link:hover { text-decoration: underline; }
+
+/* Checklist body */
+.filter-popover-list {
+  overflow-y: auto;
+  padding: var(--scale-100) 0;
+}
+
+/* Scoped to the popover: Core's customer-jobs CSS has its own
+   global .filter-option for the old header dropdowns. */
+.filter-popover .filter-option {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+  padding: var(--scale-100) var(--scale-300);
+  cursor: pointer;
+}
+.filter-popover .filter-option:hover { background: var(--bg-subtle); }
+.filter-popover .filter-option input[type="checkbox"] {
+  width: var(--scale-400);
+  height: var(--scale-400);
+  accent-color: var(--interactive-default);
+  flex: 0 0 auto;
+}
+.filter-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-primary);
+}
+.filter-option-count {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+.filter-popover .filter-option.is-zero { opacity: .45; }
+
+/* Range + date body */
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--scale-300);
+  padding: var(--scale-300);
+}
+
+.filter-range__inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-200);
+}
+.filter-range__sep {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: var(--fontsize-body-sm);
+}
+
+/* ── Active filter chips ───────────────────────────────────── */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-200);
+}
+.filter-chips[hidden] { display: none; }
+.filter-chips__list { display: contents; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--scale-200);
+  height: 30px;
+  padding: 0 var(--scale-300);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid transparent;
+  font-size: var(--fontsize-body-sm);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.chip .chip-label { color: var(--text-tertiary); }
+.chip .chip-value { color: var(--text-primary); font-weight: var(--font-weight-medium); }
+
+/* Removable chips read as active/editable — surface + border */
+.chip.removable {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+.chip.removable .chip-label { color: var(--text-primary); }
