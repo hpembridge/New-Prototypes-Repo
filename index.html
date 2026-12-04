@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     Repo landing page. GitHub Pages and Live Server both serve
+     this file at the repo root; each project keeps its own
+     entry point one folder down.
+     ============================================================ -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototypes</title>
+  <style>
+    /* ── Landing page ─────────────────────────────────────────── */
+    .landing {
+      max-width: 640px;
+      margin: 64px auto;
+      padding: 0 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #1f2328;
+      line-height: 1.5;
+    }
+    .landing__title {
+      margin: 0 0 32px;
+      font-size: 24px;
+    }
+
+    /* ── Project card ─────────────────────────────────────────── */
+    .project {
+      padding: 20px 0;
+      border-top: 1px solid #d8dee4;
+    }
+    .project__name {
+      margin: 0 0 4px;
+      font-size: 18px;
+    }
+    .project__name a {
+      color: inherit;
+    }
+    .project__desc {
+      margin: 0 0 8px;
+      color: #59636e;
+      font-size: 14px;
+    }
+    .project__links {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main class="landing">
+    <h1 class="landing__title">Prototypes</h1>
+
+    <!-- Project: Platinum -->
+    <section class="project">
+      <h2 class="project__name"><a href="Platinum/">Platinum</a></h2>
+      <p class="project__desc">Click-through HTML/CSS copy of the Platinum app. Opens on the Dashboard; use the side nav from there.</p>
+    </section>
+
+    <!-- Project: Menumaker -->
+    <section class="project">
+      <h2 class="project__name">Menumaker</h2>
+      <p class="project__desc">Explorations.</p>
+      <ul class="project__links">
+        <li><a href="Menumaker/explorations/mapping/idms-explorer/">IDMS explorer</a></li>
+        <li><a href="Menumaker/explorations/style-field-mapping/">Style field mapping</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

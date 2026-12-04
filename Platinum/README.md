@@ -6,8 +6,9 @@ It is not a handoff-ready build.
 
 ## Run it
 
-Open the repo root in VS Code and start Live Server. The root `index.html` goes
-straight to the Dashboard; use the side nav from there. Pages fetch their data
+Open the repo root in VS Code and start Live Server. The repo's root `index.html`
+lists the projects; `Platinum/index.html` goes straight to the Dashboard. Use the
+side nav from there. Pages fetch their data
 and partials, so they don't work from `file://`.
 
 ## Structure
