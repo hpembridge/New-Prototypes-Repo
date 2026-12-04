@@ -210,7 +210,7 @@ textarea.form-input,
     background: var(--status-info-bg);
     border-color: var(--border-default);
     border: 1px solid var(--status-info-border);
-    gap: var(--scale-200);
+    gap: var(--scale-100);
 }
 .check-option:hover,
 .check-grid label:hover{

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Style → Library Field Mapping (wireframe)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="mapping-app">
+
+    <!-- ============ Mapping Header ============ -->
+    <header class="mapping-header">
+      <div class="mapping-header__titles">
+        <h1 class="mapping-header__title">Template field mapping</h1>
+        <p class="mapping-header__source">
+          Source: <span class="mapping-header__file">Graffito_Menu-240305.idml</span>
+          <span class="badge badge--mock">Mock data</span>
+        </p>
+      </div>
+      <button class="button button--secondary" type="button" id="reset-button">Reset mapping</button>
+    </header>
+    <!-- ============ /Mapping Header ============ -->
+
+
+    <!-- ============ Style Mapping (paragraph styles grouped by item group) ============ -->
+    <main class="style-mapping" aria-label="Paragraph styles">
+
+      <!-- Column headings -->
+      <div class="style-mapping__columns" aria-hidden="true">
+        <span class="style-mapping__column style-mapping__column--style">Paragraph style</span>
+        <span class="style-mapping__column style-mapping__column--sequence">Character style row</span>
+        <span class="style-mapping__column style-mapping__column--status">Match</span>
+      </div>
+
+      <!-- Item Group: General (no prefix) -->
+      <section class="item-group" data-group="general">
+        <h2 class="item-group__title">General <span class="item-group__hint">no prefix — usable in any item template</span></h2>
+        <ul class="item-group__styles">
+
+          <li class="style-row" data-style="NAME" data-group="general">
+            <span class="style-row__name">NAME</span>
+            <ol class="char-row" aria-label="Character style row for NAME">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="name">Name</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="em-space" title="Em Space · GREP ~m">em</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="en-space" title="En Space · GREP ~&gt;">en</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Name</span>
+          </li>
+
+          <li class="style-row" data-style="DESCRIPTION" data-group="general">
+            <span class="style-row__name">DESCRIPTION</span>
+            <ol class="char-row" aria-label="Character style row for DESCRIPTION">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="description">Description</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Description</span>
+          </li>
+
+          <li class="style-row" data-style="MODIFIER" data-group="general">
+            <span class="style-row__name">MODIFIER</span>
+            <ol class="char-row" aria-label="Character style row for MODIFIER">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="modifier">Modifier</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="en-space" title="En Space · GREP ~&gt;">en</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Modifier</span>
+          </li>
+
+        </ul>
+      </section>
+      <!-- /Item Group: General -->
+
+      <!-- Item Group: Dessert -->
+      <section class="item-group" data-group="dessert">
+        <h2 class="item-group__title">Dessert <span class="item-group__hint">prefix “DESSERT”</span></h2>
+        <ul class="item-group__styles">
+
+          <li class="style-row" data-style="DESSERT NAME" data-group="dessert">
+            <span class="style-row__name"><span class="style-row__prefix">DESSERT</span> NAME</span>
+            <ol class="char-row" aria-label="Character style row for DESSERT NAME">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="name">Name</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Name</span>
+          </li>
+
+          <li class="style-row" data-style="DESSERT DESCRIPTION" data-group="dessert">
+            <span class="style-row__name"><span class="style-row__prefix">DESSERT</span> DESCRIPTION</span>
+            <ol class="char-row" aria-label="Character style row for DESSERT DESCRIPTION">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="description">Description</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="en-space" title="En Space · GREP ~&gt;">en</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Description</span>
+          </li>
+
+        </ul>
+        <!-- GenericStylePicker: opt this group into a generic (unprefixed) style -->
+        <div class="generic-picker">
+          <button class="button button--ghost generic-picker__toggle" type="button" aria-expanded="false" aria-controls="generic-menu-dessert">+ Use a generic style</button>
+          <ul class="generic-picker__menu" id="generic-menu-dessert" hidden>
+            <li><button class="generic-picker__option" type="button" data-style="NAME">NAME</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="DESCRIPTION">DESCRIPTION</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="MODIFIER">MODIFIER</button></li>
+          </ul>
+        </div>
+        <!-- /GenericStylePicker -->
+      </section>
+      <!-- /Item Group: Dessert -->
+
+      <!-- Item Group: Cocktail -->
+      <section class="item-group" data-group="cocktail">
+        <h2 class="item-group__title">Cocktail <span class="item-group__hint">prefix “COCKTAIL”</span></h2>
+        <ul class="item-group__styles">
+
+          <li class="style-row" data-style="COCKTAIL NAME" data-group="cocktail">
+            <span class="style-row__name"><span class="style-row__prefix">COCKTAIL</span> NAME</span>
+            <ol class="char-row" aria-label="Character style row for COCKTAIL NAME">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="name">Name</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="en-space" title="En Space · GREP ~&gt;">en</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Name</span>
+          </li>
+
+
+          <!-- InheritedStyleRow: read-only mirror of a General style -->
+          <li class="style-row style-row--inherited" data-style="DESCRIPTION" data-group="cocktail" data-inherits="DESCRIPTION">
+            <span class="style-row__name"><span class="style-row__generic-tag">generic</span> <span class="style-row__inherited-name">DESCRIPTION</span></span>
+            <ol class="char-row char-row--mirror" aria-label="Linked to generic DESCRIPTION, edit it in General">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="description">Description</li>
+            </ol>
+            <span class="style-row__status">
+              <span class="match-status match-status--linked">Linked to General</span>
+              <button class="text-button" type="button" data-action="remove-inherited">Remove</button>
+            </span>
+          </li>
+          <!-- /InheritedStyleRow -->
+
+        </ul>
+        <!-- GenericStylePicker: opt this group into a generic (unprefixed) style -->
+        <div class="generic-picker">
+          <button class="button button--ghost generic-picker__toggle" type="button" aria-expanded="false" aria-controls="generic-menu-cocktail">+ Use a generic style</button>
+          <ul class="generic-picker__menu" id="generic-menu-cocktail" hidden>
+            <li><button class="generic-picker__option" type="button" data-style="NAME">NAME</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="DESCRIPTION">DESCRIPTION</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="MODIFIER">MODIFIER</button></li>
+          </ul>
+        </div>
+        <!-- /GenericStylePicker -->
+      </section>
+      <!-- /Item Group: Cocktail -->
+
+      <!-- Item Group: Wine -->
+      <section class="item-group" data-group="wine">
+        <h2 class="item-group__title">Wine <span class="item-group__hint">prefix “WINE”</span></h2>
+        <ul class="item-group__styles">
+
+          <li class="style-row" data-style="WINE NAME" data-group="wine">
+            <span class="style-row__name"><span class="style-row__prefix">WINE</span> NAME</span>
+            <ol class="char-row" aria-label="Character style row for WINE NAME">
+              <li class="chip chip--field chip--locked" data-kind="field" data-field="name">Name</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="em-space" title="Em Space · GREP ~m">em</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="tab" title="Tab · GREP \t">tab</li>
+              <li class="chip chip--char" draggable="true" data-kind="char" data-char="right-indent-tab" title="Right Indent Tab · GREP ~y">r-tab</li>
+            </ol>
+            <span class="style-row__status match-status match-status--ok">Matches Name</span>
+          </li>
+
+        </ul>
+        <!-- GenericStylePicker: opt this group into a generic (unprefixed) style -->
+        <div class="generic-picker">
+          <button class="button button--ghost generic-picker__toggle" type="button" aria-expanded="false" aria-controls="generic-menu-wine">+ Use a generic style</button>
+          <ul class="generic-picker__menu" id="generic-menu-wine" hidden>
+            <li><button class="generic-picker__option" type="button" data-style="NAME">NAME</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="DESCRIPTION">DESCRIPTION</button></li>
+            <li><button class="generic-picker__option" type="button" data-style="MODIFIER">MODIFIER</button></li>
+          </ul>
+        </div>
+        <!-- /GenericStylePicker -->
+      </section>
+      <!-- /Item Group: Wine -->
+
+    </main>
+    <!-- ============ /Style Mapping ============ -->
+
+
+    <!-- ============ Library Fields Panel ============ -->
+    <aside class="library-panel" aria-labelledby="library-heading">
+      <h2 class="library-panel__title" id="library-heading">Library fields</h2>
+
+      <label class="library-panel__search">
+        <span class="visually-hidden">Search library fields</span>
+        <input class="input" type="search" id="library-search" placeholder="Search">
+      </label>
+
+      <!-- Field Group: General -->
+      <section class="field-group" data-group="general">
+        <h3 class="field-group__title">General</h3>
+        <ul class="field-group__list">
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="name">Name</li>
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="description">Description</li>
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="modifier">Modifier</li>
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="price">Price</li>
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="icon">Icon</li>
+        </ul>
+      </section>
+
+      <!-- Field Group: Wine -->
+      <section class="field-group" data-group="wine">
+        <h3 class="field-group__title">Wine</h3>
+        <ul class="field-group__list">
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="varietal">Varietal</li>
+          <li class="chip chip--field" draggable="true" data-kind="field" data-field="region">Region</li>
+        </ul>
+      </section>
+
+      <p class="library-panel__empty" id="library-empty" hidden>No fields match your search.</p>
+    </aside>
+    <!-- ============ /Library Fields Panel ============ -->
+
+
+    <!-- ============ Special Character Tray ============ -->
+    <footer class="char-tray" aria-label="Special characters">
+      <ul class="char-tray__list">
+        <li class="chip chip--string" draggable="true" data-kind="string" title="String variable — literal text">str</li>
+
+        <li class="char-tray__divider" aria-hidden="true"></li>
+
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="end-of-paragraph" title="End of Paragraph · GREP \r">¶</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="soft-return" title="Soft return (line break) · GREP \n">soft ↵</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="tab" title="Tab · GREP \t">tab</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="right-indent-tab" title="Right Indent Tab · GREP ~y">r-tab</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="em-space" title="Em Space · GREP ~m">em</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="en-space" title="En Space · GREP ~&gt;">en</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="nonbreaking-space" title="Nonbreaking Space · GREP ~S">nb</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="nonbreaking-space-fixed" title="Nonbreaking Space (Fixed Width) · GREP ~s">nb fixed</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="hair-space" title="Hair Space · GREP ~|">hair</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="sixth-space" title="Sixth Space · GREP ~%">1/6</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="thin-space" title="Thin Space · GREP ~&lt;">thin</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="quarter-space" title="Quarter Space · GREP ~4">1/4</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="third-space" title="Third Space · GREP ~3">1/3</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="punctuation-space" title="Punctuation Space · GREP ~.">punc</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="figure-space" title="Figure Space · GREP ~/">fig</li>
+        <li class="chip chip--char" draggable="true" data-kind="char" data-char="flush-space" title="Flush Space · GREP ~f">flush</li>
+      </ul>
+
+      <!-- Trash drop zone -->
+      <div class="trash" id="trash" aria-label="Trash: drop a chip here to remove it">
+        <svg class="trash__glyph" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+        </svg>
+        <span class="trash__label">Trash</span>
+      </div>
+    </footer>
+    <!-- ============ /Special Character Tray ============ -->
+
+  </div>
+
+
+  <!-- ============ Implementation notes ============ -->
+  <details class="impl-notes">
+    <summary class="impl-notes__summary">Implementation notes</summary>
+    <ul class="impl-notes__list">
+      <li><code>MappingHeader</code> → <code>.mapping-header</code> markup + styles</li>
+      <li><code>ItemGroup</code> → <code>.item-group</code> section, one per style prefix (none / DESSERT / COCKTAIL / WINE). Repeats with <code>@for</code> over groups.</li>
+      <li><code>StyleRow</code> → <code>.style-row</code>: paragraph style name, <code>.char-row</code> sequence, <code>.match-status</code>. Repeats with <code>@for</code> over styles in a group.</li>
+      <li><code>Chip</code> → <code>.chip</code> with modifiers <code>--field</code>, <code>--char</code>, <code>--string</code>, <code>--locked</code>. One component, <code>kind</code> input.</li>
+      <li><code>GenericStylePicker</code> → <code>.generic-picker</code> in each prefixed group; <code>InheritedStyleRow</code> → <code>.style-row--inherited</code>, a read-only mirror of the General style (data: group references generic style by name, no copy).</li>
+      <li><code>LibraryFieldsPanel</code> → <code>.library-panel</code> + <code>.field-group</code> blocks</li>
+      <li><code>SpecialCharacterTray</code> → <code>.char-tray</code> + <code>.trash</code></li>
+      <li>Simulated in JS: drag and drop (native HTML5), insert marker, removing via trash, string chip text entry, library search, prefix/field match check, reset. In Angular this becomes CDK drag-drop with connected lists and row state held per style.</li>
+      <li>Mock data: style rows and their initial special characters are hand-entered from the screenshot. Real data would come from <code>Resources/Styles.xml</code> in the IDML (paragraph style → <code>AllGREPStyles</code> → <code>GrepExpression</code>).</li>
+    </ul>
+  </details>
+  <!-- ============ /Implementation notes ============ -->
+
+
+  <!-- ============ Templates (cloned by app.js) ============ -->
+
+  <!-- Drop insertion marker -->
+  <template id="tpl-drop-marker">
+    <li class="drop-marker" aria-hidden="true"></li>
+  </template>
+
+  <!-- String chip after it lands in a row (editable literal text) -->
+  <template id="tpl-string-chip">
+    <li class="chip chip--string" draggable="true" data-kind="string">
+      <input class="chip__input" type="text" size="3" placeholder="text" aria-label="Literal text">
+    </li>
+  </template>
+
+  <!-- InheritedStyleRow (added from the GenericStylePicker) -->
+  <template id="tpl-inherited-row">
+    <li class="style-row style-row--inherited">
+      <span class="style-row__name"><span class="style-row__generic-tag">generic</span> <span class="style-row__inherited-name"></span></span>
+      <ol class="char-row char-row--mirror"></ol>
+      <span class="style-row__status">
+        <span class="match-status match-status--linked">Linked to General</span>
+        <button class="text-button" type="button" data-action="remove-inherited">Remove</button>
+      </span>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
